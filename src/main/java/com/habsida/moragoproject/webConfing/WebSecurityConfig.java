@@ -1,34 +1,28 @@
 package com.habsida.moragoproject.webConfing;
 
-import com.habsida.moragoproject.entities.User;
 import com.habsida.moragoproject.servce.UserService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.annotation.web.configurers.LogoutConfigurer;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-
 
 @Configuration
 @EnableWebSecurity
 public class WebSecurityConfig {
 
-    private final SuccessUserHandler successUserHandler;
     private final UserService userService;
+    private final SuccessUserHandler successUserHandler;
 
-    public WebSecurityConfig(SuccessUserHandler successUserHandler, @Lazy UserService userService) {
-        this.successUserHandler = successUserHandler;
+    public WebSecurityConfig(@Lazy UserService userService, SuccessUserHandler successUserHandler) {
         this.userService = userService;
+        this.successUserHandler = successUserHandler;
     }
 
     @Bean
@@ -40,13 +34,9 @@ public class WebSecurityConfig {
                         .requestMatchers("/api/user/**").hasRole("USER")
                         .anyRequest().authenticated()
                 )
-                .formLogin(form -> form
-                        .loginPage("/api/auth/login")
-                        .successHandler(successUserHandler)
-                        .permitAll()
-                )
-                .logout(LogoutConfigurer::permitAll)
-                .csrf(AbstractHttpConfigurer::disable);
+                .csrf(AbstractHttpConfigurer::disable)
+                .formLogin(AbstractHttpConfigurer::disable)  // Отключите форму логина, если работаете только с REST API
+                .httpBasic(AbstractHttpConfigurer::disable); // Отключите базовую аутентификацию, если не нужна для REST
 
         return http.build();
     }
@@ -57,21 +47,7 @@ public class WebSecurityConfig {
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
-        return new AuthenticationManager() {
-            @Override
-            public Authentication authenticate(Authentication authentication) {
-                String username = authentication.getName();
-                String password = authentication.getCredentials().toString();
-
-                User user = userService.findByUsername(username);
-                if (user != null && passwordEncoder().matches(password, user.getPassword())) {
-                    return new UsernamePasswordAuthenticationToken(username, password, user.getAuthorities());
-                } else {
-                    throw new BadCredentialsException("Invalid username or password");
-                }
-            }
-        };
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
+        return authenticationConfiguration.getAuthenticationManager();
     }
 }
-

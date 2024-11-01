@@ -40,7 +40,7 @@
     <form class="form-signin" id="loginForm">
         <h1 class="h3 mb-3 font-weight-normal">Please sign in</h1>
         <div class="form-floating">
-            <input type="text" class="form-control" id="username" name="username" placeholder="Username" required>
+            <input class="form-control" id="username" name="username" placeholder="Username" required>
             <label for="username"></label>
         </div>
         <div class="form-floating">
@@ -59,28 +59,28 @@
 <script>
     document.getElementById("loginForm").addEventListener("submit", function(event) {
         event.preventDefault();
-        const username = document.getElementById("username").value;
-        const password = document.getElementById("password").value;
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value.trim();
 
         fetch('/api/auth/login', {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/x-www-form-urlencoded'
             },
-            body: JSON.stringify({ username, password })
+            body: `username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`
         })
             .then(response => {
-                if (response.ok) {
-                    return response.json();
-                } else {
-                    return response.text().then(text => { throw new Error(text); });                }
+                if (!response.ok) {
+                    return response.json().then(err => { throw new Error(err.message || "Login failed."); });
+                }
+                return response.json();
             })
             .then(data => {
                 if (data.message === "Login successful") {
-                    let roles = data.role;
-                    if (roles === "ROLE_ADMIN") {
+                    let role = data.role;
+                    if (role.includes("ROLE_ADMIN")) {
                         window.location.href = '/api/admin/home';
-                    } else if (roles === "ROLE_USER") {
+                    } else if (role.includes("ROLE_USER")) {
                         window.location.href = '/api/user/home';
                     }
                 } else {

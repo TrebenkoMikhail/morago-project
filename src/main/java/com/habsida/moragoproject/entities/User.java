@@ -2,6 +2,9 @@ package com.habsida.moragoproject.entities;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -11,6 +14,7 @@ import java.util.Set;
 
 @Entity
 @Table(name = "moragi")
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 public class User implements UserDetails {
 
     @Id
@@ -24,18 +28,16 @@ public class User implements UserDetails {
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "users_roles",
             joinColumns = @JoinColumn(name = "user_id"))
-//    @JsonBackReference
     private Set<Role> roles;
 
     public User(){}
 
-    public User(Long id, String email, String username, Set<Role> roles, String password) {
-        this.id = id;
-        this.email = email;
+    public User(String username, String password, Set<Role> roles) {
         this.roles = roles;
         this.username = username;
         this.password = password;
     }
+
 
     public Long getId() {
         return id;
@@ -94,23 +96,4 @@ public class User implements UserDetails {
         return roles;
     }
 
-    @Override
-    public boolean isAccountNonExpired() {
-        return true;
-    }
-
-    @Override
-    public boolean isAccountNonLocked() {
-        return true;
-    }
-
-    @Override
-    public boolean isCredentialsNonExpired() {
-        return true;
-    }
-
-    @Override
-    public boolean isEnabled() {
-        return true;
-    }
 }
