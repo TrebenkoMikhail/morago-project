@@ -3,18 +3,14 @@ package com.habsida.moragoproject.controllers;
 import com.habsida.moragoproject.entities.User;
 import com.habsida.moragoproject.entities.Role;
 import com.habsida.moragoproject.servce.UserService;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.ResourceLoader;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.util.FileCopyUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
@@ -22,46 +18,99 @@ import java.util.stream.Collectors;
 public class UserController {
 
     private final UserService userService;
-    final
-    ResourceLoader resourceLoader;
 
-    public UserController(UserService userService, ResourceLoader resourceLoader) {
+    public UserController(UserService userService) {
         this.userService = userService;
-        this.resourceLoader = resourceLoader;
     }
 
     @GetMapping("/home")
-    public ResponseEntity<String> getUserHomePage(Authentication authentication) {
-        try {
-            Resource resource = resourceLoader.getResource("classpath:templates/user.html");
-            byte[] fileUserData = FileCopyUtils.copyToByteArray(resource.getInputStream());
-            String homeUserHtml = new String(fileUserData, StandardCharsets.UTF_8);
+    public ResponseEntity<UserHomeResponse> getUserHomePage(Authentication authentication) {
+        String username = authentication.getName();
+        User user = userService.findByUsername(username);
 
-            String username = authentication.getName();
-            User user = userService.findByUsername(username);
+        if (user == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
 
-            if (user != null) {
-                homeUserHtml = homeUserHtml.replace("${username}", user.getUsername());
-                homeUserHtml = homeUserHtml.replace("${roles}", user.getRoles().stream().map(Role::getName).collect(Collectors.joining(", ")));
+        UserHomeResponse response = new UserHomeResponse();
+        response.setUsername(user.getUsername());
+        response.setRoles(user.getRoles().stream().map(Role::getName).collect(Collectors.toList()));
+        response.setUserData(generateUserData(user));
 
-                String userHtml = generateUserHtml(user);
-                homeUserHtml = homeUserHtml.replace("<!--USER_DATA-->", userHtml);
-            }
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
 
-            return new ResponseEntity<>(homeUserHtml, HttpStatus.OK);
-        } catch (IOException e) {
-            e.printStackTrace();
-            return new ResponseEntity<>("Error loading home page", HttpStatus.INTERNAL_SERVER_ERROR);
+    private UserData generateUserData(User user) {
+        return new UserData(user.getId(), user.getEmail(), user.getRoles().stream()
+                .map(Role::getName).collect(Collectors.toList()));
+    }
+
+    public static class UserHomeResponse {
+        private String username;
+        private List<String> roles;
+        private UserData userData;
+
+        // Getters and setters
+        public String getUsername() {
+            return username;
+        }
+
+        public void setUsername(String username) {
+            this.username = username;
+        }
+
+        public List<String> getRoles() {
+            return roles;
+        }
+
+        public void setRoles(List<String> roles) {
+            this.roles = roles;
+        }
+
+        public UserData getUserData() {
+            return userData;
+        }
+
+        public void setUserData(UserData userData) {
+            this.userData = userData;
         }
     }
 
-    private String generateUserHtml(User user) {
-        return "<tr>" +
-                "<td>" + user.getId() + "</td>" +
-                "<td>" + user.getEmail() + "</td>" +
-                "<td>" + user.getRoles().stream().map(Role::getName).collect(Collectors.joining(", ")) + "</td>" +
-                "</tr>";
+    public static class UserData {
+        private Long id;
+        private String email;
+        private List<String> roles;
+
+        public UserData(Long id, String email, List<String> roles) {
+            this.id = id;
+            this.email = email;
+            this.roles = roles;
+        }
+
+        public Long getId() {
+            return id;
+        }
+
+        public void setId(Long id) {
+            this.id = id;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public void setEmail(String email) {
+            this.email = email;
+        }
+
+        public List<String> getRoles() {
+            return roles;
+        }
+
+        public void setRoles(List<String> roles) {
+            this.roles = roles;
+        }
     }
-
-
 }
+
+

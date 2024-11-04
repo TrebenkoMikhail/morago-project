@@ -67,29 +67,6 @@ public class RegisterController {
         }
     }
 
-
-
-//    @GetMapping("/register")
-//    public ResponseEntity<String> showRegisterForm() {
-//        try {
-//            List<Role> roles = roleRepository.findAll();
-//
-//            Resource resource = resourceLoader.getResource("classpath:templates/register.html");
-//            byte[] fileData = FileCopyUtils.copyToByteArray(resource.getInputStream());
-//            String registerFormHtml = new String(fileData, StandardCharsets.UTF_8);
-//            StringBuilder rolesOptions = new StringBuilder();
-//            for (Role role : roles) {
-//                rolesOptions.append("<option value=\"").append(role.getName()).append("\">")
-//                        .append(role.getName()).append("</option>");
-//            }
-//            registerFormHtml = registerFormHtml.replace("${rolesOptions}", rolesOptions.toString());
-//            return new ResponseEntity<>(registerFormHtml, HttpStatus.OK);
-//        } catch (IOException e) {
-//            logger.error("Error loading register form: ", e);
-//            return new ResponseEntity<>("Error loading register form", HttpStatus.INTERNAL_SERVER_ERROR);
-//        }
-//    }
-
     @PostMapping("/register")
     public ResponseEntity<Map<String, Object>> registerUser(@RequestBody User user) {
         Map<String, Object> response = new HashMap<>();

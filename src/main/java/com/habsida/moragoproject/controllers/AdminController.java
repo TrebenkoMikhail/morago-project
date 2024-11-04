@@ -5,132 +5,202 @@ import com.habsida.moragoproject.entities.Role;
 import com.habsida.moragoproject.repositories.RoleRepository;
 import com.habsida.moragoproject.servce.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.ResourceLoader;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.util.FileCopyUtils;
 import org.springframework.web.bind.annotation.*;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
+
 import java.util.*;
 import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/admin")
 public class AdminController {
+
     private final UserService userService;
     private final RoleRepository roleRepository;
-    private final ResourceLoader resourceLoader;
 
     @Autowired
-    public AdminController(UserService userService, RoleRepository roleRepository, ResourceLoader resourceLoader) {
+    public AdminController(UserService userService, RoleRepository roleRepository) {
         this.userService = userService;
         this.roleRepository = roleRepository;
-        this.resourceLoader = resourceLoader;
     }
 
     @GetMapping("/home")
-    public ResponseEntity<String> getAdminHomePage(Authentication authentication) {
-        try {
-            Resource resource = resourceLoader.getResource("classpath:templates/admin.html");
-            byte[] fileData = FileCopyUtils.copyToByteArray(resource.getInputStream());
-            String homeHtml = new String(fileData, StandardCharsets.UTF_8);
+    public ResponseEntity<AdminHomeResponse> getAdminHomePage(Authentication authentication) {
+        String username = authentication.getName();
+        User user = userService.findByUsername(username);
 
-            String username = authentication.getName();
-            User user = userService.findByUsername(username);
-
-            if (user != null) {
-                homeHtml = homeHtml.replace("${username}", user.getUsername());
-                homeHtml = homeHtml.replace("${roles}", user.getRoles().stream().map(Role::getName).collect(Collectors.joining(", ")));
-
-                String userHtml = generateUserHtml(user);
-                homeHtml = homeHtml.replace("<!--ADMIN_DATA-->", userHtml);
-            }
-
-            return new ResponseEntity<>(homeHtml, HttpStatus.OK);
-        } catch (IOException e) {
-            e.printStackTrace();
-            return new ResponseEntity<>("Error loading home page", HttpStatus.INTERNAL_SERVER_ERROR);
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         }
-    }
 
-    private String generateUserHtml(User user) {
-        return "<tr>" +
-                "<td>" + user.getId() + "</td>" +
-                "<td>" + user.getEmail() + "</td>" +
-                "<td>" + user.getRoles().stream().map(Role::getName).collect(Collectors.joining(", ")) + "</td>" +
-                "</tr>";
+        AdminHomeResponse response = new AdminHomeResponse();
+        response.setUsername(user.getUsername());
+        response.setRoles(user.getRoles().stream().map(Role::getName).collect(Collectors.toList()));
+
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/allUsers")
-    public ResponseEntity<String> getUserDetailsHtml(Authentication authentication) throws IOException {
+    public ResponseEntity<List<UserData>> getAllUsers() {
         List<User> allUsers = userService.getAllUsers();
-        StringBuilder userRows = new StringBuilder();
+        List<UserData> userDataList = allUsers.stream()
+                .map(u -> new UserData(u.getId(), u.getEmail(), u.getRoles().stream().map(Role::getName).collect(Collectors.toList())))
+                .collect(Collectors.toList());
 
-        for (User u : allUsers) {
-            userRows.append("<tr>")
-                    .append("<td>").append(u.getId()).append("</td>")
-                    .append("<td>").append(u.getEmail()).append("</td>")
-                    .append("<td>").append(u.getRoles().stream().map(Role::getName).collect(Collectors.joining(", "))).append("</td>")
-                    .append("<td><button class='btn btn-primary edit' data-id='").append(u.getId()).append("'>Edit</button></td>")
-                    .append("<td><button class='btn btn-danger delete' data-id='").append(u.getId()).append("'>Delete</button></td>")
-                    .append("</tr>");
-        }
-
-        return ResponseEntity.ok(userRows.toString());
+        return ResponseEntity.ok(userDataList);
     }
 
     @PostMapping("/add")
-    public ResponseEntity<?> addUser(@RequestBody User user) {
+    public ResponseEntity<Map<String, Object>> addUser(@RequestBody User user) {
         Set<Role> roles = user.getRoles().stream()
                 .map(role -> roleRepository.findByName(role.getName()))
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
+
         if (roles.size() != user.getRoles().size()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("{\"success\": false, \"message\": \"One or more roles are invalid\"}");
+            return ResponseEntity.badRequest().body(Collections.singletonMap("success", false));
         }
+
         user.setRoles(roles);
         userService.addUser(user);
 
-        return ResponseEntity.ok().body("{\"success\": true}");
+        return ResponseEntity.ok(Collections.singletonMap("success", true));
     }
 
     @PostMapping("/edit/{id}")
-    public ResponseEntity<?> updateUser(@PathVariable Long id, @RequestBody User updatedUser) {
+    public ResponseEntity<Map<String, Object>> updateUser(@PathVariable Long id, @RequestBody User updatedUser) {
         User existingUser = userService.getUserById(id);
         if (existingUser != null) {
             userService.updateUser(updatedUser);
-            return ResponseEntity.ok().body(Collections.singletonMap("success", true));
+            return ResponseEntity.ok(Collections.singletonMap("success", true));
         } else {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap("success", false));
         }
     }
 
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<?> deleteUser(@PathVariable Long id) {
+    public ResponseEntity<String> deleteUser(@PathVariable Long id) {
         User user = userService.getUserById(id);
         if (user != null) {
             userService.deleteUserById(id);
-            return ResponseEntity.ok().body("User successfully deleted!");
+            return ResponseEntity.ok("User successfully deleted!");
         } else {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
         }
     }
 
     @GetMapping("/user/{id}")
-    public ResponseEntity<?> getUserById(@PathVariable Long id) {
+    public ResponseEntity<UserDetailsResponse> getUserById(@PathVariable Long id) {
         User user = userService.getUserById(id);
         if (user != null) {
-            Map<String, Object> userDetails = new HashMap<>();
-            userDetails.put("id", user.getId());
-            userDetails.put("email", user.getEmail());
-            userDetails.put("username", user.getUsername());
-            userDetails.put("roles", user.getRoles().stream().map(Role::getName).collect(Collectors.toList()));
+            UserDetailsResponse userDetails = new UserDetailsResponse();
+            userDetails.setId(user.getId());
+            userDetails.setEmail(user.getEmail());
+            userDetails.setUsername(user.getUsername());
+            userDetails.setRoles(user.getRoles().stream().map(Role::getName).collect(Collectors.toList()));
             return ResponseEntity.ok(userDetails);
         } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+        }
+    }
+
+    public static class AdminHomeResponse {
+        private String username;
+        private List<String> roles;
+
+        // Getters and setters
+        public String getUsername() {
+            return username;
+        }
+
+        public void setUsername(String username) {
+            this.username = username;
+        }
+
+        public List<String> getRoles() {
+            return roles;
+        }
+
+        public void setRoles(List<String> roles) {
+            this.roles = roles;
+        }
+    }
+
+    public static class UserData {
+        private Long id;
+        private String email;
+        private List<String> roles;
+
+        public UserData(Long id, String email, List<String> roles) {
+            this.id = id;
+            this.email = email;
+            this.roles = roles;
+        }
+
+        public Long getId() {
+            return id;
+        }
+
+        public void setId(Long id) {
+            this.id = id;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public void setEmail(String email) {
+            this.email = email;
+        }
+
+        public List<String> getRoles() {
+            return roles;
+        }
+
+        public void setRoles(List<String> roles) {
+            this.roles = roles;
+        }
+    }
+
+    public static class UserDetailsResponse {
+        private Long id;
+        private String email;
+        private String username;
+        private List<String> roles;
+
+        public Long getId() {
+            return id;
+        }
+
+        public void setId(Long id) {
+            this.id = id;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public void setEmail(String email) {
+            this.email = email;
+        }
+
+        public String getUsername() {
+            return username;
+        }
+
+        public void setUsername(String username) {
+            this.username = username;
+        }
+
+        public List<String> getRoles() {
+            return roles;
+        }
+
+        public void setRoles(List<String> roles) {
+            this.roles = roles;
         }
     }
 }
+

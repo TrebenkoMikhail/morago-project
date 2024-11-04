@@ -29,10 +29,11 @@ public class User implements UserDetails {
 
     public User(){}
 
-    public User(String username, String password, Set<Role> roles) {
+    public User(String email,String username, String password, Set<Role> roles) {
         this.roles = roles;
         this.username = username;
         this.password = password;
+        this.email = email;
     }
 
 
