@@ -1,7 +1,5 @@
 package com.habsida.moragoproject.controllers;
 
-import com.habsida.moragoproject.dto.AuthResponseDTO;
-import com.habsida.moragoproject.dto.LoginRequestDTO;
 import com.habsida.moragoproject.entities.Role;
 import com.habsida.moragoproject.entities.User;
 import com.habsida.moragoproject.repositories.RoleRepository;
@@ -16,7 +14,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.util.FileCopyUtils;
@@ -45,59 +42,53 @@ public class RegisterController {
         this.roleRepository = roleRepository;
     }
 
-    @GetMapping("/login")
-    public ResponseEntity<String> getLoginUser() {
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@RequestBody User user) {
         try {
-            Resource resource = resourceLoader.getResource("classpath:templates/login.html");
-            byte[] fileData = FileCopyUtils.copyToByteArray(resource.getInputStream());
-            String loginFormHtml = new String(fileData, StandardCharsets.UTF_8);
-            return new ResponseEntity<>(loginFormHtml, HttpStatus.OK);
-        } catch (IOException e) {
-            logger.error("Error loading login form: ", e);
-            return new ResponseEntity<>("Error loading login form", HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-    }
-    private List<String> getRoles(Authentication authentication) {
-        return authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .collect(Collectors.toList());
-    }
-
-    @PostMapping("/api/auth/login")
-    public ResponseEntity<AuthResponseDTO> login(@RequestBody LoginRequestDTO loginRequest) {
-        try {
-            Authentication authentication = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword())
-            );
+            if (user.getUsername() == null || user.getPassword() == null) {
+                return ResponseEntity.badRequest().body("Username or password is empty");
+            }
+            UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(user.getUsername(), user.getPassword());
+            Authentication authentication = authenticationManager.authenticate(authenticationToken);
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
-            return ResponseEntity.ok(new AuthResponseDTO("Login successful", getRoles(authentication)));
-        } catch (AuthenticationException e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(new AuthResponseDTO("Invalid credentials", null));
+            String role = authentication.getAuthorities().iterator().next().getAuthority();
+
+            Map<String, String> response = new HashMap<>();
+            response.put("message", "Login successful");
+            response.put("role", role);
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            logger.error("Invalid username or password: ", e);
+            Map<String, String> response = new HashMap<>();
+            response.put("message", "Invalid username or password");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
         }
     }
 
-    @GetMapping("/register")
-    public ResponseEntity<String> showRegisterForm() {
-        try {
-            List<Role> roles = roleRepository.findAll();
 
-            Resource resource = resourceLoader.getResource("classpath:templates/register.html");
-            byte[] fileData = FileCopyUtils.copyToByteArray(resource.getInputStream());
-            String registerFormHtml = new String(fileData, StandardCharsets.UTF_8);
-            StringBuilder rolesOptions = new StringBuilder();
-            for (Role role : roles) {
-                rolesOptions.append("<option value=\"").append(role.getName()).append("\">")
-                        .append(role.getName()).append("</option>");
-            }
-            registerFormHtml = registerFormHtml.replace("${rolesOptions}", rolesOptions.toString());
-            return new ResponseEntity<>(registerFormHtml, HttpStatus.OK);
-        } catch (IOException e) {
-            logger.error("Error loading register form: ", e);
-            return new ResponseEntity<>("Error loading register form", HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-    }
+
+//    @GetMapping("/register")
+//    public ResponseEntity<String> showRegisterForm() {
+//        try {
+//            List<Role> roles = roleRepository.findAll();
+//
+//            Resource resource = resourceLoader.getResource("classpath:templates/register.html");
+//            byte[] fileData = FileCopyUtils.copyToByteArray(resource.getInputStream());
+//            String registerFormHtml = new String(fileData, StandardCharsets.UTF_8);
+//            StringBuilder rolesOptions = new StringBuilder();
+//            for (Role role : roles) {
+//                rolesOptions.append("<option value=\"").append(role.getName()).append("\">")
+//                        .append(role.getName()).append("</option>");
+//            }
+//            registerFormHtml = registerFormHtml.replace("${rolesOptions}", rolesOptions.toString());
+//            return new ResponseEntity<>(registerFormHtml, HttpStatus.OK);
+//        } catch (IOException e) {
+//            logger.error("Error loading register form: ", e);
+//            return new ResponseEntity<>("Error loading register form", HttpStatus.INTERNAL_SERVER_ERROR);
+//        }
+//    }
 
     @PostMapping("/register")
     public ResponseEntity<Map<String, Object>> registerUser(@RequestBody User user) {

@@ -18,7 +18,6 @@ public class RoleController {
     @Autowired
     private RoleRepository roleRepository;
 
-    @CrossOrigin(origins = "http://localhost:8080")
     @GetMapping("/roles")
     public ResponseEntity<List<Role>> getRoles() {
         List<Role> roles = roleRepository.findAll();
