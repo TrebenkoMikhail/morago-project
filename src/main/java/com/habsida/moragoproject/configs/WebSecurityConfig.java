@@ -22,7 +22,6 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @RequiredArgsConstructor
 @EnableGlobalMethodSecurity(prePostEnabled = true)
 public class WebSecurityConfig {
-    private final UserDetailsServiceImpl userDetailsService;
     private final JwtRequestFilter jwtRequestFilter;
 
     @Bean
@@ -33,7 +32,7 @@ public class WebSecurityConfig {
                 .authorizeHttpRequests(authz->authz
                         .requestMatchers("/auth").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/api/users/**").hasRole("USER")
+                        .requestMatchers("/api/users/**").hasAnyRole("USER", "ADMIN", "TRANSLATOR")
                         .requestMatchers("/api/translator/**").hasRole("TRANSLATOR")
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll())
