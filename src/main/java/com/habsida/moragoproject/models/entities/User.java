@@ -1,17 +1,16 @@
-package com.habsida.moragoproject.models;
+package com.habsida.moragoproject.models.entities;
 
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
 
 @Entity
 @Table(name="users")
-@Data
+@Getter
+@Setter
 @AllArgsConstructor
 @NoArgsConstructor
 public class User {
@@ -35,11 +34,11 @@ public class User {
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Collection<TranslatorProfile> translatorProfiles;
 
-    @ManyToMany(fetch = FetchType.EAGER)
+    @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinTable(
             name="user_roles",
             joinColumns = @JoinColumn(name="user_id"),
-            inverseJoinColumns = @JoinColumn(name="role_id")
+            inverseJoinColumns = @JoinColumn(name="role_id", referencedColumnName = "id")
     )
     private Collection<Role> roles;
 
@@ -51,8 +50,9 @@ public class User {
 
     @PrePersist
     public void prePersist() {
-        this.createdAt = LocalDateTime.now(); // Автоматически устанавливаем дату и время
+        this.createdAt = LocalDateTime.now();
     }
+    @PreUpdate
     public void preUpdate () {
         this.updatedAt = LocalDateTime.now();
     }

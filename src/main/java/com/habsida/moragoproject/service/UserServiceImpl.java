@@ -1,24 +1,23 @@
 package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.dtos.RegistrationUserDto;
-import com.habsida.moragoproject.models.User;
+import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.repository.RoleRepository;
 import com.habsida.moragoproject.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
-    @Autowired
-    private UserRepository userRepository;
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-    @Autowired
-    private RoleRepository roleRepository;
+
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final RoleRepository roleRepository;
 
     @Override
     public User createUser(RegistrationUserDto registrationUserDto) {
@@ -30,33 +29,25 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User updateUser(Long id, User user) {
-        User existingUser = userRepository.findById(id).orElse(null);
-        if (user.getPassword() != null) {
-            existingUser.setPassword(user.getPassword());
+    public User updateUser(Long id, User updateUser) {
+        User existingUser = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found"));
+        if (updateUser.getFirstName() != null) {
+            existingUser.setFirstName(updateUser.getFirstName());
         }
-        if (user.getFirstName() != null) {
-            existingUser.setFirstName(user.getFirstName());
-        }
-        if (user.getLastName() != null) {
-            existingUser.setLastName(user.getLastName());
+        if (updateUser.getLastName() != null) {
+            existingUser.setLastName(updateUser.getLastName());
         }
         return userRepository.save(existingUser);
     }
 
     @Override
     public void deleteUser(long id) {
-
-        if (
-                userRepository.existsById(id)) {
-            throw new RuntimeException("User with id " + id + " already exists");
-        }
         userRepository.deleteById(id);
     }
 
     @Override
     public User getUserById(long id) {
-        return userRepository.findById(id).orElse(null);
+        return userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found with id: " + id));
     }
 
     @Override

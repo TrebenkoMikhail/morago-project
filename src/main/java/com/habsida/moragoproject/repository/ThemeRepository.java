@@ -1,6 +1,6 @@
 package com.habsida.moragoproject.repository;
 
-import com.habsida.moragoproject.models.Theme;
+import com.habsida.moragoproject.models.entities.Theme;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

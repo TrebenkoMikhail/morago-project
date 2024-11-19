@@ -1,6 +1,6 @@
 package com.habsida.moragoproject.repository;
 
-import com.habsida.moragoproject.models.Role;
+import com.habsida.moragoproject.models.entities.Role;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
