@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/translators")
-public class TranslatorController {
+public class TranslatorProfileController {
 
     @GetMapping
     public String translator() {

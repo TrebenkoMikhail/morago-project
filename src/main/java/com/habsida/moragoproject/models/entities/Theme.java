@@ -1,19 +1,16 @@
-package com.habsida.moragoproject.models;
-
+package com.habsida.moragoproject.models.entities;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
+import lombok.*;
 import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.util.Set;
 
 @Entity
 @Table(name = "themes")
-@Data
+@Getter
+@Setter
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class Theme {
@@ -35,7 +32,7 @@ public class Theme {
     private BigDecimal price;
 
     @Column(name = "night_price")
-    private BigInteger nightPrice;
+    private BigDecimal nightPrice;
 
     @Column(name = "description")
     private String description;
@@ -43,15 +40,14 @@ public class Theme {
     @Column(name="updated_at")
     private LocalDateTime updatedAt;
 
-    public Theme(LocalDateTime createdAt, String name, String koreanTitle, String description, LocalDateTime updatedAt) {
-        this.createdAt = createdAt;
-        this.name = name;
-        this.koreanTitle = koreanTitle;
-        this.description = description;
-        this.updatedAt = updatedAt;
+    @PrePersist
+    public void prePersist() {
+        this.createdAt = LocalDateTime.now();
     }
 
+    @PreUpdate
     public void preUpdate () {
+
         this.updatedAt = LocalDateTime.now();
     }
 

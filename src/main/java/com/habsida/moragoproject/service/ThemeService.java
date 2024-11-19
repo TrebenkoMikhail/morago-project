@@ -1,36 +1,40 @@
 package com.habsida.moragoproject.service;
 
-import com.habsida.moragoproject.models.Theme;
+import com.habsida.moragoproject.models.entities.Theme;
 import com.habsida.moragoproject.repository.ThemeRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class ThemeService {
-    @Autowired
-    private ThemeRepository themeRepository;
+
+    private final ThemeRepository themeRepository;
 
     public List<Theme> getAllThemes() {
+
         return themeRepository.findAll();
     }
 
     public Theme getThemeById(Long id) {
-        return themeRepository.findById(id).orElse(null);
+
+        return themeRepository.findById(id).orElseThrow();
     }
 
     public Theme createTheme(Theme theme) {
+
         return themeRepository.save(theme);
     }
-    public Theme updateTheme(Long id, Theme themeDetails) {
-        Theme theme = themeRepository.findById(id).orElse(null);
+    public Theme updateTheme(Long id, Theme updateThemeDetails) {
+        Theme theme = themeRepository.findById(id).orElseThrow(() -> new RuntimeException("Theme not found"));
         if (theme != null) {
-            theme.setName(themeDetails.getName());
-            theme.setKoreanTitle(themeDetails.getKoreanTitle());
-            theme.setPrice(themeDetails.getPrice());
-            theme.setDescription(themeDetails.getDescription());
+            theme.setName(updateThemeDetails.getName());
+            theme.setKoreanTitle(updateThemeDetails.getKoreanTitle());
+            theme.setPrice(updateThemeDetails.getPrice());
+            theme.setDescription(updateThemeDetails.getDescription());
             theme.setUpdatedAt(LocalDateTime.now());
             return themeRepository.save(theme);
         }

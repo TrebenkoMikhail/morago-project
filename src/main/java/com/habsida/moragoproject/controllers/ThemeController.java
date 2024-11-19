@@ -1,24 +1,21 @@
 package com.habsida.moragoproject.controllers;
 
-import com.habsida.moragoproject.models.Theme;
+import com.habsida.moragoproject.models.entities.Theme;
 import com.habsida.moragoproject.service.ThemeService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
 @RestController
 @RequestMapping("api/themes")
 public class ThemeController {
 
-    @Autowired
-    private ThemeService themeService;
+    private final ThemeService themeService;
 
     public ThemeController(ThemeService themeService) {
         this.themeService = themeService;
     }
 
-    @PostMapping
+    @PostMapping(name = "/new")
     public Theme createTheme(@RequestBody Theme theme) {
         return themeService.createTheme(theme);
     }

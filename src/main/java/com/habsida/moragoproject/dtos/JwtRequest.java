@@ -1,8 +1,12 @@
 package com.habsida.moragoproject.dtos;
 
-import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
 
-@Data
+@AllArgsConstructor
+@Setter
+@Getter
 public class JwtRequest {
     private String phone;
     private String password;

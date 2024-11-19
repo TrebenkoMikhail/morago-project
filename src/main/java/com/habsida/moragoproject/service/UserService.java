@@ -1,7 +1,7 @@
 package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.dtos.RegistrationUserDto;
-import com.habsida.moragoproject.models.User;
+import com.habsida.moragoproject.models.entities.User;
 
 import java.util.List;
 import java.util.Optional;

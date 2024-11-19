@@ -1,16 +1,15 @@
-package com.habsida.moragoproject.models;
+package com.habsida.moragoproject.models.entities;
 
+import com.habsida.moragoproject.models.enums.TranslatorStatus;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
+import lombok.*;
 import java.time.LocalDateTime;
 import java.util.Set;
 
 @Entity
 @Table(name = "translator_profiles")
-@Data
+@Getter
+@Setter
 @AllArgsConstructor
 @NoArgsConstructor
 public class TranslatorProfile {
@@ -34,13 +33,22 @@ public class TranslatorProfile {
     @Column(name="updated_at")
     private LocalDateTime updatedAt;
 
+    @PrePersist
+    public void prePersist() {
+        this.createdAt = LocalDateTime.now();
+    }
+    @PreUpdate
     public void preUpdate () {
+
         this.updatedAt = LocalDateTime.now();
     }
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
+
+    @Enumerated(EnumType.STRING)
+    @Column
+    private TranslatorStatus status = TranslatorStatus.PENDING;
 
     @ManyToMany
     @JoinTable(

@@ -1,10 +1,12 @@
 package com.habsida.moragoproject.dtos;
 
 import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
-@Data
 @AllArgsConstructor
+@Setter
+@Getter
 public class JwtResponse {
     private String token;
 }

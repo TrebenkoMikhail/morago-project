@@ -1,16 +1,13 @@
-package com.habsida.moragoproject.models;
+package com.habsida.moragoproject.models.entities;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
+import lombok.*;
 import java.time.LocalDateTime;
-
 
 @Entity
 @Table(name = "roles")
-@Data
+@Getter
+@Setter
 @AllArgsConstructor
 @NoArgsConstructor
 public class Role {
@@ -28,12 +25,14 @@ public class Role {
     @Column(name="updated_at")
     private LocalDateTime updatedAt;
 
-    public void preUpdate () {
-        this.updatedAt = LocalDateTime.now();
+    @PrePersist
+    public void prePersist() {
+        this.createdAt = LocalDateTime.now();
     }
 
+    @PreUpdate
+    public void preUpdate () {
 
-
-
-
+        this.updatedAt = LocalDateTime.now();
+    }
 }
