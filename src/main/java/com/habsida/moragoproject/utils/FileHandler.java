@@ -1,5 +1,3 @@
-
-
 package com.habsida.moragoproject.utils;
 
 import com.amazonaws.services.s3.AmazonS3;
@@ -67,7 +65,7 @@ public class FileHandler {
     }
 
     private static String generateFileName(MultipartFile file) {
-        return UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
+        return UUID.randomUUID() + "_" + file.getOriginalFilename();
     }
 
     private static void createDirectoryIfNotExists(Path path) throws IOException {

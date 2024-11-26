@@ -76,7 +76,7 @@ public class DepositService {
         return depositRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Deposit not found"));
     }
 
-    public PageResponseDto<Deposit> findByUser(User user) {
-        return (PageResponseDto<Deposit>) depositRepository.findByUser(user);
-    }
+    public PageResponseDto<Deposit> findByUser(User user, Pageable pageable) {
+        Page<Deposit> depositPage = depositRepository.findByUser(user, pageable);
+        return new PageResponseDto<>(depositPage);    }
 }
