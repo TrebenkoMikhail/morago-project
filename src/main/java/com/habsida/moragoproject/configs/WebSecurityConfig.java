@@ -30,7 +30,7 @@ public class WebSecurityConfig {
     @Bean
     public AuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-        provider.setPasswordEncoder(passwordEncoder());
+        provider.setPasswordEncoder(new BCryptPasswordEncoder(9));
         provider.setUserDetailsService(userDetailsServiceImpl);
         return provider;
     }
@@ -41,10 +41,10 @@ public class WebSecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(authz->authz
-                        .requestMatchers("/auth", "/registration").permitAll()
+                        .requestMatchers("/auth", "/registration-translator").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/users/**").hasAnyRole("USER", "ADMIN")
-                        .requestMatchers("/api/translator/**").hasAnyRole("TRANSLATOR", "ADMIN")
+                        .requestMatchers("/api/translators/**").hasAnyRole("TRANSLATOR", "ADMIN")
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().authenticated())
                         .sessionManagement((sessionManagement)-> sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

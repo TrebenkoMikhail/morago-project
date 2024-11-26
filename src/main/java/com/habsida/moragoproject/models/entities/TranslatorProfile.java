@@ -1,10 +1,10 @@
 package com.habsida.moragoproject.models.entities;
 
-import com.habsida.moragoproject.models.enums.TranslatorStatus;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
-import java.util.Set;
+import java.util.List;
 
 @Entity
 @Table(name = "translator_profiles")
@@ -27,6 +27,12 @@ public class TranslatorProfile {
     @Column(name = "email")
     private String email;
 
+    @Column(name = "is_available")
+    private Boolean isAvailable;
+
+    @Column(name = "is_online")
+    private Boolean isOnline;
+
     @Column(name = "level_of_korean")
     private String levelOfKorean;
 
@@ -44,17 +50,23 @@ public class TranslatorProfile {
     }
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private User user;
 
-    @Enumerated(EnumType.STRING)
-    @Column
-    private TranslatorStatus status = TranslatorStatus.PENDING;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "translator_themes",
             joinColumns = @JoinColumn(name = "translator_profile_id"),
             inverseJoinColumns = @JoinColumn(name = "theme_id")
     )
-    private Set<Theme> themes;
+    private List<Theme> themes;
+
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name="translator_languages",
+            joinColumns = @JoinColumn(name = "translator_profile_id", referencedColumnName = "id"),
+            inverseJoinColumns = @JoinColumn(name = "language_id", referencedColumnName = "id")
+    )
+    private List<Language> languages;
 }

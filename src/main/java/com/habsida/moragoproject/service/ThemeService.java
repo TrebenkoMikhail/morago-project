@@ -2,6 +2,7 @@ package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.models.entities.Theme;
 import com.habsida.moragoproject.repository.ThemeRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -21,7 +22,7 @@ public class ThemeService {
 
     public Theme getThemeById(Long id) {
 
-        return themeRepository.findById(id).orElseThrow();
+        return themeRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Theme with" + id + " was not found"));
     }
 
     public Theme createTheme(Theme theme) {

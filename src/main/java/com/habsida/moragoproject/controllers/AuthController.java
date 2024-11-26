@@ -19,8 +19,9 @@ public class AuthController {
         return authService.createAuthToken(authRequest);
     }
 
-    @PostMapping("/registration")
-    public ResponseEntity<?> createNewUser(@RequestBody RegistrationUserDto registrationUserDto) {
-        return authService.createNewUser(registrationUserDto);
+    @PostMapping("/registration-translator")
+    public ResponseEntity<?> registerTranslator(@RequestBody RegistrationUserDto registrationUserDto) {
+        return authService.registerTranslator(registrationUserDto);
     }
+
 }

@@ -34,11 +34,12 @@ public class JwtTokenUtils {
         Date issuedDate = new Date();
         Date expiredDate = new Date(issuedDate.getTime() + jwtLifetime.toMillis());
 
-        return Jwts.builder()
-                .setClaims(claims)
+        return Jwts
+                .builder()
+                .claims(claims)
                 .setSubject(userDetails.getUsername())
-                .setIssuedAt(issuedDate)
-                .setExpiration(expiredDate)
+                .issuedAt(issuedDate)
+                .expiration(expiredDate)
                 .signWith(SignatureAlgorithm.HS256, secret)
                 .compact();
     }
