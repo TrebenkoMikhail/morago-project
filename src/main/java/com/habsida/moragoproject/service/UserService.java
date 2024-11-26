@@ -1,6 +1,5 @@
 package com.habsida.moragoproject.service;
 
-import com.habsida.moragoproject.dtos.RegistrationUserDto;
 import com.habsida.moragoproject.dtos.UserDto;
 import com.habsida.moragoproject.models.entities.User;
 
