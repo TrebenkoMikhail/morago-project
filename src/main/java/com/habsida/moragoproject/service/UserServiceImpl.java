@@ -1,13 +1,14 @@
 package com.habsida.moragoproject.service;
 
-import com.habsida.moragoproject.dtos.RegistrationUserDto;
+import com.habsida.moragoproject.dtos.UserDto;
+import com.habsida.moragoproject.models.entities.Role;
 import com.habsida.moragoproject.models.entities.User;
-import com.habsida.moragoproject.repository.RoleRepository;
 import com.habsida.moragoproject.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,14 +18,20 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final RoleRepository roleRepository;
 
     @Override
-    public User createUser(RegistrationUserDto registrationUserDto) {
+    public User createUser(UserDto userDto) {
         User user = new User();
-        user.setPhone(registrationUserDto.getPhone());
-        user.setPassword(passwordEncoder.encode(registrationUserDto.getPassword()));
-        user.setRoles(List.of(roleRepository.findByName("ROLE_TRANSLATOR").get()));
+        user.setPhone(userDto.getPhone());
+        user.setPassword(passwordEncoder.encode(userDto.getPassword()));
+        if (userDto.getFirstName() != null && !userDto.getFirstName().isEmpty()) {
+            user.setFirstName(userDto.getFirstName());
+        }
+        if (userDto.getLastName() != null && !userDto.getLastName().isEmpty()) {
+            user.setLastName(userDto.getLastName());
+        }
+        List<Role> roles = new ArrayList<>(userDto.getRoles());
+        user.setRoles(roles);
         return userRepository.save(user);
     }
 

@@ -2,18 +2,16 @@ package com.habsida.moragoproject.controllers;
 
 import com.habsida.moragoproject.models.entities.Theme;
 import com.habsida.moragoproject.service.ThemeService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("api/themes")
 public class ThemeController {
 
     private final ThemeService themeService;
-
-    public ThemeController(ThemeService themeService) {
-        this.themeService = themeService;
-    }
 
     @PostMapping(name = "/new")
     public Theme createTheme(@RequestBody Theme theme) {
@@ -34,8 +32,6 @@ public class ThemeController {
     public Theme updateTheme(@PathVariable Long id, @RequestBody Theme themeDetails) {
         return themeService.updateTheme(id, themeDetails);
     }
-
-
     @DeleteMapping("/{id}")
     public void deleteTheme(@PathVariable Long id) {
         themeService.deleteTheme(id);

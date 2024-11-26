@@ -10,4 +10,5 @@ import lombok.Setter;
 public class JwtRequest {
     private String phone;
     private String password;
+    private String confirmPassword;
 }

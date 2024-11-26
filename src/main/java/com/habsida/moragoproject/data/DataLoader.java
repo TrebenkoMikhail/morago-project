@@ -1,7 +1,9 @@
 package com.habsida.moragoproject.data;
 
+import com.habsida.moragoproject.models.entities.Language;
 import com.habsida.moragoproject.models.entities.Role;
 import com.habsida.moragoproject.models.entities.Theme;
+import com.habsida.moragoproject.repository.LanguageRepository;
 import com.habsida.moragoproject.repository.RoleRepository;
 import com.habsida.moragoproject.repository.ThemeRepository;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +19,7 @@ public class DataLoader implements CommandLineRunner {
 
     private final ThemeRepository themeRepository;
     private final RoleRepository roleRepository;
+    private final LanguageRepository languageRepository;
 
     @Override
     public void run(String... args) throws Exception {
@@ -96,5 +99,26 @@ public class DataLoader implements CommandLineRunner {
                         .build());
 
             }
+        if (languageRepository.count() == 0) {
+            Language russian = new Language();
+            russian.setName("Русский");
+            russian.setCreatedAt(LocalDateTime.now());
+            languageRepository.save(russian);
+
+            Language kazakh = new Language();
+            kazakh.setName("Казахский");
+            kazakh.setCreatedAt(LocalDateTime.now());
+            languageRepository.save(kazakh);
+
+            Language korean = new Language();
+            korean.setName("Корейский");
+            korean.setCreatedAt(LocalDateTime.now());
+            languageRepository.save(korean);
+
+            Language english = new Language();
+            english.setName("Английский");
+            english.setCreatedAt(LocalDateTime.now());
+            languageRepository.save(english);
+        }
         }
     }
