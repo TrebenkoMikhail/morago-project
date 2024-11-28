@@ -1,7 +1,9 @@
 package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.dtos.TranslatorProfileDto;
+import com.habsida.moragoproject.models.entities.Language;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
+import com.habsida.moragoproject.repository.LanguageRepository;
 import com.habsida.moragoproject.repository.TranslatorProfileRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +17,7 @@ import java.util.List;
 public class TranslatorProfileService {
 
     private final TranslatorProfileRepository translatorProfileRepository;
+    private final LanguageRepository languageRepository;
 
     public List<TranslatorProfile> findAll() {
         return translatorProfileRepository.findAll();
@@ -40,7 +43,14 @@ public class TranslatorProfileService {
         }
 
         if (translatorProfileDto.getLanguages() != null) {
-            translatorProfile.setLanguages(new ArrayList<>(translatorProfileDto.getLanguages()));
+
+            List<String> languagesNames = translatorProfileDto.getLanguages();
+
+            List<Language> languages = languageRepository.findByNameIn(languagesNames);
+            if (languages.isEmpty()) {
+                throw new EntityNotFoundException("Language with " + languagesNames + " was not found");
+            }
+            translatorProfile.setLanguages(languages);
         } else {
             translatorProfile.setLanguages(new ArrayList<>());
         }
@@ -58,7 +68,14 @@ public class TranslatorProfileService {
         existingTranslatorProfile.setDateOfBirth(translatorProfileDto.getDateOfBirth());
         existingTranslatorProfile.setEmail(translatorProfileDto.getEmail());
         existingTranslatorProfile.setLevelOfKorean(translatorProfileDto.getLevelOfKorean());
-        existingTranslatorProfile.setLanguages(translatorProfileDto.getLanguages());
+
+        List<Language> languages = languageRepository.findByNameIn(translatorProfileDto.getLanguages());
+
+        if (languages.isEmpty()) {
+            throw new RuntimeException("Language with " + translatorProfileDto.getLanguages() + " was not found");
+        }
+        existingTranslatorProfile.setLanguages(languages);
+
         existingTranslatorProfile.setThemes(translatorProfileDto.getThemes());
         return translatorProfileRepository.save(existingTranslatorProfile);
     }
