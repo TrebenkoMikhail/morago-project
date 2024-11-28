@@ -1,6 +1,5 @@
 package com.habsida.moragoproject.dtos;
 
-import com.habsida.moragoproject.models.entities.Language;
 import com.habsida.moragoproject.models.entities.Theme;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -17,7 +16,7 @@ public class TranslatorProfileDto {
     private String dateOfBirth;
     private String email;
     private String levelOfKorean;
-    private List<Language> languages;
+    private List<String> languages;
     private List<Theme> themes;
 
 }
