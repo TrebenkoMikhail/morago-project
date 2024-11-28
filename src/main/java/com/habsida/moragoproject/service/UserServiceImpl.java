@@ -48,12 +48,13 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void deleteUser(long id) {
+    public void deleteUser(Long id) {
+
         userRepository.deleteById(id);
     }
 
     @Override
-    public User getUserById(long id) {
+    public User getUserById(Long id) {
         return userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found with id: " + id));
     }
 

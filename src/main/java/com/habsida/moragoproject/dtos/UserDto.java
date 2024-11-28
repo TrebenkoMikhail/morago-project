@@ -2,6 +2,7 @@ package com.habsida.moragoproject.dtos;
 
 import com.habsida.moragoproject.models.entities.Role;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
+import com.habsida.moragoproject.models.entities.UserProfile;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -21,4 +22,5 @@ public class UserDto {
     private String lastName;
     private List<Role> roles;
     private TranslatorProfile translatorProfile;
+    private UserProfile userProfile;
 }

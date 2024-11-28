@@ -2,8 +2,10 @@ package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.dtos.TranslatorProfileDto;
 import com.habsida.moragoproject.models.entities.Language;
+import com.habsida.moragoproject.models.entities.Theme;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
 import com.habsida.moragoproject.repository.LanguageRepository;
+import com.habsida.moragoproject.repository.ThemeRepository;
 import com.habsida.moragoproject.repository.TranslatorProfileRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -18,14 +20,8 @@ public class TranslatorProfileService {
 
     private final TranslatorProfileRepository translatorProfileRepository;
     private final LanguageRepository languageRepository;
+    private final ThemeRepository themeRepository;
 
-    public List<TranslatorProfile> findAll() {
-        return translatorProfileRepository.findAll();
-    }
-
-    public TranslatorProfile findById(Long id) {
-        return translatorProfileRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("TranslatorProfile with" + id + " was not found"));
-    }
     public TranslatorProfile save(TranslatorProfileDto translatorProfileDto) {
 
         TranslatorProfile translatorProfile = new TranslatorProfile();
@@ -56,11 +52,13 @@ public class TranslatorProfileService {
         }
 
         if (translatorProfileDto.getThemes() != null) {
-            translatorProfile.setThemes(new ArrayList<>(translatorProfileDto.getThemes()));
-        } else {
-            translatorProfile.setThemes(new ArrayList<>()); // Инициализация пустым списком
+            List<String> themeNames = translatorProfileDto.getThemes();
+            List<Theme> themes = themeRepository.findByNameIn(themeNames);
+            if (themes.isEmpty()) {
+                throw new EntityNotFoundException("Theme with " + themeNames + " was not found");
+            }
+            translatorProfile.setThemes(themes);
         }
-
         return translatorProfileRepository.save(translatorProfile);
     }
     public TranslatorProfile update(Long id, TranslatorProfileDto translatorProfileDto) {
@@ -76,7 +74,13 @@ public class TranslatorProfileService {
         }
         existingTranslatorProfile.setLanguages(languages);
 
-        existingTranslatorProfile.setThemes(translatorProfileDto.getThemes());
+        List<String> themeNames = translatorProfileDto.getThemes();
+        List<Theme> themes = themeRepository.findByNameIn(themeNames);
+        if (themes.isEmpty()) {
+            throw new RuntimeException("Theme with " + translatorProfileDto.getThemes() + " was not found");
+        }
+        existingTranslatorProfile.setThemes(themes);
+
         return translatorProfileRepository.save(existingTranslatorProfile);
     }
     public void deleteById(Long id) {

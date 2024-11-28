@@ -17,6 +17,6 @@ public class TranslatorProfileDto {
     private String email;
     private String levelOfKorean;
     private List<String> languages;
-    private List<Theme> themes;
+    private List<String> themes;
 
 }

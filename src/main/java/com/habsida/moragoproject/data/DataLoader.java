@@ -119,6 +119,16 @@ public class DataLoader implements CommandLineRunner {
             english.setName("Английский");
             english.setCreatedAt(LocalDateTime.now());
             languageRepository.save(english);
+
+            Language uzbek = new Language();
+            uzbek.setName("Узбекский");
+            uzbek.setCreatedAt(LocalDateTime.now());
+            languageRepository.save(uzbek);
+
+            Language tajik = new Language();
+            tajik.setName("Таджикский");
+            tajik.setCreatedAt(LocalDateTime.now());
+            languageRepository.save(tajik);
         }
         }
     }

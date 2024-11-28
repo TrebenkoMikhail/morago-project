@@ -34,6 +34,11 @@ public class User {
     private String lastName;
 
     @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_profile_id")
+    private UserProfile userProfile;
+
+    @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JoinColumn(name = "translator_profile_id")
     private TranslatorProfile translatorProfiles;
 
     @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
