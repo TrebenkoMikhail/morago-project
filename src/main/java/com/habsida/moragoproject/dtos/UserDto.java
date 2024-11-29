@@ -16,6 +16,8 @@ import java.util.List;
 @Getter
 public class UserDto {
 
+
+
     private String phone;
     private String password;
     private String firstName;

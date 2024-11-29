@@ -9,6 +9,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/translators")
@@ -19,7 +21,15 @@ public class TranslatorProfileController {
 
     @GetMapping
     public String translator() {
+
         return "Hello Translator!";
+    }
+
+
+
+    @GetMapping("/getAllTranslatorProfiles")
+    public List<TranslatorProfile> getTranslatorProfiles() {
+        return translatorProfileRepository.findAll();
     }
 
     @PutMapping("/{id}")

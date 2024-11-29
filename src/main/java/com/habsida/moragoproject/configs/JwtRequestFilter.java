@@ -47,6 +47,14 @@ public class JwtRequestFilter extends OncePerRequestFilter {
             );
 
             SecurityContextHolder.getContext().setAuthentication(token);
+
+            if (token.getAuthorities().stream().anyMatch(grantedAuthority -> grantedAuthority.getAuthority().equals("ROLE_ADMIN"))) {
+                response.sendRedirect("/admin");
+            } else if (token.getAuthorities().stream().anyMatch(grantedAuthority -> grantedAuthority.getAuthority().equals("ROLE_USER"))) {
+                response.sendRedirect("/user");
+            } else if (token.getAuthorities().stream().anyMatch(grantedAuthority -> grantedAuthority.getAuthority().equals("ROLE_TRANSLATOR"))) {
+                response.sendRedirect("/translator");
+            }
         }
         filterChain.doFilter(request, response);
     }
