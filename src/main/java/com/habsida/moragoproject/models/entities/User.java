@@ -35,7 +35,8 @@ public class User {
 
     @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private TranslatorProfile translatorProfiles;
-
+    @Column(name = "user_profile_id")
+    private long userProfileId;
     @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinTable(
             name="user_roles",
