@@ -22,6 +22,11 @@ public class TranslatorProfileService {
     private final LanguageRepository languageRepository;
     private final ThemeRepository themeRepository;
 
+
+    public List <TranslatorProfile> findAll () {
+        return translatorProfileRepository.findAll();
+    }
+
     public TranslatorProfile save(TranslatorProfileDto translatorProfileDto) {
 
         TranslatorProfile translatorProfile = new TranslatorProfile();
