@@ -49,5 +49,9 @@ public class AuthController {
         }
 
     }
+    @PostMapping("/registration-user")
+    public ResponseEntity<?> registerUser(@RequestBody RegistrationUserDto registrationUserDto) {
+        return authService.registerUser(registrationUserDto);
+    }
 
 }
