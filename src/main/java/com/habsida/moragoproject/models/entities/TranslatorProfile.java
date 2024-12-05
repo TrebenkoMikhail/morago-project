@@ -53,7 +53,6 @@ public class TranslatorProfile {
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private User user;
 
-
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "translator_themes",

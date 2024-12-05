@@ -37,6 +37,10 @@ public class Theme {
     @Column(name = "description")
     private String description;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "icon_id")
+    private File icon;
+
     @Column(name="updated_at")
     private LocalDateTime updatedAt;
 

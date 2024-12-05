@@ -94,9 +94,9 @@ public class AuthService {
         userProfile.setIsFreeCallMade(false);
         userProfile.setUser(newUser);
         userProfileService.save(userProfile);
-        newUser.setUserProfileId(userProfile.getId());
+        newUser.setUserProfile(userProfile);
         userRepository.save(newUser);
         userProfileService.save(userProfile);
-        return ResponseEntity.ok(new RegistrationUserDto(userDto.getPhone(), userDto.getPassword(), userDto.getPassword()));
+        return ResponseEntity.ok(new RegistrationUserDto());
     }
 }
