@@ -29,7 +29,7 @@ public class FileController {
         return fileService.uploadFile(file);
     }
     @PutMapping("/{id}")
-    public File updateFile(@PathVariable FileDto fileDto) {
+    public File updateFile(FileDto fileDto) {
        return fileService.updateFile(fileDto);
     }
 

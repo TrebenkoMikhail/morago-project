@@ -30,11 +30,9 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final UserService userService;
     private final RoleRepository roleRepository;
-    private final TranslatorProfileRepository translatorProfileRepository;
     private final TranslatorProfileService translatorProfileService;
     private final UserRepository userRepository;
     private final UserProfileService userProfileService;
-    private final PasswordEncoder passwordEncoder;
 
     public JwtResponse createAuthToken(JwtRequest authRequest) {
         authenticationManager.authenticate(

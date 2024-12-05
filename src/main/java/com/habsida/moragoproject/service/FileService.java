@@ -27,10 +27,11 @@ public class FileService {
 
         if (!uploadDirectory.exists())
              {uploadDirectory.mkdirs();
-            }
+                 throw new RuntimeException("Failed to create upload directory: " + uploadDir);
+             }
         String originalFileName = multipartFile.getOriginalFilename();
         String fileExtension = originalFileName.substring(originalFileName.lastIndexOf("."));
-        String uniqueFileName = UUID.randomUUID().toString() + fileExtension;
+        String uniqueFileName = UUID.randomUUID() + fileExtension;
 
         java.io.File savedFile = new java.io.File(uploadDirectory, uniqueFileName);
 
