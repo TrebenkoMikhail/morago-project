@@ -25,8 +25,7 @@ public class FileService {
         String uploadDir = "./uploads";
         java.io.File uploadDirectory = new java.io.File(uploadDir);
 
-        if (!uploadDirectory.exists())
-             {uploadDirectory.mkdirs();
+        if (!uploadDirectory.exists() && !uploadDirectory.mkdirs()) {
                  throw new RuntimeException("Failed to create upload directory: " + uploadDir);
              }
         String originalFileName = multipartFile.getOriginalFilename();
