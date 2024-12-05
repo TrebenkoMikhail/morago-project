@@ -1,5 +1,6 @@
 package com.habsida.moragoproject.service;
 
+import com.habsida.moragoproject.dtos.FileDto;
 import com.habsida.moragoproject.models.entities.File;
 import com.habsida.moragoproject.repository.FileRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -54,6 +55,15 @@ public class FileService {
     public List<File> findAll() {
         return fileRepository.findAll();
     }
+
+    public File updateFile(FileDto fileDto) {
+
+        File file = findById(fileDto.getId());
+        file.setOriginalTitle(fileDto.getOriginalTitle());
+        file.setPath(fileDto.getPath());
+        return fileRepository.save(file);
+    }
+
     public void delete(Long id) {
         fileRepository.deleteById(id);
     }

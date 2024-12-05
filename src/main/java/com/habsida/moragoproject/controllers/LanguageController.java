@@ -7,7 +7,7 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("api/languages")
+@RequestMapping("/api/languages")
 public class LanguageController {
 
     private final LanguageService languageService;
