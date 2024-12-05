@@ -6,7 +6,6 @@ import com.habsida.moragoproject.models.entities.TranslatorProfile;
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.models.entities.UserProfile;
 import com.habsida.moragoproject.repository.RoleRepository;
-import com.habsida.moragoproject.repository.TranslatorProfileRepository;
 import com.habsida.moragoproject.repository.UserRepository;
 import com.habsida.moragoproject.utils.JwtTokenUtils;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +15,6 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

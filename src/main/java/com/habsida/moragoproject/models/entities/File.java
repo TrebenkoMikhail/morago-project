@@ -21,10 +21,10 @@ public class File {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "origin_title", nullable = false, length = 255)
+    @Column(name = "origin_title", nullable = false)
     private String originalTitle;
 
-    @Column(name = "path", nullable = false, length = 255)
+    @Column(name = "path", nullable = false)
     private String path;
 
     @Column(name = "type", nullable = false, length = 100)
