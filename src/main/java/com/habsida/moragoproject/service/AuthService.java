@@ -17,6 +17,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -71,7 +72,7 @@ public class AuthService {
         newUser.setTranslatorProfiles(translatorProfile);
         userRepository.save(newUser);
     }
-    public ResponseEntity<?> registerUser(RegistrationUserDto registrationUserDto) {
+    public ResponseEntity<?> registerUser(RegistrationUserProfileDto registrationUserDto) {
         if (!registrationUserDto.getPassword().equals(registrationUserDto.getConfirmPassword())) {
             return new ResponseEntity<>(new AppError(HttpStatus.BAD_REQUEST.value(), "Passwords do not match"), HttpStatus.BAD_REQUEST);
         }
@@ -82,17 +83,21 @@ public class AuthService {
         UserDto userDto = new UserDto();
         userDto.setPhone(registrationUserDto.getPhone());
         userDto.setPassword(registrationUserDto.getPassword());
+        userDto.setFirstName(registrationUserDto.getFirstName());
+        userDto.setLastName(registrationUserDto.getLastName());
+        userDto.setBalance(BigDecimal.valueOf(0));
         userDto.setRoles(List.of(roleRepository.findByName("ROLE_USER").get()));
 
         User newUser = userService.createUser(userDto);
 
-        UserProfile userProfile= new UserProfile();
-        userProfile.setIsFreeCallMade(false);
+        UserProfileDto userProfileDto = new UserProfileDto();
+        userProfileDto.setIsFreeCallMade(false);
+
+        UserProfile userProfile= userProfileService.save(userProfileDto);
         userProfile.setUser(newUser);
-        userProfileService.save(userProfile);
         newUser.setUserProfile(userProfile);
         userRepository.save(newUser);
-        userProfileService.save(userProfile);
-        return ResponseEntity.ok(new RegistrationUserDto());
+
+        return ResponseEntity.ok(newUser);
     }
 }

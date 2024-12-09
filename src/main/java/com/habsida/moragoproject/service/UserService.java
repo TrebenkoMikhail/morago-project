@@ -13,4 +13,5 @@ public interface UserService {
     User getUserById(Long id);
     List<User> getAllUsers();
     Optional<User> getUserByPhone(String phone);
+    Optional<User> getCurrentUser();
 }

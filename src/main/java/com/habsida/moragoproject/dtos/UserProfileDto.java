@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
 @Data
 public class UserProfileDto {
     private LocalDateTime createdAt;
-
     private Boolean isFreeCallMade;
     private LocalDateTime updatedAt;
     private User user;

@@ -17,7 +17,9 @@ public class UserProfileService {
 
 
 
-    public UserProfile save(UserProfile userProfile) {
+    public UserProfile save(UserProfileDto userProfileDto) {
+        UserProfile userProfile = new UserProfile();
+        userProfile.setIsFreeCallMade(userProfileDto.getIsFreeCallMade());
         return userProfileRepository.save(userProfile);
     }
     /*public UserProfile createUser(UserProfile userProfile) {

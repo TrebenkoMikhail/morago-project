@@ -6,6 +6,7 @@ import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
@@ -24,12 +25,9 @@ public class UserServiceImpl implements UserService {
         User user = new User();
         user.setPhone(userDto.getPhone());
         user.setPassword(passwordEncoder.encode(userDto.getPassword()));
-        if (userDto.getFirstName() != null && !userDto.getFirstName().isEmpty()) {
-            user.setFirstName(userDto.getFirstName());
-        }
-        if (userDto.getLastName() != null && !userDto.getLastName().isEmpty()) {
-            user.setLastName(userDto.getLastName());
-        }
+        user.setFirstName(userDto.getFirstName());
+        user.setLastName(userDto.getLastName());
+        user.setBalance(userDto.getBalance());
         List<Role> roles = new ArrayList<>(userDto.getRoles());
         user.setRoles(roles);
         return userRepository.save(user);
@@ -47,6 +45,12 @@ public class UserServiceImpl implements UserService {
         return userRepository.save(existingUser);
     }
 
+    @Override
+    public Optional<User> getCurrentUser() {
+        var phone = SecurityContextHolder.getContext().getAuthentication().getName();
+        var user = userRepository.findByPhone(phone);
+        return user;
+    }
     @Override
     public void deleteUser(Long id) {
 

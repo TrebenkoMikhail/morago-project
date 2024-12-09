@@ -3,6 +3,7 @@ package com.habsida.moragoproject.controllers;
 import com.habsida.moragoproject.dtos.JwtRequest;
 import com.habsida.moragoproject.dtos.JwtResponse;
 import com.habsida.moragoproject.dtos.RegistrationUserDto;
+import com.habsida.moragoproject.dtos.RegistrationUserProfileDto;
 import com.habsida.moragoproject.exceptions.AppError;
 import com.habsida.moragoproject.service.AuthService;
 import lombok.RequiredArgsConstructor;
@@ -50,8 +51,8 @@ public class AuthController {
 
     }
     @PostMapping("/registration-user")
-    public ResponseEntity<?> registerUser(@RequestBody RegistrationUserDto registrationUserDto) {
-        return authService.registerUser(registrationUserDto);
+    public ResponseEntity<?> registerUser(@RequestBody RegistrationUserProfileDto registrationUserProfileDto) {
+        return authService.registerUser(registrationUserProfileDto);
     }
 
 }

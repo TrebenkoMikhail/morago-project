@@ -4,8 +4,10 @@ package com.habsida.moragoproject.models.entities;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.Set;
 
 @Entity
 @Table(name="users")
@@ -30,7 +32,8 @@ public class User {
 
     @Column(name="last_name")
     private String lastName;
-
+    @Column(name = "balance")
+    private BigDecimal balance;
     @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JoinColumn(name = "user_profile_id")
     private UserProfile userProfile;
@@ -50,6 +53,7 @@ public class User {
             inverseJoinColumns = @JoinColumn(name="role_id", referencedColumnName = "id")
     )
     private Collection<Role> roles;
+
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
