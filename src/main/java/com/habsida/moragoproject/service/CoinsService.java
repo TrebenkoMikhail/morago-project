@@ -1,5 +1,7 @@
 package com.habsida.moragoproject.service;
 
+import com.habsida.moragoproject.dtos.CoinsDto;
+import com.habsida.moragoproject.models.entities.Coins;
 import com.habsida.moragoproject.repository.CoinsRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -11,6 +13,17 @@ import java.math.BigDecimal;
 public class CoinsService {
     private final CoinsRepository coinsRepository;
     public BigDecimal getCourse(BigDecimal won) {
-        return won;
+        Coins coins = getLastCourse();
+        return won.multiply(coins.getCoin());
     }
+    public Coins setCourse(CoinsDto coinsDto) {
+        Coins coins = new Coins();
+        coins.setCoin(coinsDto.getCoin());
+        coins.setWon(coinsDto.getWon());
+        return coinsRepository.save(coins);
+    }
+    public Coins getLastCourse(){
+        return coinsRepository.findLastEntity();
+    }
+
 }

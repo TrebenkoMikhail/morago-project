@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
@@ -17,11 +18,10 @@ import java.security.Principal;
 public class DepositsController {
     private final DepositsService depositsService;
     private final UserService userService;
-    @GetMapping
-    @PreAuthorize("role('ROLE_USER')")
-    public String balance() {
-       // var user = userService.getCurrentUser().orElseThrow(() -> new UsernameNotFoundException("User not found"));
-        return "Hello";
+    @PostMapping
+    public ResponseEntity<?> getUser() {
+        var user = userService.getCurrentUser().orElseThrow(()->new UsernameNotFoundException("Account not found"));
+        return ResponseEntity.ok(user.getBalance());
     }
     @PostMapping("/deposit")
     public ResponseEntity<?> createDeposit(@RequestBody DepositsDto depositsDto) {
