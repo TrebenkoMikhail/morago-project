@@ -8,6 +8,7 @@ import com.habsida.moragoproject.models.entities.UserProfile;
 import com.habsida.moragoproject.repository.RoleRepository;
 import com.habsida.moragoproject.repository.UserRepository;
 import com.habsida.moragoproject.utils.JwtTokenUtils;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +17,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -32,7 +34,7 @@ public class AuthService {
     private final TranslatorProfileService translatorProfileService;
     private final UserRepository userRepository;
     private final UserProfileService userProfileService;
-
+    @Transactional
     public JwtResponse createAuthToken(JwtRequest authRequest) {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(authRequest.getPhone(), authRequest.getPassword())
@@ -43,7 +45,7 @@ public class AuthService {
 
         return new JwtResponse(token); // Просто возвращаем DTO с токеном.
     }
-
+    @Transactional
     public void registerTranslator(RegistrationUserDto registrationUserDto) {
         if (!registrationUserDto.getPassword().equals(registrationUserDto.getConfirmPassword())) {
             throw new IllegalArgumentException("Passwords do not natch");
@@ -55,8 +57,8 @@ public class AuthService {
         UserDto userDto = new UserDto();
         userDto.setPhone(registrationUserDto.getPhone());
         userDto.setPassword(registrationUserDto.getPassword());
-        userDto.setFirstName(registrationUserDto.getFirstname());
-        userDto.setLastName(registrationUserDto.getLastname());
+        userDto.setFirstName(registrationUserDto.getFirstName());
+        userDto.setLastName(registrationUserDto.getLastName());
         userDto.setRoles(List.of(roleRepository.findByName("ROLE_TRANSLATOR").get()));
         User newUser = userService.createUser(userDto);
 
@@ -72,21 +74,18 @@ public class AuthService {
         newUser.setTranslatorProfiles(translatorProfile);
         userRepository.save(newUser);
     }
-    public ResponseEntity<?> registerUser(RegistrationUserProfileDto registrationUserDto) {
+    @Transactional
+    public void registerUser(RegistrationUserDto registrationUserDto) {
         if (!registrationUserDto.getPassword().equals(registrationUserDto.getConfirmPassword())) {
-            return new ResponseEntity<>(new AppError(HttpStatus.BAD_REQUEST.value(), "Passwords do not match"), HttpStatus.BAD_REQUEST);
+            throw new IllegalArgumentException("Passwords do not natch");
         }
         if (userService.getUserByPhone(registrationUserDto.getPhone()).isPresent()) {
-            return new ResponseEntity<>(new AppError(HttpStatus.BAD_REQUEST.value(), "Phone already exists"), HttpStatus.BAD_REQUEST);
+            throw new IllegalArgumentException ("Phone already exist");
         }
 
-        UserDto userDto = new UserDto();
-        userDto.setPhone(registrationUserDto.getPhone());
-        userDto.setPassword(registrationUserDto.getPassword());
-        userDto.setFirstName(registrationUserDto.getFirstName());
-        userDto.setLastName(registrationUserDto.getLastName());
-        userDto.setBalance(BigDecimal.valueOf(0));
-        userDto.setRoles(List.of(roleRepository.findByName("ROLE_USER").get()));
+        UserDto userDto = getUserDto(registrationUserDto);
+        userDto.setRoles(List.of(roleRepository.findByName("ROLE_USER")
+                .orElseThrow(()-> new EntityNotFoundException("Role not found"))));
 
         User newUser = userService.createUser(userDto);
 
@@ -97,7 +96,14 @@ public class AuthService {
         userProfile.setUser(newUser);
         newUser.setUserProfile(userProfile);
         userRepository.save(newUser);
-
-        return ResponseEntity.ok(newUser);
+    }
+    public UserDto getUserDto (RegistrationUserDto registrationUserDto) {
+        UserDto userDto = new UserDto();
+        userDto.setPhone(registrationUserDto.getPhone());
+        userDto.setPassword(registrationUserDto.getPassword());
+        userDto.setFirstName(registrationUserDto.getFirstName());
+        userDto.setLastName(registrationUserDto.getLastName());
+        userDto.setBalance(BigDecimal.valueOf(0));
+        return userDto;
     }
 }

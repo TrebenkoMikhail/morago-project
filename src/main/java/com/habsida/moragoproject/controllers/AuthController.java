@@ -51,8 +51,15 @@ public class AuthController {
 
     }
     @PostMapping("/registration-user")
-    public ResponseEntity<?> registerUser(@RequestBody RegistrationUserProfileDto registrationUserProfileDto) {
-        return authService.registerUser(registrationUserProfileDto);
+    public ResponseEntity<?> registerUser(@RequestBody RegistrationUserDto registrationUserDto) {
+        try {
+            authService.registerUser(registrationUserDto);
+            return ResponseEntity.ok(new RegistrationUserDto());
+        } catch (BadCredentialsException e) {
+            logger.error("Ошибка регистрации для пользователя: {}", registrationUserDto.getPhone(), e);
+
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Произошла внутренняя ошибка");
+        }
     }
 
 }

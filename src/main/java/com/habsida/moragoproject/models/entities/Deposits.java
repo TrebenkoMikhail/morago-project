@@ -1,6 +1,7 @@
 package com.habsida.moragoproject.models.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.habsida.moragoproject.models.enums.Status;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -25,7 +26,8 @@ public class Deposits {
     private String name_of_bank;
     private BigDecimal coin;
     private BigDecimal won;
-    private Boolean status;
+    @Enumerated(EnumType.STRING)
+    private Status status;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     @ManyToOne (fetch = FetchType.LAZY)

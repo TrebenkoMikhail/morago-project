@@ -7,6 +7,7 @@ import com.habsida.moragoproject.repository.RoleRepository;
 import com.habsida.moragoproject.repository.UserProfileRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -16,7 +17,7 @@ public class UserProfileService {
     private final RoleRepository roleRepository;
 
 
-
+    @Transactional
     public UserProfile save(UserProfileDto userProfileDto) {
         UserProfile userProfile = new UserProfile();
         userProfile.setIsFreeCallMade(userProfileDto.getIsFreeCallMade());

@@ -31,11 +31,11 @@ public class RegistrationUserDto {
 
     @NotBlank(message = "Имя не может быть пустым")
     @Size(max = 200, message = "Имя слишком длинное")
-    private String firstname;
+    private String firstName;
 
     @NotBlank(message = "Фамилия не может быть пустой")
     @Size(max = 200, message = "Фамилия слишком длинная")
-    private String lastname;
+    private String lastName;
 
     @NotBlank(message = "Дата рождения не может быть пустой")
     @Size(max = 50, message = "Дата рождения слишком длинная")

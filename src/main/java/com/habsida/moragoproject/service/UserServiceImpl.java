@@ -9,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -21,6 +23,7 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
 
     @Override
+    @Transactional
     public User createUser(UserDto userDto) {
         User user = new User();
         user.setPhone(userDto.getPhone());
@@ -34,6 +37,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public User updateUser(Long id, User updateUser) {
         User existingUser = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found"));
         if (updateUser.getFirstName() != null) {
@@ -46,28 +50,33 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public Optional<User> getCurrentUser() {
         var phone = SecurityContextHolder.getContext().getAuthentication().getName();
         var user = userRepository.findByPhone(phone);
         return user;
     }
     @Override
+    @Transactional
     public void deleteUser(Long id) {
 
         userRepository.deleteById(id);
     }
 
     @Override
+    @Transactional
     public User getUserById(Long id) {
         return userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found with id: " + id));
     }
 
     @Override
+    @Transactional
     public List<User> getAllUsers() {
         return userRepository.findAll();
     }
 
     @Override
+    @Transactional
     public Optional<User> getUserByPhone(String phone) {
         return userRepository.findByPhone(phone);
     }
