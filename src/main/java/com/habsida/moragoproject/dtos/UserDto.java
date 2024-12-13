@@ -15,10 +15,13 @@ import java.util.List;
 @Getter
 public class UserDto {
 
+    @Setter
+    @Getter
     private String phone;
     private String password;
     private String firstName;
     private String lastName;
     private List<Role> roles;
     private TranslatorProfile translatorProfile;
+
 }

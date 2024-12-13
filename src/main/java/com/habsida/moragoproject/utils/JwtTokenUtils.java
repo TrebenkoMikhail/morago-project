@@ -3,11 +3,12 @@ package com.habsida.moragoproject.utils;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
+import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
-import java.time.Duration;
+
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -21,8 +22,13 @@ public class JwtTokenUtils {
     @Value("${jwt.secret}")
     private String secret;
 
-    @Value("${jwt.lifetime}")
-    private Duration jwtLifetime;
+    @PostConstruct
+    public void init() {
+        System.out.println("Loaded JWT Secret: " + secret);
+    }
+
+    @Value("${jwt.lifetime:3600}")
+    private int jwtLifetime;
 
     public String generateToken(UserDetails userDetails) {
         Map<String, Object> claims = new HashMap<>();
@@ -32,7 +38,7 @@ public class JwtTokenUtils {
         claims.put("roles", roleList);
 
         Date issuedDate = new Date();
-        Date expiredDate = new Date(issuedDate.getTime() + jwtLifetime.toMillis());
+        Date expiredDate = new Date(issuedDate.getTime() + jwtLifetime);
 
         return Jwts
                 .builder()

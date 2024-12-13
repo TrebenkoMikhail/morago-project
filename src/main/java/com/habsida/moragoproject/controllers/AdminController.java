@@ -1,101 +1,88 @@
 package com.habsida.moragoproject.controllers;
 
+import com.habsida.moragoproject.dtos.ThemeDto;
 import com.habsida.moragoproject.dtos.TranslatorProfileDto;
 import com.habsida.moragoproject.dtos.UserDto;
+import com.habsida.moragoproject.models.entities.Theme;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
 import com.habsida.moragoproject.models.entities.User;
+import com.habsida.moragoproject.repository.ThemeRepository;
 import com.habsida.moragoproject.service.TranslatorProfileService;
-import com.habsida.moragoproject.service.UserDetailsServiceImpl;
 import com.habsida.moragoproject.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/admin")
+@RequiredArgsConstructor
+@PreAuthorize("hasRole('ROLE_ADMIN')")
 public class AdminController {
+
     private final UserService userService;
-    private final UserDetailsServiceImpl userDetailsService;
     private final TranslatorProfileService translatorProfileService;
+    private final ThemeRepository themeRepository;
 
-    @Autowired
-    public AdminController(UserService userService, UserDetailsServiceImpl userDetailsService, TranslatorProfileService translatorProfileService) {
-        this.userService = userService;
-        this.userDetailsService = userDetailsService;
-        this.translatorProfileService = translatorProfileService;
-    }
-
-    @GetMapping("/home")
-    public ResponseEntity<?> getAdminHomePage(Authentication authentication) {
-        String username = authentication.getName();
-        UserDetails user = userDetailsService.loadUserByUsername(username);
-
-        if (user == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Admin not found");
-        }
-
-        return ResponseEntity.ok(user);
-    }
-
-    @GetMapping("/allUsers")
+    @GetMapping("/users")
     public ResponseEntity<List<User>> getAllUsers() {
         List<User> allUsers = userService.getAllUsers();
         return ResponseEntity.ok(allUsers);
     }
-    @GetMapping("/allTranslators")
+
+    @GetMapping("/translators")
     public ResponseEntity<List<TranslatorProfile>> getAllTranslators() {
-        List<TranslatorProfile> allTranslator = translatorProfileService.findAll();
-        return ResponseEntity.ok(allTranslator);
+        List<TranslatorProfile> translators = translatorProfileService.findAll();
+        return ResponseEntity.ok(translators);
     }
 
-    @GetMapping("/addTranslator")
-    public ResponseEntity<TranslatorProfile> addTranslator(TranslatorProfileDto translatorProfileDto) {
-        TranslatorProfile translatorProfile = translatorProfileService.save(translatorProfileDto);
-        return ResponseEntity.ok(translatorProfile);
+    @GetMapping("/themes")
+    public ResponseEntity<List<ThemeDto>> getAllThemes() {
+        List<ThemeDto> themes = themeRepository.findAll()
+                .stream()
+                .map(theme -> new ThemeDto(theme.getId(), theme.getName()))
+                .toList();
+        return ResponseEntity.ok(themes);
     }
 
-    @PostMapping("/createUser")
-    public ResponseEntity<?> createUser(@RequestBody UserDto user) {
-        userService.createUser(user);
-
-        return ResponseEntity.ok(Collections.singletonMap("success", true));
+    @PostMapping("/users")
+    public ResponseEntity<?> createUser(@RequestBody UserDto userDto) {
+        userService.createUser(userDto);
+        return ResponseEntity.status(HttpStatus.CREATED).body("User created successfully");
     }
 
-    @PostMapping("/edit/{id}")
+    @PostMapping("/translators")
+    public ResponseEntity<TranslatorProfile> addTranslator(@RequestBody TranslatorProfile translatorProfile) {
+        TranslatorProfile savedTranslator = translatorProfileService.save(translatorProfile);
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedTranslator);
+    }
+
+    @PostMapping("/themes")
+    public ResponseEntity<ThemeDto> addTheme(@RequestBody ThemeDto themeDto) {
+        Theme savedTheme = themeRepository.save(new Theme(themeDto.getName()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ThemeDto(savedTheme.getId(), savedTheme.getName()));
+    }
+
+    @PutMapping("/users/{id}")
     public ResponseEntity<?> updateUser(@PathVariable Long id, @RequestBody User updatedUser) {
-        User existingUser = userService.getUserById(id);
-        if (existingUser != null) {
-            userService.updateUser(id, updatedUser);
-            return ResponseEntity.ok(Collections.singletonMap("success", true));
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap("success", false));
-        }
+        userService.updateUser(id, updatedUser);
+        return ResponseEntity.ok("User updated successfully");
     }
 
-    @DeleteMapping("/delete/{id}")
+
+    @DeleteMapping("/users/{id}")
     public ResponseEntity<?> deleteUser(@PathVariable Long id) {
-        User user = userService.getUserById(id);
-        if (user != null) {
-            userService.deleteUser(id);
-            return ResponseEntity.ok("User successfully deleted!");
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
-        }
+        userService.deleteUser(id);
+        return ResponseEntity.ok("User deleted successfully");
     }
 
-    @GetMapping("/user/{id}")
-    public ResponseEntity<?> getUserById(@PathVariable Long id) {
-        User user = userService.getUserById(id);
-        if (user != null) {
-            return ResponseEntity.ok(user);
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
-        }
+    @GetMapping("/users/{id}")
+    public ResponseEntity<Optional<User>> getUserBYPHone(@PathVariable String phone) {
+        Optional<User> user = userService.getUserByPhone(phone);
+        return ResponseEntity.ok(user);
     }
 }

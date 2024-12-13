@@ -1,10 +1,12 @@
 package com.habsida.moragoproject.models.entities;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "translator_profiles")
@@ -21,11 +23,17 @@ public class TranslatorProfile {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @Column(name ="date_of_birth")
-    private String dateOfBirth;
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
-    @Column(name = "email")
+    @Column(name = "date_of_birth")
+    private LocalDate dateOfBirth;
+
+    @Column(name = "email", nullable = false, unique = true)
     private String email;
+
+    @Column(name = "phone", nullable = false, unique = true)
+    private String phone;
 
     @Column(name = "is_available")
     private Boolean isAvailable;
@@ -36,37 +44,55 @@ public class TranslatorProfile {
     @Column(name = "level_of_korean")
     private String levelOfKorean;
 
-    @Column(name="updated_at")
-    private LocalDateTime updatedAt;
+    @ManyToMany
+    @JoinTable(
+            name = "translator_language",
+            joinColumns = @JoinColumn(name = "translator_profile_id"),
+            inverseJoinColumns = @JoinColumn(name = "language_id")
+    )
+    private Set<Language> languages;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    @ManyToMany
+    @JoinTable(
+            name = "translator_profile_theme",
+            joinColumns = @JoinColumn(name = "translator_profile_id"),
+            inverseJoinColumns = @JoinColumn(name = "theme_id")
+    )
+    private Set<Theme> themes;
+
+    @ManyToOne
+    @JoinColumn(name = "topic_id")
+    private TranslationTopic topics;
+
+    public void setLanguages(Set<Language> languages) {
+        if (this.languages != null) {
+            this.languages.forEach(language -> language.getTranslatorProfiles().remove(this));
+        }
+        this.languages = languages != null ? languages : new HashSet<>();
+        this.languages.forEach(language -> language.getTranslatorProfiles().add(this));
+    }
 
     @PrePersist
     public void prePersist() {
         this.createdAt = LocalDateTime.now();
     }
-    @PreUpdate
-    public void preUpdate () {
 
+    @PreUpdate
+    public void preUpdate() {
         this.updatedAt = LocalDateTime.now();
     }
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id")
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
-    private User user;
 
-
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-            name = "translator_themes",
-            joinColumns = @JoinColumn(name = "translator_profile_id"),
-            inverseJoinColumns = @JoinColumn(name = "theme_id")
-    )
-    private List<Theme> themes;
-
-
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(name="translator_languages",
-            joinColumns = @JoinColumn(name = "translator_profile_id", referencedColumnName = "id"),
-            inverseJoinColumns = @JoinColumn(name = "language_id", referencedColumnName = "id")
-    )
-    private List<Language> languages;
+    public void setUser(User user) {
+        if (this.user != null) {
+            this.user.getTranslatorProfiles();
+        }
+        this.user = user;
+        if (user != null) {
+            user.getTranslatorProfiles();
+        }
+    }
 }

@@ -8,5 +8,5 @@ import java.util.Optional;
 
 @Repository
 public interface TranslatorProfileRepository extends JpaRepository<TranslatorProfile, Long> {
-        Optional<TranslatorProfile> findById(Long id);
+        Optional<TranslatorProfile> findByPhone(String phone);
 }

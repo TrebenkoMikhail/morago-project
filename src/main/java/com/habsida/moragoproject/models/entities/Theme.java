@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -40,6 +42,9 @@ public class Theme {
     @Column(name="updated_at")
     private LocalDateTime updatedAt;
 
+    public Theme(String name) {
+    }
+
     @PrePersist
     public void prePersist() {
         this.createdAt = LocalDateTime.now();
@@ -53,4 +58,9 @@ public class Theme {
 
     @ManyToMany(mappedBy = "themes")
     private Set<TranslatorProfile> translatorProfiles;
+
+    @ManyToOne
+    @JoinColumn(name = "category_id")
+    private Categories category;
+
 }
