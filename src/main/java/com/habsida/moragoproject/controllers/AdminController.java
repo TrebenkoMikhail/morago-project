@@ -89,7 +89,7 @@ public class AdminController {
         }
     }
 
-    @GetMapping("/user/{id}")
+    @GetMapping("/getUserById/{id}")
     public ResponseEntity<?> getUserById(@PathVariable Long id) {
         User user = userService.getUserById(id);
         if (user != null) {
