@@ -1,0 +1,33 @@
+package com.habsida.moragoproject.controllers;
+
+import com.habsida.moragoproject.models.ApprovalNotification;
+import com.habsida.moragoproject.service.ApprovalNotificationService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/admin/approvals")
+public class NotificationApprovalController {
+    private final ApprovalNotificationService approvalService;
+
+    @GetMapping
+    public ResponseEntity<List<ApprovalNotification>> getApprovalTasks() {
+        return ResponseEntity.ok(approvalService.getTasks());
+    }
+
+    @PostMapping("/{relatedId}/approve")
+    public ResponseEntity<?> approveNotification(@PathVariable String relatedId) {
+        approvalService.approveNotification(relatedId);
+        return ResponseEntity.ok("Task approved");
+    }
+
+    @PostMapping("/{relatedId}/reject")
+    public ResponseEntity<?> rejectTask(@PathVariable String relatedId) {
+        approvalService.rejectNotification(relatedId);
+        return ResponseEntity.ok("Task rejected");
+    }
+}

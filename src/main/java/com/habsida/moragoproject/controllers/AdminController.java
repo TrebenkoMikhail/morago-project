@@ -111,15 +111,15 @@ public class AdminController {
         return ResponseEntity.ok(translatorProfile);
     }
 
-    @GetMapping("/updateTranslator")
-    public ResponseEntity<TranslatorProfile> updateTranslator(@RequestBody TranslatorProfileDto translatorProfileDto, Long id) {
+    @GetMapping("/updateTranslator/{id}")
+    public ResponseEntity<TranslatorProfile> updateTranslator(@RequestBody TranslatorProfileDto translatorProfileDto, @PathVariable Long id) {
         TranslatorProfile translatorProfile = translatorProfileService.update(id, translatorProfileDto);
         return ResponseEntity.ok(translatorProfile);
     }
-    @GetMapping("/deleteTranslator")
+    @GetMapping("/deleteTranslator/{id}")
     public ResponseEntity<String> deleteTranslator(@PathVariable Long id) {
         translatorProfileService.deleteById(id);
-        return ResponseEntity.ok("Succes" );
+        return ResponseEntity.ok("The translator successfully deleted" );
     }
     @GetMapping("/getTranslator/{id}")
     public ResponseEntity<?> getTranslatorById(@PathVariable Long id) {
