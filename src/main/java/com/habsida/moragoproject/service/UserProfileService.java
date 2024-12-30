@@ -23,14 +23,15 @@ public class UserProfileService {
         userProfile.setIsFreeCallMade(userProfileDto.getIsFreeCallMade());
         return userProfileRepository.save(userProfile);
     }
-    /*public UserProfile createUser(UserProfile userProfile) {
+    public UserProfile createUser(UserProfile userProfile) {
+        UserProfile user = userProfileRepository.findById(userProfile.getId()).get();
+        return userProfileRepository.save(user);
+    }
 
-    };*/
 
-/*
     public UserProfile updateUser(Long id, User user) {
         User existingUser = userService.updateUser(id, user);
-        UserProfile existingUserProfile = userProfileRepository.findById(id).orElseThrow(EntityNotFoundException::new);
+        UserProfile existingUserProfile = userProfileRepository.findById(id).get();
         existingUserProfile.setUpdatedAt(existingUser.getUpdatedAt());
         return userProfileRepository.save(existingUserProfile);
     }
@@ -42,6 +43,4 @@ public class UserProfileService {
     public UserProfile getUserById(long id) {
         return userProfileRepository.findById(id).get();
     }
-
- */
 }

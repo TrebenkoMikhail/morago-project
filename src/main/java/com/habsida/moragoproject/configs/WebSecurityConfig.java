@@ -1,7 +1,6 @@
 package com.habsida.moragoproject.configs;
 
 import com.habsida.moragoproject.service.UserDetailsServiceImpl;
-import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -21,11 +20,15 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 @Configuration
 @EnableWebSecurity
-@RequiredArgsConstructor
 @EnableMethodSecurity(prePostEnabled = true)
 public class WebSecurityConfig {
     private final JwtRequestFilter jwtRequestFilter;
     private final UserDetailsServiceImpl userDetailsServiceImpl;
+
+    public WebSecurityConfig(JwtRequestFilter jwtRequestFilter, UserDetailsServiceImpl userDetailsServiceImpl) {
+        this.jwtRequestFilter = jwtRequestFilter;
+        this.userDetailsServiceImpl = userDetailsServiceImpl;
+    }
 
     @Bean
     public AuthenticationProvider authenticationProvider() {
@@ -47,12 +50,12 @@ public class WebSecurityConfig {
                         .requestMatchers("/api/translators/**").hasAnyRole("TRANSLATOR", "ADMIN")
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().authenticated())
-                        .sessionManagement((sessionManagement)-> sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                        .exceptionHandling((exceptionHandling)->
+                .sessionManagement((sessionManagement)-> sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling((exceptionHandling)->
                         exceptionHandling.authenticationEntryPoint(new
                                 HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
-                                .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
-                return http.build();
+                .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
+        return http.build();
     }
 
     @Bean

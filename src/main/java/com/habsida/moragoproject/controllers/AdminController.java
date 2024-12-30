@@ -4,8 +4,10 @@ import com.habsida.moragoproject.dtos.TranslatorProfileDto;
 import com.habsida.moragoproject.dtos.UserDto;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
 import com.habsida.moragoproject.models.entities.User;
+import com.habsida.moragoproject.models.entities.UserProfile;
 import com.habsida.moragoproject.service.TranslatorProfileService;
 import com.habsida.moragoproject.service.UserDetailsServiceImpl;
+import com.habsida.moragoproject.service.UserProfileService;
 import com.habsida.moragoproject.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -23,12 +26,14 @@ public class AdminController {
     private final UserService userService;
     private final UserDetailsServiceImpl userDetailsService;
     private final TranslatorProfileService translatorProfileService;
+    private final UserProfileService userProfileService;
 
     @Autowired
-    public AdminController(UserService userService, UserDetailsServiceImpl userDetailsService, TranslatorProfileService translatorProfileService) {
+    public AdminController(UserService userService, UserDetailsServiceImpl userDetailsService, TranslatorProfileService translatorProfileService, UserProfileService userProfileService) {
         this.userService = userService;
         this.userDetailsService = userDetailsService;
         this.translatorProfileService = translatorProfileService;
+        this.userProfileService = userProfileService;
     }
 
     @GetMapping("/home")
@@ -48,26 +53,14 @@ public class AdminController {
         List<User> allUsers = userService.getAllUsers();
         return ResponseEntity.ok(allUsers);
     }
-    @GetMapping("/allTranslators")
-    public ResponseEntity<List<TranslatorProfile>> getAllTranslators() {
-        List<TranslatorProfile> allTranslator = translatorProfileService.findAll();
-        return ResponseEntity.ok(allTranslator);
-    }
-
-    @GetMapping("/addTranslator")
-    public ResponseEntity<TranslatorProfile> addTranslator(TranslatorProfileDto translatorProfileDto) {
-        TranslatorProfile translatorProfile = translatorProfileService.save(translatorProfileDto);
-        return ResponseEntity.ok(translatorProfile);
-    }
 
     @PostMapping("/createUser")
     public ResponseEntity<?> createUser(@RequestBody UserDto user) {
         userService.createUser(user);
-
         return ResponseEntity.ok(Collections.singletonMap("success", true));
     }
 
-    @PostMapping("/edit/{id}")
+    @PostMapping("/editUser/{id}")
     public ResponseEntity<?> updateUser(@PathVariable Long id, @RequestBody User updatedUser) {
         User existingUser = userService.getUserById(id);
         if (existingUser != null) {
@@ -78,7 +71,7 @@ public class AdminController {
         }
     }
 
-    @DeleteMapping("/delete/{id}")
+    @DeleteMapping("/deleteUser/{id}")
     public ResponseEntity<?> deleteUser(@PathVariable Long id) {
         User user = userService.getUserById(id);
         if (user != null) {
@@ -97,5 +90,56 @@ public class AdminController {
         } else {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
         }
+    }
+    @GetMapping("/getUserByPhone/{phone}")
+    public ResponseEntity<?> getUserByPhone(@PathVariable String phone) {
+        Optional<User> user = userService.getUserByPhone(phone);
+        if (user.isPresent()) {
+            return ResponseEntity.ok(user);
+        } else {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
+        }
+    }
+    @GetMapping("/allTranslators")
+    public ResponseEntity<List<TranslatorProfile>> getAllTranslators() {
+        List<TranslatorProfile> allTranslator = translatorProfileService.findAll();
+        return ResponseEntity.ok(allTranslator);
+    }
+    @GetMapping("/addTranslator")
+    public ResponseEntity<?> addTranslator(@RequestBody TranslatorProfileDto translatorProfileDto) {
+        TranslatorProfile translatorProfile = translatorProfileService.save(translatorProfileDto);
+        return ResponseEntity.ok(translatorProfile);
+    }
+
+    @GetMapping("/updateTranslator")
+    public ResponseEntity<TranslatorProfile> updateTranslator(@RequestBody TranslatorProfileDto translatorProfileDto, Long id) {
+        TranslatorProfile translatorProfile = translatorProfileService.update(id, translatorProfileDto);
+        return ResponseEntity.ok(translatorProfile);
+    }
+    @GetMapping("/deleteTranslator")
+    public ResponseEntity<String> deleteTranslator(@PathVariable Long id) {
+        translatorProfileService.deleteById(id);
+        return ResponseEntity.ok("Succes" );
+    }
+    @GetMapping("/getTranslator/{id}")
+    public ResponseEntity<?> getTranslatorById(@PathVariable Long id) {
+        return ResponseEntity.ok(translatorProfileService.getTranslatorById(id));
+    }
+    @GetMapping("/createUserProfile")
+    public ResponseEntity<UserProfile> createUserProfile(@RequestBody UserProfile userProfile) {
+        return ResponseEntity.ok(userProfileService.createUser(userProfile));
+    }
+    @GetMapping("/updateUserProfile/{id}")
+    public ResponseEntity<?> updateUserProfile(@PathVariable Long id, @RequestBody User user) {
+        return ResponseEntity.ok(userProfileService.updateUser(id, user));
+    }
+    @GetMapping("/getUserProfileById/{id}")
+    public ResponseEntity<?> getUserProfile(@PathVariable Long id) {
+        return ResponseEntity.ok(userProfileService.getUserById(id));
+    }
+    @GetMapping("/deleteUserProfileById/{id}")
+    public ResponseEntity<?> deleteUserProfile(@PathVariable Long id) {
+        userProfileService.deleteUser(id);
+        return ResponseEntity.ok("The UserProfile has been deleted");
     }
 }

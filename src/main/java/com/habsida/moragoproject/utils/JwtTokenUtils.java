@@ -60,4 +60,22 @@ public class JwtTokenUtils {
                 .parseClaimsJws(token)
                 .getBody();
     }
+
+    public boolean validateToken(String jwtToken, UserDetails userDetails) {
+        try {
+            String usernameFromToken = getUsername(jwtToken);
+            if (!usernameFromToken.equals(userDetails.getUsername())) {
+                return false;
+            }
+
+            Date expirationDate = getExpirationDateFromToken(jwtToken);
+            return !expirationDate.before(new Date());
+        } catch (Exception e) {
+            return false;
+        }
+    }
+    public Date getExpirationDateFromToken(String jwtToken) {
+        return getAllClaimsFromToken(jwtToken).getExpiration();
+    }
+
 }

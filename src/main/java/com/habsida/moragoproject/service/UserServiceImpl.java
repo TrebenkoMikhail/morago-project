@@ -33,6 +33,7 @@ public class UserServiceImpl implements UserService {
         user.setBalance(userDto.getBalance());
         List<Role> roles = new ArrayList<>(userDto.getRoles());
         user.setRoles(roles);
+
         return userRepository.save(user);
     }
 
@@ -59,7 +60,6 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public void deleteUser(Long id) {
-
         userRepository.deleteById(id);
     }
 

@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -25,6 +26,10 @@ public class TranslatorProfileService {
 
     public List <TranslatorProfile> findAll () {
         return translatorProfileRepository.findAll();
+    }
+
+    public Optional<TranslatorProfile> getTranslatorById(Long id) {
+        return translatorProfileRepository.findById(id);
     }
 
     public TranslatorProfile save(TranslatorProfileDto translatorProfileDto) {
