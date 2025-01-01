@@ -3,7 +3,6 @@ package com.habsida.moragoproject.service;
 import com.habsida.moragoproject.dtos.DepositsDto;
 import com.habsida.moragoproject.models.ApprovalNotification;
 import com.habsida.moragoproject.models.entities.Deposits;
-import com.habsida.moragoproject.models.enums.Notification;
 import com.habsida.moragoproject.models.enums.Status;
 import com.habsida.moragoproject.repository.DepositsRepository;
 import lombok.RequiredArgsConstructor;
@@ -34,9 +33,6 @@ public class DepositsService {
 
     public void topUpBalance(Long userId, BigDecimal amount) {
         approvalService.addTask(new ApprovalNotification(
-                Notification.PENDING,
-                "Пополнение баланса пользователя: " + userId,
-                " на сумму " + amount
         ));
     }
 

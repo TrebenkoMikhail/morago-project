@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -73,6 +74,8 @@ public class AuthService {
         translatorProfile.setUser(newUser);
         newUser.setTranslatorProfiles(translatorProfile);
         userRepository.save(newUser);
+        approvalNotificationService.addTask(new ApprovalNotification(Notification.PENDING, "New translator are registered", LocalDateTime.now()
+        ));
     }
     @Transactional
     public void registerUser(RegistrationUserDto registrationUserDto) {
@@ -96,10 +99,7 @@ public class AuthService {
         userProfile.setUser(newUser);
         newUser.setUserProfile(userProfile);
         userRepository.save(newUser);
-        approvalNotificationService.addTask(new ApprovalNotification(
-                Notification.PENDING,
-                "Регистрация пользователя с номером: " + registrationUserDto.getPhone(),
-                registrationUserDto.getPhone()
+        approvalNotificationService.addTask(new ApprovalNotification(Notification.PENDING, "New user are registered", LocalDateTime.now()
         ));
     }
     public UserDto getUserDto (RegistrationUserDto registrationUserDto) {

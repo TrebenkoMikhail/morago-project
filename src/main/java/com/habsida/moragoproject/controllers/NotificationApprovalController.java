@@ -14,7 +14,7 @@ import java.util.List;
 public class NotificationApprovalController {
     private final ApprovalNotificationService approvalService;
 
-    @GetMapping
+    @GetMapping("/getApprovalNotifications")
     public ResponseEntity<List<ApprovalNotification>> getApprovalTasks() {
         return ResponseEntity.ok(approvalService.getTasks());
     }
@@ -22,12 +22,12 @@ public class NotificationApprovalController {
     @PostMapping("/{relatedId}/approve")
     public ResponseEntity<?> approveNotification(@PathVariable String relatedId) {
         approvalService.approveNotification(relatedId);
-        return ResponseEntity.ok("Task approved");
+        return ResponseEntity.ok("Notification approved");
     }
 
     @PostMapping("/{relatedId}/reject")
-    public ResponseEntity<?> rejectTask(@PathVariable String relatedId) {
+    public ResponseEntity<?> rejectNotification(@PathVariable String relatedId) {
         approvalService.rejectNotification(relatedId);
-        return ResponseEntity.ok("Task rejected");
+        return ResponseEntity.ok("Notification rejected");
     }
 }

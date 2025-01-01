@@ -26,4 +26,5 @@ public class ApprovalNotificationService {
     public void rejectNotification(String relatedId) {
         approvalNotifications.removeIf(task -> task.getRelatedId().equals(relatedId));
     }
+
 }
