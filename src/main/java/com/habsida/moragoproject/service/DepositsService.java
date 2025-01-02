@@ -3,6 +3,7 @@ package com.habsida.moragoproject.service;
 import com.habsida.moragoproject.dtos.DepositsDto;
 import com.habsida.moragoproject.models.ApprovalNotification;
 import com.habsida.moragoproject.models.entities.Deposits;
+import com.habsida.moragoproject.models.enums.Notification;
 import com.habsida.moragoproject.models.enums.Status;
 import com.habsida.moragoproject.repository.DepositsRepository;
 import lombok.RequiredArgsConstructor;
@@ -10,6 +11,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -32,7 +34,7 @@ public class DepositsService {
     }
 
     public void topUpBalance(Long userId, BigDecimal amount) {
-        approvalService.addTask(new ApprovalNotification(
+        approvalService.addTask(new ApprovalNotification(Notification.PENDING, "The balance has been topped" + amount, LocalDateTime.now()
         ));
     }
 

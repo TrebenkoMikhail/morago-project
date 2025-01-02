@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -20,14 +21,14 @@ public class NotificationApprovalController {
     }
 
     @PostMapping("/{relatedId}/approve")
-    public ResponseEntity<?> approveNotification(@PathVariable String relatedId) {
-        approvalService.approveNotification(relatedId);
+    public ResponseEntity<?> approveNotification(@PathVariable LocalDateTime createdAt) {
+        approvalService.approveNotification(createdAt);
         return ResponseEntity.ok("Notification approved");
     }
 
     @PostMapping("/{relatedId}/reject")
-    public ResponseEntity<?> rejectNotification(@PathVariable String relatedId) {
-        approvalService.rejectNotification(relatedId);
+    public ResponseEntity<?> rejectNotification(@PathVariable LocalDateTime createdAt) {
+        approvalService.rejectNotification(createdAt);
         return ResponseEntity.ok("Notification rejected");
     }
 }

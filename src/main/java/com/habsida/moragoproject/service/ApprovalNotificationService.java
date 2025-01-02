@@ -3,6 +3,7 @@ package com.habsida.moragoproject.service;
 import com.habsida.moragoproject.models.ApprovalNotification;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,12 +20,12 @@ public class ApprovalNotificationService {
         return new ArrayList<>(approvalNotifications);
     }
 
-    public void approveNotification(String relatedId) {
-        approvalNotifications.removeIf(task -> task.getRelatedId().equals(relatedId));
+    public void approveNotification(LocalDateTime createdAt) {
+        approvalNotifications.removeIf(task -> task.getCreatedAt().equals(createdAt));
     }
 
-    public void rejectNotification(String relatedId) {
-        approvalNotifications.removeIf(task -> task.getRelatedId().equals(relatedId));
+    public void rejectNotification(LocalDateTime createdAt) {
+        approvalNotifications.removeIf(task -> task.getCreatedAt().equals(createdAt));
     }
 
 }
