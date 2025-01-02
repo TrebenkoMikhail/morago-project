@@ -29,11 +29,11 @@ public class Call {
     private LocalDateTime updated_at;
     private LocalDateTime created_at;
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "caller_id") // Изменено на уникальное имя столбца
+    @JoinColumn(name = "caller_id")
     private User caller_id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "recipient_id") // Изменено на уникальное имя столбца
+    @JoinColumn(name = "recipient_id")
     private User recipient_id;
     //private File file_id;
     @ManyToOne (fetch = FetchType.LAZY)
