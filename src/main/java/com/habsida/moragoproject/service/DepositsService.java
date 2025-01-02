@@ -7,6 +7,7 @@ import com.habsida.moragoproject.repository.DepositsRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -14,7 +15,8 @@ public class DepositsService {
     private final DepositsRepository depositsRepository;
     private final CoinsService coinsService;
     private final UserService userService;
-    public Deposits create(DepositsDto depositsDto) {
+    @Transactional
+    public void create(DepositsDto depositsDto) {
         Deposits deposits = new Deposits();
         deposits.setWon(depositsDto.getWon());
         deposits.setCoin(coinsService.getCourse(depositsDto.getWon()));
@@ -23,7 +25,6 @@ public class DepositsService {
         deposits.setStatus(Status.NOT_PAID);
         deposits.setUser(userService.getCurrentUser().orElseThrow(()->new UsernameNotFoundException("Phone not found")));
         depositsRepository.save(deposits);
-        return deposits;
     }
 
 }

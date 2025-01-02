@@ -1,11 +1,17 @@
 package com.habsida.moragoproject.service;
 
+import com.habsida.moragoproject.dtos.FindTranslatorDto;
 import com.habsida.moragoproject.dtos.UserProfileDto;
-import com.habsida.moragoproject.models.entities.User;
+import com.habsida.moragoproject.models.entities.TranslatorProfile;
 import com.habsida.moragoproject.models.entities.UserProfile;
 import com.habsida.moragoproject.repository.RoleRepository;
 import com.habsida.moragoproject.repository.UserProfileRepository;
+import com.habsida.moragoproject.repository.UserRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,7 +21,7 @@ public class UserProfileService {
     private final UserProfileRepository userProfileRepository;
     private final UserService userService;
     private final RoleRepository roleRepository;
-
+    private final UserRepository userRepository;
 
     @Transactional
     public UserProfile save(UserProfileDto userProfileDto) {
@@ -23,25 +29,24 @@ public class UserProfileService {
         userProfile.setIsFreeCallMade(userProfileDto.getIsFreeCallMade());
         return userProfileRepository.save(userProfile);
     }
+    public Page<TranslatorProfile> getTranslators(FindTranslatorDto dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize()/*, Sort.by("rating").descending()*/);
+        return userRepository.findTranslatorsByLanguageAndTheme(dto.getLanguage(), dto.getTheme(), pageable);
+    }
     /*public UserProfile createUser(UserProfile userProfile) {
 
     };*/
 
-/*
-    public UserProfile updateUser(Long id, User user) {
-        User existingUser = userService.updateUser(id, user);
-        UserProfile existingUserProfile = userProfileRepository.findById(id).orElseThrow(EntityNotFoundException::new);
-        existingUserProfile.setUpdatedAt(existingUser.getUpdatedAt());
-        return userProfileRepository.save(existingUserProfile);
-    }
+
+
 
     public void deleteUser(long id) {
         userProfileRepository.deleteById(id);
     }
 
     public UserProfile getUserById(long id) {
-        return userProfileRepository.findById(id).get();
+        return userProfileRepository.findById(id).orElseThrow(()-> new EntityNotFoundException("There is no user"));
     }
 
- */
+
 }

@@ -3,7 +3,6 @@ package com.habsida.moragoproject.controllers;
 import com.habsida.moragoproject.dtos.JwtRequest;
 import com.habsida.moragoproject.dtos.JwtResponse;
 import com.habsida.moragoproject.dtos.RegistrationUserDto;
-import com.habsida.moragoproject.dtos.RegistrationUserProfileDto;
 import com.habsida.moragoproject.exceptions.AppError;
 import com.habsida.moragoproject.service.AuthService;
 import lombok.RequiredArgsConstructor;

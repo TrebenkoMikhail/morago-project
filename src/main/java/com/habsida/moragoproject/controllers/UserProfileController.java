@@ -1,26 +1,36 @@
 package com.habsida.moragoproject.controllers;
 
-import com.habsida.moragoproject.dtos.UserProfileGetTranslator;
+import com.habsida.moragoproject.dtos.CallDto;
+import com.habsida.moragoproject.dtos.FindTranslatorDto;
+import com.habsida.moragoproject.models.entities.Call;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
-import com.habsida.moragoproject.repository.UserRepository;
+import com.habsida.moragoproject.service.CallService;
+import com.habsida.moragoproject.service.UserProfileService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("api/user")
 public class UserProfileController {
-    private final UserRepository userRepository;
+    private final UserProfileService userProfileService;
+    private final CallService callService;
 
-    @PostMapping("/translators")
-    public ResponseEntity<?> getTranslator(@RequestBody UserProfileGetTranslator userProfileGetTranslator){
-        List<TranslatorProfile> translatorProfiles = userRepository.findTranslatorsByLanguagesAndThemes(userProfileGetTranslator.getLanguages(),userProfileGetTranslator.getThemes());
-        return ResponseEntity.ok(translatorProfiles);
+    @PostMapping
+    public Page<TranslatorProfile> getTranslators(@RequestBody @Valid FindTranslatorDto dto) {
+        return userProfileService.getTranslators(dto);
+    }
+    @PostMapping("/make-call")
+    public ResponseEntity<?> makeCall(@RequestBody @Valid CallDto dto){
+        Long id = callService.createCall(dto.getTranslator_id(), dto.getTheme_id());
+        return ResponseEntity.ok(id);
+    }
+    @PostMapping("/end-call")
+    public ResponseEntity<?> endCall(@RequestBody @Valid CallDto dto){
+        callService.endCall(dto.getCall_id(), dto.getGrade());
+        return ResponseEntity.ok("Call successfully ended");
     }
 }

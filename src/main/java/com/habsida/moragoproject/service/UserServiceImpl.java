@@ -49,6 +49,7 @@ public class UserServiceImpl implements UserService {
         return userRepository.save(existingUser);
     }
 
+
     @Override
     @Transactional
     public Optional<User> getCurrentUser() {

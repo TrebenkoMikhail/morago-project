@@ -34,6 +34,8 @@ public class User {
     private String lastName;
     @Column(name = "balance")
     private BigDecimal balance;
+    @Column(name = "rating")
+    private BigDecimal rating;
     @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JoinColumn(name = "user_profile_id")
     private UserProfile userProfile;

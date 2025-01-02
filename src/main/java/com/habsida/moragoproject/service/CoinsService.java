@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 @RequiredArgsConstructor
 public class CoinsService {
     private final CoinsRepository coinsRepository;
-    @Transactional
+
     public BigDecimal getCourse(BigDecimal won) {
         Coins coins = getLastCourse();
         return won.multiply(coins.getCoin());
@@ -25,7 +25,7 @@ public class CoinsService {
         coins.setWon(coinsDto.getWon());
         return coinsRepository.save(coins);
     }
-    @Transactional
+
     public Coins getLastCourse(){
         return coinsRepository.findLastEntity();
     }
