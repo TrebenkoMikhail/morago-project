@@ -7,6 +7,7 @@ import com.habsida.moragoproject.models.entities.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -26,5 +27,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Page<TranslatorProfile> findTranslatorsByLanguageAndTheme(String language,
                                                               String theme,
                                                               Pageable pageable);
+    @Modifying
+    @Query("UPDATE User u SET u.isActive = :isActive WHERE u.phone = :phone")
+    void updateIsActiveByPhone(@Param("isActive") Boolean isActive, @Param("phone") String phone);
 
 }

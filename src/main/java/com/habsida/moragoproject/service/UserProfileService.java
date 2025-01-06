@@ -29,6 +29,10 @@ public class UserProfileService {
         userProfile.setIsFreeCallMade(userProfileDto.getIsFreeCallMade());
         return userProfileRepository.save(userProfile);
     }
+    @Transactional
+    public void save(UserProfile userProfile){
+        userProfileRepository.save(userProfile);
+    }
     public Page<TranslatorProfile> getTranslators(FindTranslatorDto dto) {
         Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize()/*, Sort.by("rating").descending()*/);
         return userRepository.findTranslatorsByLanguageAndTheme(dto.getLanguage(), dto.getTheme(), pageable);

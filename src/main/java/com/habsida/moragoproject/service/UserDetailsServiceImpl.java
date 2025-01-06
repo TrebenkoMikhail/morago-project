@@ -18,6 +18,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String phone) throws UsernameNotFoundException {
         User user = userRepository.findByPhone(phone).orElseThrow(() -> new UsernameNotFoundException(phone));
+        userRepository.updateIsActiveByPhone(true, phone);
         return new org.springframework.security.core.userdetails.User(
         user.getPhone(),
         user.getPassword(),

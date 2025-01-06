@@ -22,7 +22,9 @@ public class RatingService {
         }
         User user = userService.getUserById(userId);
         BigDecimal avgGrade = ratingRepository.calculateAvgGrade(userId);
+        int sumGrade = ratingRepository.calculateSumGrade(userId);
         user.setRating(avgGrade);
+        user.setTotalRating(sumGrade);
         userRepository.save(user);
     }
 }

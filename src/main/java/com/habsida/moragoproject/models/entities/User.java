@@ -36,6 +36,12 @@ public class User {
     private BigDecimal balance;
     @Column(name = "rating")
     private BigDecimal rating;
+    @Column(name = "total_rating")
+    private int totalRating;
+    @Column(name = "is_active")
+    private Boolean isActive;
+    @Column(name = "is_debtor")
+    private Boolean isDebtor;
     @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JoinColumn(name = "user_profile_id")
     private UserProfile userProfile;

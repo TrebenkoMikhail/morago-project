@@ -14,4 +14,5 @@ public interface UserService {
     List<User> getAllUsers();
     Optional<User> getUserByPhone(String phone);
     Optional<User> getCurrentUser();
+    void save(User user);
 }

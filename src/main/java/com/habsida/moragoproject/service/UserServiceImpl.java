@@ -35,6 +35,11 @@ public class UserServiceImpl implements UserService {
         user.setRoles(roles);
         return userRepository.save(user);
     }
+    @Override
+    @Transactional
+    public void save(User user){
+        userRepository.save(user);
+    }
 
     @Override
     @Transactional
