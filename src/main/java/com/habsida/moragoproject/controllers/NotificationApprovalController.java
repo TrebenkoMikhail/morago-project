@@ -1,34 +1,37 @@
 package com.habsida.moragoproject.controllers;
 
-import com.habsida.moragoproject.models.ApprovalNotification;
+import com.habsida.moragoproject.models.entities.Notification;
 import com.habsida.moragoproject.service.ApprovalNotificationService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
-@RequiredArgsConstructor
-@RequestMapping("/api/admin/approvals")
+@RequestMapping("/api/admin/notifications")
 public class NotificationApprovalController {
     private final ApprovalNotificationService approvalService;
 
-    @GetMapping("/getApprovalNotifications")
-    public ResponseEntity<List<ApprovalNotification>> getApprovalTasks() {
-        return ResponseEntity.ok(approvalService.getTasks());
+    public NotificationApprovalController(ApprovalNotificationService approvalService) {
+        this.approvalService = approvalService;
     }
 
-    @PostMapping("/{relatedId}/approve")
-    public ResponseEntity<?> approveNotification(@PathVariable LocalDateTime createdAt) {
-        approvalService.approveNotification(createdAt);
-        return ResponseEntity.ok("Notification approved");
+    @GetMapping
+    public List<Notification> getPendingNotifications() {
+        return approvalService.getPendingNotification();
     }
 
-    @PostMapping("/{relatedId}/reject")
-    public ResponseEntity<?> rejectNotification(@PathVariable LocalDateTime createdAt) {
-        approvalService.rejectNotification(createdAt);
-        return ResponseEntity.ok("Notification rejected");
+    @PostMapping("/{id}/approve")
+    public void approveNotification(@PathVariable Long id) {
+        approvalService.approvedNotification(id);
+    }
+
+    @PostMapping("/{id}/reject")
+    public void rejectNotification(@PathVariable Long id) {
+        approvalService.rejectNotification(id);
+    }
+
+    @GetMapping("/rejected")
+    public List<Notification> getRejectedNotifications() {
+        return approvalService.getRejectedNotifications();
     }
 }

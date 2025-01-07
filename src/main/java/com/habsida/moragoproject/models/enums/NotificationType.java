@@ -1,6 +1,6 @@
 package com.habsida.moragoproject.models.enums;
 
-public enum Notification {
+public enum NotificationType {
     PENDING,
     APPROVED,
     REJECTED

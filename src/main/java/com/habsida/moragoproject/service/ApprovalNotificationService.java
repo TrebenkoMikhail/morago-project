@@ -1,31 +1,45 @@
 package com.habsida.moragoproject.service;
 
-import com.habsida.moragoproject.models.ApprovalNotification;
+import com.habsida.moragoproject.models.entities.Notification;
+import com.habsida.moragoproject.models.enums.NotificationType;
+import com.habsida.moragoproject.repository.NotificationRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class ApprovalNotificationService {
 
-    private final List<ApprovalNotification> approvalNotifications = new ArrayList<>();
+    private final NotificationRepository notificationRepository;
 
-    public void addTask(ApprovalNotification task) {
-        approvalNotifications.add(task);
+    public ApprovalNotificationService(NotificationRepository notificationRepository) {
+        this.notificationRepository = notificationRepository;
     }
 
-    public List<ApprovalNotification> getTasks() {
-        return new ArrayList<>(approvalNotifications);
+    public void createNotification(NotificationType type, String description) {
+        Notification notification = new Notification(type, description, LocalDateTime.now());
+        notificationRepository.save(notification);
     }
 
-    public void approveNotification(LocalDateTime createdAt) {
-        approvalNotifications.removeIf(task -> task.getCreatedAt().equals(createdAt));
+    public List<Notification> getPendingNotification() {
+        return notificationRepository.findByApprovedFalse();
     }
 
-    public void rejectNotification(LocalDateTime createdAt) {
-        approvalNotifications.removeIf(task -> task.getCreatedAt().equals(createdAt));
+    public void approvedNotification(Long notificationId) {
+        Notification notification = notificationRepository.findById(notificationId).orElseThrow(() -> new IllegalArgumentException("Notification not found"));
+        notification.approved();
+        notificationRepository.save(notification);
     }
 
+    public void rejectNotification(Long notificationId) {
+        Notification notification = notificationRepository.findById(notificationId)
+                .orElseThrow(() -> new IllegalArgumentException("Notification not found"));
+        notification.reject();
+        notificationRepository.save(notification);
+    }
+
+    public List<Notification> getRejectedNotifications() {
+        return notificationRepository.findByRejectedTrue();
+    }
 }

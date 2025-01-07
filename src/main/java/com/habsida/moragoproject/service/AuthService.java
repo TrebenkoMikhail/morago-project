@@ -1,11 +1,10 @@
 package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.dtos.*;
-import com.habsida.moragoproject.models.ApprovalNotification;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.models.entities.UserProfile;
-import com.habsida.moragoproject.models.enums.Notification;
+import com.habsida.moragoproject.models.enums.NotificationType;
 import com.habsida.moragoproject.repository.RoleRepository;
 import com.habsida.moragoproject.repository.UserRepository;
 import com.habsida.moragoproject.utils.JwtTokenUtils;
@@ -74,8 +73,6 @@ public class AuthService {
         translatorProfile.setUser(newUser);
         newUser.setTranslatorProfiles(translatorProfile);
         userRepository.save(newUser);
-        approvalNotificationService.addTask(new ApprovalNotification(Notification.PENDING, "New translator are registered", LocalDateTime.now()
-        ));
     }
     @Transactional
     public void registerUser(RegistrationUserDto registrationUserDto) {
@@ -99,8 +96,6 @@ public class AuthService {
         userProfile.setUser(newUser);
         newUser.setUserProfile(userProfile);
         userRepository.save(newUser);
-        approvalNotificationService.addTask(new ApprovalNotification(Notification.PENDING, "New user are registered", LocalDateTime.now()
-        ));
     }
     public UserDto getUserDto (RegistrationUserDto registrationUserDto) {
         UserDto userDto = new UserDto();
