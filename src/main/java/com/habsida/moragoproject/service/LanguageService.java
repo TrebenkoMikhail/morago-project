@@ -1,12 +1,15 @@
 package com.habsida.moragoproject.service;
 
+import com.habsida.moragoproject.dtos.LanguageDto;
 import com.habsida.moragoproject.models.entities.Language;
 import com.habsida.moragoproject.repository.LanguageRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -18,20 +21,27 @@ public class LanguageService {
     }
 
     public Language getLanguageById(Long id) {
-        return languageRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("language with" + id + " was not found"));
+        return languageRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("language with" + id + " was not found"));
     }
-
+    @Transactional
     public Language createLanguage(Language language) {
-        return languageRepository.save(language);
-    }
+        if(language.getName() !=null) {
+            Optional<Language> existingLanguage = languageRepository.findByName(language.getName());
+            return existingLanguage.orElseThrow(() -> new RuntimeException("Language not found"));
+        }
 
-    public Language updateLanguage(Long id, Language language) {
-        Language languageToUpdate = languageRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Language with" + id + " was not found"));
-        languageToUpdate.setName(language.getName());
-        languageRepository.save(languageToUpdate);
-        return languageToUpdate;
+        return language;
     }
-
+    @Transactional
+    public Language updateLanguage(Long id, LanguageDto languageDto) {
+        Language languageToUpdate = getLanguageById(id);
+if (languageDto.getName() != null) {
+    languageToUpdate.setName(languageDto.getName());
+}
+        return languageRepository.save(languageToUpdate);
+    }
+    @Transactional
     public void deleteLanguage(Long id) {
         languageRepository.deleteById(id);
     }

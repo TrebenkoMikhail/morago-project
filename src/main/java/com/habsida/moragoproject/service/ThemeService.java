@@ -5,6 +5,7 @@ import com.habsida.moragoproject.repository.ThemeRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -24,11 +25,12 @@ public class ThemeService {
 
         return themeRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Theme with" + id + " was not found"));
     }
-
+    @Transactional
     public Theme createTheme(Theme theme) {
 
         return themeRepository.save(theme);
     }
+    @Transactional
     public Theme updateTheme(Long id, Theme updateThemeDetails) {
         Theme theme = themeRepository.findById(id).orElseThrow(() -> new RuntimeException("Theme not found"));
         if (theme != null) {
@@ -41,7 +43,7 @@ public class ThemeService {
         }
         return null;
     }
-
+    @Transactional
     public void deleteTheme(Long id) {
         themeRepository.deleteById(id);
     }

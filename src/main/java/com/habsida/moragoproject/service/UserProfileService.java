@@ -19,8 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class UserProfileService {
     private final UserProfileRepository userProfileRepository;
-    private final UserService userService;
-    private final RoleRepository roleRepository;
     private final UserRepository userRepository;
 
     @Transactional

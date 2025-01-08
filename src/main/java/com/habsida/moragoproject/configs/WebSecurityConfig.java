@@ -55,7 +55,10 @@ public class WebSecurityConfig {
                 .logout(logout -> logout
                         .logoutSuccessHandler(logoutSuccessHandler1)
                         .permitAll())
-                                .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
+                                .addFilterBefore(
+                                        jwtRequestFilter,
+                                        UsernamePasswordAuthenticationFilter.class
+                                );
                 return http.build();
     }
 

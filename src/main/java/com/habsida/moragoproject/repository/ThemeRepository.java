@@ -5,8 +5,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Set;
 
 @Repository
 public interface ThemeRepository extends JpaRepository<Theme, Long> {
-    List <Theme> findByNameIn(List<String> themeNames);
+    Set<Theme> findByNameIn(List<String> themeNames);
 }

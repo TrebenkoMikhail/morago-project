@@ -1,5 +1,6 @@
 package com.habsida.moragoproject.models.entities;
 
+import com.habsida.moragoproject.models.enums.ERole;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
@@ -16,8 +17,8 @@ public class Role {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, name="name", unique=true)
-    private String name;
+    @Enumerated(EnumType.STRING)
+    private ERole name;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -34,5 +35,10 @@ public class Role {
     public void preUpdate () {
 
         this.updatedAt = LocalDateTime.now();
+    }
+
+    public Role(ERole name) {
+        this.name = name;
+        this.createdAt = LocalDateTime.now(); // Устанавливаем время создания
     }
 }

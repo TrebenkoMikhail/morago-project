@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
-import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "translator_profiles")
@@ -59,7 +59,7 @@ public class TranslatorProfile {
             joinColumns = @JoinColumn(name = "translator_profile_id"),
             inverseJoinColumns = @JoinColumn(name = "theme_id")
     )
-    private List<Theme> themes;
+    private Set<Theme> themes;
 
 
     @ManyToMany(fetch = FetchType.LAZY)
@@ -67,5 +67,5 @@ public class TranslatorProfile {
             joinColumns = @JoinColumn(name = "translator_profile_id", referencedColumnName = "id"),
             inverseJoinColumns = @JoinColumn(name = "language_id", referencedColumnName = "id")
     )
-    private List<Language> languages;
+    private Set<Language> languages;
 }

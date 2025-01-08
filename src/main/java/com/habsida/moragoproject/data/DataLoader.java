@@ -3,6 +3,8 @@ package com.habsida.moragoproject.data;
 import com.habsida.moragoproject.models.entities.Language;
 import com.habsida.moragoproject.models.entities.Role;
 import com.habsida.moragoproject.models.entities.Theme;
+import com.habsida.moragoproject.models.enums.ELanguage;
+import com.habsida.moragoproject.models.enums.ERole;
 import com.habsida.moragoproject.repository.LanguageRepository;
 import com.habsida.moragoproject.repository.RoleRepository;
 import com.habsida.moragoproject.repository.ThemeRepository;
@@ -26,17 +28,17 @@ public class DataLoader implements CommandLineRunner {
 
         if (roleRepository.count() == 0) {
         Role adminRole = new Role();
-        adminRole.setName("ROLE_ADMIN");
+        adminRole.setName(ERole.ROLE_ADMIN);
         adminRole.setCreatedAt(LocalDateTime.now());
         roleRepository.save(adminRole);
 
         Role userRole = new Role();
-        userRole.setName("ROLE_USER");
+        userRole.setName(ERole.ROLE_USER);
         userRole.setCreatedAt(LocalDateTime.now());
         roleRepository.save(userRole);
 
         Role translatorRole = new Role();
-        translatorRole.setName("ROLE_TRANSLATOR");
+        translatorRole.setName(ERole.ROLE_TRANSLATOR);
         translatorRole.setCreatedAt(LocalDateTime.now());
         roleRepository.save(translatorRole);
     }
@@ -101,32 +103,27 @@ public class DataLoader implements CommandLineRunner {
             }
         if (languageRepository.count() == 0) {
             Language russian = new Language();
-            russian.setName("Русский");
+            russian.setName(ELanguage.RUSSIAN);
             russian.setCreatedAt(LocalDateTime.now());
             languageRepository.save(russian);
 
             Language kazakh = new Language();
-            kazakh.setName("Казахский");
+            kazakh.setName(ELanguage.KAZAKH);
             kazakh.setCreatedAt(LocalDateTime.now());
             languageRepository.save(kazakh);
 
-            Language korean = new Language();
-            korean.setName("Корейский");
-            korean.setCreatedAt(LocalDateTime.now());
-            languageRepository.save(korean);
-
-            Language english = new Language();
-            english.setName("Английский");
-            english.setCreatedAt(LocalDateTime.now());
-            languageRepository.save(english);
-
             Language uzbek = new Language();
-            uzbek.setName("Узбекский");
+            uzbek.setName(ELanguage.UZBEK);
             uzbek.setCreatedAt(LocalDateTime.now());
             languageRepository.save(uzbek);
 
+            Language english = new Language();
+            english.setName(ELanguage.ENGLISH);
+            english.setCreatedAt(LocalDateTime.now());
+            languageRepository.save(english);
+
             Language tajik = new Language();
-            tajik.setName("Таджикский");
+            tajik.setName(ELanguage.TAJIK);
             tajik.setCreatedAt(LocalDateTime.now());
             languageRepository.save(tajik);
         }

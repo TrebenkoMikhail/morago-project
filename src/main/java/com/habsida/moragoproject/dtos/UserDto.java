@@ -7,9 +7,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
 import java.math.BigDecimal;
-import java.util.List;
+import java.util.Set;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -17,13 +16,11 @@ import java.util.List;
 @Getter
 public class UserDto {
 
-
-
     private String phone;
     private String password;
     private String firstName;
     private String lastName;
-    private List<Role> roles;
+    private Set<Role> roles;
     private BigDecimal balance;
     private TranslatorProfile translatorProfile;
     private UserProfile userProfile;

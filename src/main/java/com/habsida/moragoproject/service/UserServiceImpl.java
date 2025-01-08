@@ -1,7 +1,6 @@
 package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.dtos.UserDto;
-import com.habsida.moragoproject.models.entities.Role;
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -11,7 +10,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -31,8 +29,8 @@ public class UserServiceImpl implements UserService {
         user.setFirstName(userDto.getFirstName());
         user.setLastName(userDto.getLastName());
         user.setBalance(userDto.getBalance());
-        List<Role> roles = new ArrayList<>(userDto.getRoles());
-        user.setRoles(roles);
+        user.setRoles(userDto.getRoles());
+
         return userRepository.save(user);
     }
     @Override

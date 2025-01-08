@@ -28,13 +28,13 @@ public class AuthController {
             JwtResponse jwtResponse = authService.createAuthToken(authRequest);
             return ResponseEntity.ok(jwtResponse);
         } catch (BadCredentialsException e) {
-            logger.error("Неверные учетные данные для пользователя: {}", authRequest.getPhone(), e);
+            logger.error("Invalid credentials for user: {}", authRequest.getPhone(), e);
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(new AppError(HttpStatus.UNAUTHORIZED.value(), "Неправильный логин или пароль"));
+                    .body(new AppError(HttpStatus.UNAUTHORIZED.value(), "Incorrect login or password"));
         } catch (Exception e) {
-            logger.error("Ошибка при авторизации пользователя: {}", authRequest.getPhone(), e);
+            logger.error("Error during user authentication: {}", authRequest.getPhone(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new AppError(HttpStatus.INTERNAL_SERVER_ERROR.value(), "Произошла внутренняя ошибка"));
+                    .body(new AppError(HttpStatus.INTERNAL_SERVER_ERROR.value(), "An internal error occurred"));
         }
     }
     @PostMapping("/registration-translator")
@@ -43,9 +43,9 @@ public class AuthController {
             authService.registerTranslator(registrationUserDto);
             return ResponseEntity.ok(new RegistrationUserDto());
         } catch (BadCredentialsException e) {
-            logger.error("Ошибка регистрации для пользователя: {}", registrationUserDto.getPhone(), e);
+            logger.error("Registration error for user: {}", registrationUserDto.getPhone(), e);
 
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Произошла внутренняя ошибка");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An internal error occurred");
         }
 
     }
@@ -55,9 +55,9 @@ public class AuthController {
             authService.registerUser(registrationUserDto);
             return ResponseEntity.ok(new RegistrationUserDto());
         } catch (BadCredentialsException e) {
-            logger.error("Ошибка регистрации для пользователя: {}", registrationUserDto.getPhone(), e);
+            logger.error("Registration error for user: {}", registrationUserDto.getPhone(), e);
 
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Произошла внутренняя ошибка");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An internal error occurred");
         }
     }
 

@@ -1,6 +1,9 @@
 package com.habsida.moragoproject.configs;
 
 
+import com.habsida.moragoproject.exceptions.ExpiredJwtTokenException;
+import com.habsida.moragoproject.exceptions.InvalidJwtTokenException;
+import com.habsida.moragoproject.exceptions.JwtAuthenticationException;
 import com.habsida.moragoproject.utils.JwtTokenUtils;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.security.SignatureException;
@@ -34,9 +37,11 @@ public class JwtRequestFilter extends OncePerRequestFilter {
             try {
                 username = jwtTokenUtils.getUsername(jwt);
             } catch (ExpiredJwtException e) {
-                logger.debug("Expired JWT token");
-            }catch (SignatureException e) {
-                logger.debug("Invalid JWT token");
+                throw new ExpiredJwtTokenException("JWT token is expired");
+            } catch (SignatureException e) {
+                throw new InvalidJwtTokenException("Invalid JWT token");
+            } catch (Exception e) {
+                throw new JwtAuthenticationException("Unauthorized access");
             }
         }
         if (username != null && jwt != null) {
@@ -50,12 +55,8 @@ public class JwtRequestFilter extends OncePerRequestFilter {
 
             if (token.getAuthorities().stream().anyMatch(grantedAuthority -> grantedAuthority.getAuthority().equals("ROLE_ADMIN"))) {
                 response.sendRedirect("/admin");
-            } /*else if (token.getAuthorities().stream().anyMatch(grantedAuthority -> grantedAuthority.getAuthority().equals("ROLE_USER"))) {
-                response.sendRedirect("/user");
-            } else if (token.getAuthorities().stream().anyMatch(grantedAuthority -> grantedAuthority.getAuthority().equals("ROLE_TRANSLATOR"))) {
-                response.sendRedirect("/translator");
-            }*/
+            }
+            filterChain.doFilter(request, response);
         }
-        filterChain.doFilter(request, response);
     }
 }
