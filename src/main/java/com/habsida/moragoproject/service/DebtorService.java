@@ -1,27 +1,36 @@
 package com.habsida.moragoproject.service;
 
+import com.habsida.moragoproject.dtos.DepositDto;
 import com.habsida.moragoproject.models.entities.Debtor;
-import com.habsida.moragoproject.models.entities.Deposits;
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.repository.DebtorRepository;
-import com.habsida.moragoproject.repository.DepositsRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class DebtorService {
-    private final DepositsRepository depositsRepository;
     private final DebtorRepository debtorRepository;
     private final UserService userService;
-    public void createDebtor(Long userId){
-        Deposits deposits = depositsRepository.findLastEntity(userId);
-        User user = userService.getUserById(userId);
+    @Transactional
+    public void createDebtor(DepositDto depositDto){
+        User user = userService.getCurrentUser().orElseThrow(()-> new UsernameNotFoundException("You are not authorized"));
         Debtor debtor = new Debtor();
         debtor.setUser(user);
-        debtor.setAccountHolder(debtor.getAccountHolder());
-        debtor.setNameOfBank(deposits.getName_of_bank());
+        debtor.setAccountHolder(depositDto.getAccountHolder());
+        debtor.setNameOfBank(depositDto.getNameOfBank());
         debtor.setIsPaid(false);
         debtorRepository.save(debtor);
+    }
+    @Transactional
+    public void deleteDebtor(Long id){
+        debtorRepository.deleteById(id);
+    }
+    public List<Debtor> getAllDebtor() {
+        return debtorRepository.findAll();
     }
 }

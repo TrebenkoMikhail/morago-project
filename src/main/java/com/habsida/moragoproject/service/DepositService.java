@@ -1,0 +1,30 @@
+package com.habsida.moragoproject.service;
+
+import com.habsida.moragoproject.dtos.DepositDto;
+import com.habsida.moragoproject.models.entities.Deposit;
+import com.habsida.moragoproject.models.enums.Status;
+import com.habsida.moragoproject.repository.DepositRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class DepositService {
+    private final DepositRepository depositRepository;
+    private final CoinService coinService;
+    private final UserService userService;
+    @Transactional
+    public void create(DepositDto depositDto) {
+        Deposit deposit = new Deposit();
+        deposit.setWon(depositDto.getWon());
+        deposit.setCoin(coinService.getCourse(depositDto.getWon()));
+        deposit.setAccountHolder(depositDto.getAccountHolder());
+        deposit.setNameOfBank(depositDto.getNameOfBank());
+        deposit.setStatus(Status.NOT_PAID);
+        deposit.setUser(userService.getCurrentUser().orElseThrow(()->new UsernameNotFoundException("Phone not found")));
+        depositRepository.save(deposit);
+    }
+
+}

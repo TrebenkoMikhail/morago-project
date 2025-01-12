@@ -5,6 +5,7 @@ import com.habsida.moragoproject.dtos.JwtResponse;
 import com.habsida.moragoproject.dtos.RegistrationUserDto;
 import com.habsida.moragoproject.exceptions.AppError;
 import com.habsida.moragoproject.service.AuthService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -50,15 +51,18 @@ public class AuthController {
 
     }
     @PostMapping("/registration-user")
-    public ResponseEntity<?> registerUser(@RequestBody RegistrationUserDto registrationUserDto) {
+    public ResponseEntity<?> registerUser(@RequestBody @Valid RegistrationUserDto registrationUserDto) {
+        System.out.println("hello");
         try {
+
             authService.registerUser(registrationUserDto);
-            return ResponseEntity.ok(new RegistrationUserDto());
+            return ResponseEntity.ok("Registration is successful");
         } catch (BadCredentialsException e) {
             logger.error("Registration error for user: {}", registrationUserDto.getPhone(), e);
 
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An internal error occurred");
         }
     }
+
 
 }

@@ -25,12 +25,12 @@ public class UserProfileController {
     }
     @PostMapping("/make-call")
     public ResponseEntity<?> makeCall(@RequestBody @Valid CallDto dto){
-        Long id = callService.createCall(dto.getTranslator_id(), dto.getTheme_id());
+        Long id = callService.createCall(dto.getTranslatorId(), dto.getThemeId());
         return ResponseEntity.ok(id);
     }
     @PostMapping("/end-call")
     public ResponseEntity<?> endCall(@RequestBody @Valid CallDto dto){
-        callService.endCall(dto.getCall_id(), dto.getGrade());
+        callService.endCall(dto.getCallId(), dto.getGrade());
         return ResponseEntity.ok("Call successfully ended");
     }
 }

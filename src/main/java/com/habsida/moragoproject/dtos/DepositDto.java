@@ -9,9 +9,10 @@ import java.math.BigDecimal;
 
 @Getter
 @Setter
-@AllArgsConstructor
 @NoArgsConstructor
-public class CoinsDto {
-    private BigDecimal coin;
+@AllArgsConstructor
+public class DepositDto {
+    private String accountHolder;
+    private String nameOfBank;
     private BigDecimal won;
 }

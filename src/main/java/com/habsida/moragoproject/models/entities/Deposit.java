@@ -17,17 +17,21 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Table(name = "deposits")
-public class Deposits {
+public class Deposit {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String account_holder;
-    private String name_of_bank;
+    @Column(name = "account_holder")
+    private String accountHolder;
+    @Column(name = "name_of_bank")
+    private String nameOfBank;
     private BigDecimal coin;
     private BigDecimal won;
     @Enumerated(EnumType.STRING)
     private Status status;
+    @Column(name = "created_at")
     private LocalDateTime createdAt;
+    @Column(name = "updated_at")
     private LocalDateTime updatedAt;
     @ManyToOne (fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)

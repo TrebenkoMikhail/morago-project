@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 @Table(name = "coins")
 @AllArgsConstructor
 @NoArgsConstructor
-public class Coins {
+public class Coin {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

@@ -23,30 +23,37 @@ public class Call {
     private BigDecimal sum;
     private BigDecimal commission;
     private boolean status;
-    private boolean translator_has_rated;
-    private boolean user_has_rated;
-    private LocalDateTime updated_at;
-    private LocalDateTime created_at;
+    @Column(name = "translator_has_rated")
+    private boolean translatorHasRated;
+    @Column(name = "user_has_rated")
+    private boolean userHasRated;
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "caller_id")
-    private User caller_id;
+    private User callerId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "recipient_id")
-    private User recipient_id;
+    private User recipientId;
     //private File file_id;
     @ManyToOne (fetch = FetchType.LAZY)
     @JoinColumn(name = "theme_id")
-    private Theme theme_id;
-    private int call_status;
-    private String channel_name;
-    private boolean is_end_call;
+    private Theme themeId;
+    @Column(name = "call_status")
+    private int callStatus;
+    @Column(name = "channel_name")
+    private String channelName;
+    @Column(name = "is_end_call")
+    private boolean isEndCall;
     @PrePersist
     public void prePersist() {
-        this.created_at = LocalDateTime.now();
+        this.createdAt = LocalDateTime.now();
     }
     @PreUpdate
     public void preUpdate() {
-        this.updated_at = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
     }
 }

@@ -1,7 +1,7 @@
 package com.habsida.moragoproject.controllers;
 
-import com.habsida.moragoproject.dtos.CoinsDto;
-import com.habsida.moragoproject.service.CoinsService;
+import com.habsida.moragoproject.dtos.CoinDto;
+import com.habsida.moragoproject.service.CoinService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,12 +12,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping ("/api/coins")
-public class CoinsController {
-    private final CoinsService coinsService;
+public class CoinController {
+    private final CoinService coinService;
     @PostMapping
-    public ResponseEntity<?> setCourse(@RequestBody CoinsDto coinsDto) {
+    public ResponseEntity<?> setCourse(@RequestBody CoinDto coinDto) {
         try {
-            coinsService.setCourse(coinsDto);
+            coinService.setCourse(coinDto);
         }
         catch (Exception e) {
             e.printStackTrace();
@@ -26,6 +26,6 @@ public class CoinsController {
     }
     @PostMapping("/get")
     public ResponseEntity<?> getLastCourse() {
-        return ResponseEntity.ok(coinsService.getLastCourse());
+        return ResponseEntity.ok(coinService.getLastCourse());
     }
 }

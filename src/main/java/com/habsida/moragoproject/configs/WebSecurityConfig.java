@@ -42,7 +42,7 @@ public class WebSecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(authz->authz
-                        .requestMatchers("/auth", "/registration-translator", "/registration-user").permitAll()
+                        .requestMatchers("/test","/auth", "/registration-translator", "/registration-user").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/users/**").hasAnyRole("USER", "ADMIN")
                         .requestMatchers("/api/translators/**").hasAnyRole("TRANSLATOR", "ADMIN")
@@ -52,9 +52,9 @@ public class WebSecurityConfig {
                         .exceptionHandling((exceptionHandling)->
                         exceptionHandling.authenticationEntryPoint(new
                                 HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
-                .logout(logout -> logout
-                        .logoutSuccessHandler(logoutSuccessHandler1)
-                        .permitAll())
+                /*.logout(logout -> logout
+                        .logoutSuccessHandler(logoutSuccessHandler)
+                        .permitAll())*/
                                 .addFilterBefore(
                                         jwtRequestFilter,
                                         UsernamePasswordAuthenticationFilter.class

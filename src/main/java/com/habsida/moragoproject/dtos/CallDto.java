@@ -8,8 +8,8 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 public class CallDto {
-    private Long translator_id;
-    private Long theme_id;
-    private Long call_id;
+    private Long translatorId;
+    private Long themeId;
+    private Long callId;
     private BigDecimal grade;
 }

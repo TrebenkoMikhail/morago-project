@@ -1,22 +1,19 @@
 package com.habsida.moragoproject.controllers;
 
-import com.habsida.moragoproject.dtos.DepositsDto;
-import com.habsida.moragoproject.service.DepositsService;
+import com.habsida.moragoproject.dtos.DepositDto;
+import com.habsida.moragoproject.service.DepositService;
 import com.habsida.moragoproject.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
-
-import java.security.Principal;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/balance")
-public class DepositsController {
-    private final DepositsService depositsService;
+public class DepositController {
+    private final DepositService depositService;
     private final UserService userService;
     @PostMapping
     public ResponseEntity<?> getUser() {
@@ -24,9 +21,9 @@ public class DepositsController {
         return ResponseEntity.ok(user.getBalance());
     }
     @PostMapping("/deposit")
-    public ResponseEntity<?> createDeposit(@RequestBody DepositsDto depositsDto) {
+    public ResponseEntity<?> createDeposit(@RequestBody DepositDto depositDto) {
         try {
-            depositsService.create(depositsDto);
+            depositService.create(depositDto);
             return ResponseEntity.ok("Deposit successfully created.");
         } catch (Exception e) {
             return ResponseEntity
