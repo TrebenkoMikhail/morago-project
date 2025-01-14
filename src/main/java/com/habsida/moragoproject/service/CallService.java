@@ -1,16 +1,15 @@
 package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.models.entities.*;
+import com.habsida.moragoproject.models.enums.ECallStatus;
 import com.habsida.moragoproject.repository.CallRepository;
-import com.habsida.moragoproject.repository.RatingRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.Duration;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -19,16 +18,18 @@ public class CallService {
     private final CallRepository callRepository;
     private final UserService userService;
     private final ThemeService themeService;
-    private final RatingRepository ratingRepository;
-    private final RatingService ratingService;
     private final UserProfileService userProfileService;
 
     @Transactional
-    public Long createCall(Long translatorId, Long themeId){
+    public Long createCall(String translatorPhone, String themeName){
         Call call = new Call();
         User caller = userService.getCurrentUser().orElseThrow(()->new UsernameNotFoundException("You are not authorized"));
-        User recipient = userService.getUserById(translatorId);
-        Theme theme = themeService.getThemeById(themeId);
+        User recipient = userService.getUserByPhone(translatorPhone).orElseThrow(()-> new EntityNotFoundException("User not found"));
+        Theme theme = themeService.getThemeByName(themeName);
+        if (caller.getBalance().compareTo(theme.getPrice())<0) {
+            throw new RuntimeException("Please, top up your balance");
+        }
+        call.setStatus(String.valueOf(ECallStatus.RINGING));
         call.setCallerId(caller);
         call.setRecipientId(recipient);
         call.setThemeId(theme);
@@ -38,25 +39,17 @@ public class CallService {
         return call.getId();
     }
     @Transactional
-    public void endCall(Long callId, BigDecimal grade){
+    public void endCall(Long callId, int durationMin){
         Call call = callRepository.findById(callId).orElseThrow(()-> new RuntimeException("Something wrong"));
         User user = call.getCallerId();
-        Rating rating = new Rating();
-        rating.setGrade(grade);
-        rating.setWhoUser(userService.getCurrentUser().orElseThrow(()->new UsernameNotFoundException("You are not authorized")));
-        rating.setToWhomUser(call.getRecipientId());
-        ratingRepository.save(rating);
-        ratingRepository.flush();
-        call.setUserHasRated(true);
-        ratingService.updateUserRating(call.getRecipientId().getId());
-
         call.setEndCall(true);
-        Duration duration = Duration.between(call.getCreatedAt(), LocalDateTime.now());
-        int durationMin = (int)duration.toMinutes();
         call.setDuration(durationMin);
+        call.setStatus(String.valueOf(ECallStatus.ENDED));
         BigDecimal sum = call.getThemeId().getPrice().multiply(BigDecimal.valueOf(durationMin));
-        call.setSum(sum);
-        BigDecimal balance = user.getBalance().subtract(sum);
+        BigDecimal commission = sum.subtract(sum.multiply(BigDecimal.valueOf(0.30)));
+        call.setSum(sum.add(commission));
+        call.setCommission(commission);
+        BigDecimal balance = user.getBalance().subtract(sum.add(commission));
         callRepository.save(call);
 
         if (user.getUserProfile().getIsFreeCallMade()){

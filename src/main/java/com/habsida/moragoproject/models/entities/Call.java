@@ -22,7 +22,8 @@ public class Call {
     private int duration;
     private BigDecimal sum;
     private BigDecimal commission;
-    private boolean status;
+    @Enumerated(EnumType.STRING)
+    private String status;
     @Column(name = "translator_has_rated")
     private boolean translatorHasRated;
     @Column(name = "user_has_rated")
@@ -42,8 +43,7 @@ public class Call {
     @ManyToOne (fetch = FetchType.LAZY)
     @JoinColumn(name = "theme_id")
     private Theme themeId;
-    @Column(name = "call_status")
-    private int callStatus;
+
     @Column(name = "channel_name")
     private String channelName;
     @Column(name = "is_end_call")

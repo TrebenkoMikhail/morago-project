@@ -12,4 +12,7 @@ public class CallDto {
     private Long themeId;
     private Long callId;
     private BigDecimal grade;
+    private int durationMin;
+    private String themeName;
+    private String translatorPhone;
 }

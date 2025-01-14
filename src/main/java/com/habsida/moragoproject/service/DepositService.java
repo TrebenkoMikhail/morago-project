@@ -2,7 +2,7 @@ package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.dtos.DepositDto;
 import com.habsida.moragoproject.models.entities.Deposit;
-import com.habsida.moragoproject.models.enums.Status;
+import com.habsida.moragoproject.models.enums.EDepositStatus;
 import com.habsida.moragoproject.repository.DepositRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -19,10 +19,10 @@ public class DepositService {
     public void create(DepositDto depositDto) {
         Deposit deposit = new Deposit();
         deposit.setWon(depositDto.getWon());
-        deposit.setCoin(coinService.getCourse(depositDto.getWon()));
+        deposit.setCoin(depositDto.getWon());
         deposit.setAccountHolder(depositDto.getAccountHolder());
         deposit.setNameOfBank(depositDto.getNameOfBank());
-        deposit.setStatus(Status.NOT_PAID);
+        deposit.setEDepositStatus(EDepositStatus.NOT_PAID);
         deposit.setUser(userService.getCurrentUser().orElseThrow(()->new UsernameNotFoundException("Phone not found")));
         depositRepository.save(deposit);
     }

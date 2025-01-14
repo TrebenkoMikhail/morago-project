@@ -48,4 +48,8 @@ public class ThemeService {
         themeRepository.deleteById(id);
     }
 
+    public Theme getThemeByName(String name) {
+        return themeRepository.findByName(name);
+    }
+
 }
