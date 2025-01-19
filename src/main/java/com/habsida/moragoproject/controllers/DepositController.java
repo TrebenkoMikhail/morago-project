@@ -23,6 +23,8 @@ public class DepositController {
     @PostMapping("/deposit")
     public ResponseEntity<?> createDeposit(@RequestBody DepositDto depositDto) {
         try {
+            if(depositDto.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("DTO is empty or information not full");}
             depositService.create(depositDto);
             return ResponseEntity.ok("Deposit successfully created.");
         } catch (Exception e) {

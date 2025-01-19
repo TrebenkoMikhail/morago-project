@@ -4,6 +4,7 @@ import com.habsida.moragoproject.dtos.TranslatorProfileDto;
 import com.habsida.moragoproject.dtos.UserDto;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
 import com.habsida.moragoproject.models.entities.User;
+import com.habsida.moragoproject.service.AuthService;
 import com.habsida.moragoproject.service.TranslatorProfileService;
 import com.habsida.moragoproject.service.UserDetailsServiceImpl;
 import com.habsida.moragoproject.service.UserService;
@@ -23,12 +24,14 @@ public class AdminController {
     private final UserService userService;
     private final UserDetailsServiceImpl userDetailsService;
     private final TranslatorProfileService translatorProfileService;
+    private final AuthService authService;
 
     @Autowired
-    public AdminController(UserService userService, UserDetailsServiceImpl userDetailsService, TranslatorProfileService translatorProfileService) {
+    public AdminController(UserService userService, UserDetailsServiceImpl userDetailsService, TranslatorProfileService translatorProfileService, AuthService authService) {
         this.userService = userService;
         this.userDetailsService = userDetailsService;
         this.translatorProfileService = translatorProfileService;
+        this.authService = authService;
     }
 
     @GetMapping("/home")

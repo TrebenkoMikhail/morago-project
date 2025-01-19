@@ -1,5 +1,6 @@
 package com.habsida.moragoproject.service;
 
+import com.habsida.moragoproject.exceptions.UserNotFoundException;
 import com.habsida.moragoproject.models.entities.*;
 import com.habsida.moragoproject.models.enums.ECallStatus;
 import com.habsida.moragoproject.repository.CallRepository;
@@ -66,8 +67,7 @@ public class CallService {
         callRepository.deleteById(id);
     }
     public List<Call> getAllCall() {
-        User user = userService.getCurrentUser().orElseThrow(()->new UsernameNotFoundException("You are not authorized"));
+        User user = userService.getCurrentUser().orElseThrow(()->new UserNotFoundException("You are not authorized"));
         return callRepository.findCalls(user.getId());
     }
-
 }

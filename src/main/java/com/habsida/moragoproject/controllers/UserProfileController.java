@@ -2,7 +2,6 @@ package com.habsida.moragoproject.controllers;
 
 import com.habsida.moragoproject.dtos.CallDto;
 import com.habsida.moragoproject.dtos.FindTranslatorDto;
-import com.habsida.moragoproject.models.entities.Call;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
 import com.habsida.moragoproject.service.CallService;
 import com.habsida.moragoproject.service.UserProfileService;
@@ -21,6 +20,8 @@ public class UserProfileController {
 
     @PostMapping
     public Page<TranslatorProfile> getTranslators(@RequestBody @Valid FindTranslatorDto dto) {
+        if(dto.isEmpty()) {
+            return Page.empty();}
         return userProfileService.getTranslators(dto);
     }
     @PostMapping("/make-call")

@@ -1,6 +1,7 @@
 package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.dtos.DepositDto;
+import com.habsida.moragoproject.exceptions.UserNotFoundException;
 import com.habsida.moragoproject.models.entities.Deposit;
 import com.habsida.moragoproject.models.enums.EDepositStatus;
 import com.habsida.moragoproject.repository.DepositRepository;
@@ -23,7 +24,7 @@ public class DepositService {
         deposit.setAccountHolder(depositDto.getAccountHolder());
         deposit.setNameOfBank(depositDto.getNameOfBank());
         deposit.setEDepositStatus(EDepositStatus.NOT_PAID);
-        deposit.setUser(userService.getCurrentUser().orElseThrow(()->new UsernameNotFoundException("Phone not found")));
+        deposit.setUser(userService.getCurrentUser().orElseThrow(()->new UserNotFoundException("Phone not found")));
         depositRepository.save(deposit);
     }
 

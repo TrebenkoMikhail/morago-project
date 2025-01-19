@@ -10,6 +10,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,7 +20,6 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-
     @Override
     @Transactional
     public User createUser(UserDto userDto) {
@@ -28,11 +28,12 @@ public class UserServiceImpl implements UserService {
         user.setPassword(passwordEncoder.encode(userDto.getPassword()));
         user.setFirstName(userDto.getFirstName());
         user.setLastName(userDto.getLastName());
-        user.setBalance(userDto.getBalance());
-        user.setRoles(userDto.getRoles());
+        user.setBalance(BigDecimal.valueOf(0));
 
         return userRepository.save(user);
     }
+
+
     @Override
     @Transactional
     public void save(User user){

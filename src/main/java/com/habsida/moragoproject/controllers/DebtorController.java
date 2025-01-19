@@ -18,6 +18,8 @@ public class DebtorController {
     @PostMapping()
     public ResponseEntity<?> createDebtor(@RequestBody DepositDto depositDto) {
         try {
+            if(depositDto.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("DTO is empty or information not full");}
             debtorService.createDebtor(depositDto);
             return ResponseEntity.ok("Debtor successfully created.");
         } catch (Exception e) {

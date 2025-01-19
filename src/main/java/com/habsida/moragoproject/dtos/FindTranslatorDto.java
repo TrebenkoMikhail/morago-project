@@ -14,7 +14,11 @@ public class FindTranslatorDto {
 
     private String language;
     private String theme;
-    private int size;
-    private int page;
+    private int size = 10;
+    private int page = 0;
 
+    public boolean isEmpty() {
+        return (language == null || language.isBlank()) &&
+                (theme == null || theme.isBlank());
+    }
 }

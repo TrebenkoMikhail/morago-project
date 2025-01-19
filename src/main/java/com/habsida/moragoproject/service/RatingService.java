@@ -1,5 +1,6 @@
 package com.habsida.moragoproject.service;
 
+import com.habsida.moragoproject.exceptions.UserNotFoundException;
 import com.habsida.moragoproject.models.entities.Rating;
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.repository.RatingRepository;
@@ -32,8 +33,8 @@ public class RatingService {
     }
     @Transactional
     public void createRating(BigDecimal grade, String recipientPhone) {
-        User caller = userService.getCurrentUser().orElseThrow(()-> new RuntimeException("You are not authorized"));
-        User recipient = userService.getUserByPhone(recipientPhone).orElseThrow(()-> new EntityNotFoundException("Entity not found"));
+        User caller = userService.getCurrentUser().orElseThrow(()-> new UserNotFoundException("You are not authorized"));
+        User recipient = userService.getUserByPhone(recipientPhone).orElseThrow(()-> new UserNotFoundException("Entity not found"));
 
         Rating rating = new Rating();
         rating.setGrade(grade);

@@ -4,6 +4,7 @@ import com.habsida.moragoproject.dtos.RatingDto;
 import com.habsida.moragoproject.service.RatingService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -18,6 +19,8 @@ public class RatingController {
     @PostMapping
     public ResponseEntity<?> createRating(@RequestBody @Valid RatingDto dto) {
         try {
+            if(dto.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("DTO is empty or information not full");}
             ratingService.createRating(dto.getGrade(), dto.getRecipientPhone());
         }
         catch (Exception e) {

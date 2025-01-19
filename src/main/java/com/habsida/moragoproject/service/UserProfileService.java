@@ -2,6 +2,7 @@ package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.dtos.FindTranslatorDto;
 import com.habsida.moragoproject.dtos.UserProfileDto;
+import com.habsida.moragoproject.exceptions.UserNotFoundException;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
 import com.habsida.moragoproject.models.entities.UserProfile;
 import com.habsida.moragoproject.repository.RoleRepository;
@@ -47,7 +48,7 @@ public class UserProfileService {
     }
 
     public UserProfile getUserById(long id) {
-        return userProfileRepository.findById(id).orElseThrow(()-> new EntityNotFoundException("There is no user"));
+        return userProfileRepository.findById(id).orElseThrow(()-> new UserNotFoundException("There is no user"));
     }
 
 

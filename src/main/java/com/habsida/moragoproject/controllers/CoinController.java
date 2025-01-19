@@ -3,6 +3,7 @@ package com.habsida.moragoproject.controllers;
 import com.habsida.moragoproject.dtos.CoinDto;
 import com.habsida.moragoproject.service.CoinService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -17,6 +18,8 @@ public class CoinController {
     @PostMapping
     public ResponseEntity<?> setCourse(@RequestBody CoinDto coinDto) {
         try {
+            if(coinDto.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("DTO is empty or information not full");}
             coinService.setCourse(coinDto);
         }
         catch (Exception e) {

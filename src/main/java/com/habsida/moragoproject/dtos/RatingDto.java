@@ -10,4 +10,8 @@ import java.math.BigDecimal;
 public class RatingDto {
     private BigDecimal grade;
     private String recipientPhone;
+    public boolean isEmpty() {
+        return (grade == null ) &&
+                (recipientPhone == null || recipientPhone.isBlank());
+    }
 }

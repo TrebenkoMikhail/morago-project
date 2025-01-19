@@ -15,4 +15,5 @@ public class CallDto {
     private int durationMin;
     private String themeName;
     private String translatorPhone;
+
 }

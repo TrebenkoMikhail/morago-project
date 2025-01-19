@@ -15,4 +15,8 @@ public class DepositDto {
     private String accountHolder;
     private String nameOfBank;
     private BigDecimal won;
+    public boolean isEmpty() {
+        return (accountHolder == null || accountHolder.isBlank()) &&
+                (nameOfBank == null || nameOfBank.isBlank());
+    }
 }
