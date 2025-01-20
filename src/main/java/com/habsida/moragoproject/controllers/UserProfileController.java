@@ -2,7 +2,9 @@ package com.habsida.moragoproject.controllers;
 
 import com.habsida.moragoproject.dtos.UserProfileGetTranslator;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
+import com.habsida.moragoproject.models.entities.UserProfile;
 import com.habsida.moragoproject.repository.UserRepository;
+import com.habsida.moragoproject.service.TranslatorProfileService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,10 +19,10 @@ import java.util.List;
 @RequestMapping("api/user")
 public class UserProfileController {
     private final UserRepository userRepository;
-
-    @PostMapping("/translators")
-    public ResponseEntity<?> getTranslator(@RequestBody UserProfileGetTranslator userProfileGetTranslator){
-        List<TranslatorProfile> translatorProfiles = userRepository.findTranslatorsByLanguagesAndThemes(userProfileGetTranslator.getLanguages(),userProfileGetTranslator.getThemes());
+    private final TranslatorProfile translatorProfile;
+    @PostMapping("/userProfile")
+    public ResponseEntity<?> getUserProfile(@RequestBody UserProfile userProfile){
+        List<UserProfile> translatorProfiles = userRepository.findTranslatorsByLanguagesAndThemes(userProfile,translatorProfile.getThemes());
         return ResponseEntity.ok(translatorProfiles);
     }
 }

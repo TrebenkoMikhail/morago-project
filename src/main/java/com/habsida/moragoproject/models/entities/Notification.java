@@ -1,10 +1,8 @@
 package com.habsida.moragoproject.models.entities;
 
-import com.habsida.moragoproject.models.enums.NotificationType;
+import com.habsida.moragoproject.models.enums.NotificationStatus;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
@@ -20,33 +18,32 @@ public class Notification {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private NotificationType type;
+    private NotificationStatus title;
 
     @Column(nullable = false)
-    private String description;
+    private String text;
 
     @Column(nullable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private LocalDateTime date;
 
     @Column(nullable = false)
-    private boolean approved;
+    private LocalDateTime time;
 
     @Column(nullable = false)
-    private boolean rejected = false;
+    private Long userId;
 
-    public Notification(NotificationType type, String description, LocalDateTime createdAt) {
-        this.type = type;
-        this.description = description;
-        this.createdAt = createdAt;
+    public Notification() {
     }
 
-    public void approved() {
-        this.approved = true;
-        this.rejected = false;
+    public Notification(NotificationStatus title, String text, LocalDateTime date, Long userId) {
+        this.title = title;
+        this.text = text;
+        this.date = date;
+        this.userId = userId;
     }
-
-    public void reject() {
-        this.rejected = true;
-        this.approved = false;
+    @PrePersist
+    public void prePersist() {
+        this.date = LocalDateTime.now();
+        this.title = NotificationStatus.PENDING;
     }
 }

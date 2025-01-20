@@ -11,9 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -31,7 +29,7 @@ public class UserServiceImpl implements UserService {
         user.setFirstName(userDto.getFirstName());
         user.setLastName(userDto.getLastName());
         user.setBalance(userDto.getBalance());
-        List<Role> roles = new ArrayList<>(userDto.getRoles());
+        Set<Role> roles = new HashSet<>(userDto.getRoles());
         user.setRoles(roles);
 
         return userRepository.save(user);

@@ -4,7 +4,7 @@ import com.habsida.moragoproject.dtos.TranslatorProfileDto;
 import com.habsida.moragoproject.models.entities.Language;
 import com.habsida.moragoproject.models.entities.Theme;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
-import com.habsida.moragoproject.models.enums.NotificationType;
+import com.habsida.moragoproject.models.enums.NotificationStatus;
 import com.habsida.moragoproject.repository.LanguageRepository;
 import com.habsida.moragoproject.repository.ThemeRepository;
 import com.habsida.moragoproject.repository.TranslatorProfileRepository;
@@ -23,7 +23,7 @@ public class TranslatorProfileService {
     private final TranslatorProfileRepository translatorProfileRepository;
     private final LanguageRepository languageRepository;
     private final ThemeRepository themeRepository;
-    private final ApprovalNotificationService notificationService;
+    private final NotificationService notificationService;
 
 
     public List <TranslatorProfile> findAll () {
@@ -71,7 +71,7 @@ public class TranslatorProfileService {
             }
             translatorProfile.setThemes(themes);
         }
-        notificationService.createNotification(NotificationType.PENDING, "Translator ID: " + translatorProfile.getId());
+        notificationService.createNotification(NotificationStatus.PENDING, "Translator ID: " + translatorProfile.getId());
         return translatorProfileRepository.save(translatorProfile);
     }
     public TranslatorProfile update(Long id, TranslatorProfileDto translatorProfileDto) {

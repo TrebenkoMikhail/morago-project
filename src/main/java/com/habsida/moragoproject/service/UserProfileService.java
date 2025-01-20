@@ -3,7 +3,7 @@ package com.habsida.moragoproject.service;
 import com.habsida.moragoproject.dtos.UserProfileDto;
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.models.entities.UserProfile;
-import com.habsida.moragoproject.models.enums.NotificationType;
+import com.habsida.moragoproject.models.enums.NotificationStatus;
 import com.habsida.moragoproject.repository.UserProfileRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -14,14 +14,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserProfileService {
     private final UserProfileRepository userProfileRepository;
     private final UserService userService;
-    private final ApprovalNotificationService notificationService;
+    private final NotificationService notificationService;
 
-
-    @Transactional
     public UserProfile save(UserProfileDto userProfileDto) {
         UserProfile userProfile = new UserProfile();
         userProfile.setIsFreeCallMade(userProfileDto.getIsFreeCallMade());
-        notificationService.createNotification(NotificationType.PENDING, "User ID: " + userProfileDto.getUser().getId());
+        notificationService.createNotification(NotificationStatus.PENDING, "User ID: " + userProfileDto.getUser().getId());
         return userProfileRepository.save(userProfile);
     }
     public UserProfile createUser(UserProfile userProfile) {

@@ -4,7 +4,6 @@ import com.habsida.moragoproject.dtos.*;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.models.entities.UserProfile;
-import com.habsida.moragoproject.models.enums.NotificationType;
 import com.habsida.moragoproject.repository.RoleRepository;
 import com.habsida.moragoproject.repository.UserRepository;
 import com.habsida.moragoproject.utils.JwtTokenUtils;
@@ -18,7 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -33,7 +31,7 @@ public class AuthService {
     private final TranslatorProfileService translatorProfileService;
     private final UserRepository userRepository;
     private final UserProfileService userProfileService;
-    private final ApprovalNotificationService approvalNotificationService;
+    private final NotificationService notificationService;
     @Transactional
     public JwtResponse createAuthToken(JwtRequest authRequest) {
         authenticationManager.authenticate(

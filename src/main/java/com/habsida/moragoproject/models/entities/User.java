@@ -52,7 +52,7 @@ public class User {
             joinColumns = @JoinColumn(name="user_id"),
             inverseJoinColumns = @JoinColumn(name="role_id", referencedColumnName = "id")
     )
-    private Collection<Role> roles;
+    private Set<Role> roles;
 
 
     @Column(name = "created_at", nullable = false, updatable = false)

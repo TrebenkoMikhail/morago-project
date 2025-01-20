@@ -15,4 +15,5 @@ public class DepositsDto {
     private String account_holder;
     private String name_of_bank;
     private BigDecimal won;
+
 }

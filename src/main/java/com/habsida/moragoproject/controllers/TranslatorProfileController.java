@@ -25,8 +25,6 @@ public class TranslatorProfileController {
         return "Hello Translator!";
     }
 
-
-
     @GetMapping("/getAllTranslatorProfiles")
     public List<TranslatorProfile> getTranslatorProfiles() {
         return translatorProfileRepository.findAll();
