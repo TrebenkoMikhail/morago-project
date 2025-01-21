@@ -22,14 +22,14 @@ public class UserProfileService {
         return userProfileRepository.save(userProfile);
     }
     public UserProfile createUser(UserProfile userProfile) {
-        UserProfile user = userProfileRepository.findById(userProfile.getId()).get();
+        UserProfile user = userProfileRepository.findById(userProfile.getId()).orElseThrow(() -> new RuntimeException("User is not found!"));
         return userProfileRepository.save(user);
     }
 
 
     public UserProfile updateUser(Long id, User user) {
         User existingUser = userService.updateUser(id, user);
-        UserProfile existingUserProfile = userProfileRepository.findById(id).get();
+        UserProfile existingUserProfile = userProfileRepository.findById(id).orElseThrow(() -> new RuntimeException("User is not found!"));
         existingUserProfile.setUpdatedAt(existingUser.getUpdatedAt());
         return userProfileRepository.save(existingUserProfile);
     }
@@ -39,6 +39,6 @@ public class UserProfileService {
     }
 
     public UserProfile getUserById(long id) {
-        return userProfileRepository.findById(id).get();
+        return userProfileRepository.findById(id).orElseThrow(() -> new RuntimeException("User is not found!"));
     }
 }

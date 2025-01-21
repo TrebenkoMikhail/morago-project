@@ -14,6 +14,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,7 +33,8 @@ public class AuthService {
     private final TranslatorProfileService translatorProfileService;
     private final UserRepository userRepository;
     private final UserProfileService userProfileService;
-    private final NotificationService notificationService;
+    private final BCryptPasswordEncoder passwordEncoder;
+
     @Transactional
     public JwtResponse createAuthToken(JwtRequest authRequest) {
         authenticationManager.authenticate(
@@ -55,7 +57,7 @@ public class AuthService {
 
         UserDto userDto = new UserDto();
         userDto.setPhone(registrationUserDto.getPhone());
-        userDto.setPassword(registrationUserDto.getPassword());
+        userDto.setPassword(passwordEncoder.encode(registrationUserDto.getPassword()));
         userDto.setFirstName(registrationUserDto.getFirstName());
         userDto.setLastName(registrationUserDto.getLastName());
         userDto.setRoles(List.of(roleRepository.findByName(RoleTypes.TRANSLATOR).get()));

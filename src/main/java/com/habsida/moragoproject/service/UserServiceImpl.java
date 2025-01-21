@@ -25,7 +25,7 @@ public class UserServiceImpl implements UserService {
     public User createUser(UserDto userDto) {
         User user = new User();
         user.setPhone(userDto.getPhone());
-        user.setPassword(passwordEncoder.encode(userDto.getPassword()));
+        user.setPassword(userDto.getPassword());
         user.setFirstName(userDto.getFirstName());
         user.setLastName(userDto.getLastName());
         user.setBalance(userDto.getBalance());
