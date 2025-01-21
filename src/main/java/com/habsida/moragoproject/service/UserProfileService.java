@@ -7,7 +7,6 @@ import com.habsida.moragoproject.models.enums.NotificationStatus;
 import com.habsida.moragoproject.repository.UserProfileRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor

@@ -19,11 +19,7 @@ public class TranslatorProfileController {
     private final TranslatorProfileRepository translatorProfileRepository;
     private final TranslatorProfileService translatorProfileService;
 
-    @GetMapping
-    public String translator() {
 
-        return "Hello Translator!";
-    }
 
     @GetMapping("/getAllTranslatorProfiles")
     public List<TranslatorProfile> getTranslatorProfiles() {

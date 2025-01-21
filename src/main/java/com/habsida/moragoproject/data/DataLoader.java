@@ -3,6 +3,7 @@ package com.habsida.moragoproject.data;
 import com.habsida.moragoproject.models.entities.Language;
 import com.habsida.moragoproject.models.entities.Role;
 import com.habsida.moragoproject.models.entities.Theme;
+import com.habsida.moragoproject.models.enums.RoleTypes;
 import com.habsida.moragoproject.repository.LanguageRepository;
 import com.habsida.moragoproject.repository.RoleRepository;
 import com.habsida.moragoproject.repository.ThemeRepository;
@@ -26,17 +27,17 @@ public class DataLoader implements CommandLineRunner {
 
         if (roleRepository.count() == 0) {
         Role adminRole = new Role();
-        adminRole.setName("ROLE_ADMIN");
+        adminRole.setName(RoleTypes.ADMIN);
         adminRole.setCreatedAt(LocalDateTime.now());
         roleRepository.save(adminRole);
 
         Role userRole = new Role();
-        userRole.setName("ROLE_USER");
+        userRole.setName(RoleTypes.USER);
         userRole.setCreatedAt(LocalDateTime.now());
         roleRepository.save(userRole);
 
         Role translatorRole = new Role();
-        translatorRole.setName("ROLE_TRANSLATOR");
+        translatorRole.setName(RoleTypes.TRANSLATOR);
         translatorRole.setCreatedAt(LocalDateTime.now());
         roleRepository.save(translatorRole);
     }

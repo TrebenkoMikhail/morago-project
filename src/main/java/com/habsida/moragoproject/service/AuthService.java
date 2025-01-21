@@ -4,6 +4,7 @@ import com.habsida.moragoproject.dtos.*;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.models.entities.UserProfile;
+import com.habsida.moragoproject.models.enums.RoleTypes;
 import com.habsida.moragoproject.repository.RoleRepository;
 import com.habsida.moragoproject.repository.UserRepository;
 import com.habsida.moragoproject.utils.JwtTokenUtils;
@@ -57,7 +58,7 @@ public class AuthService {
         userDto.setPassword(registrationUserDto.getPassword());
         userDto.setFirstName(registrationUserDto.getFirstName());
         userDto.setLastName(registrationUserDto.getLastName());
-        userDto.setRoles(List.of(roleRepository.findByName("ROLE_TRANSLATOR").get()));
+        userDto.setRoles(List.of(roleRepository.findByName(RoleTypes.TRANSLATOR).get()));
         User newUser = userService.createUser(userDto);
 
         TranslatorProfileDto translatorProfileDto = new TranslatorProfileDto();
@@ -82,7 +83,7 @@ public class AuthService {
         }
 
         UserDto userDto = getUserDto(registrationUserDto);
-        userDto.setRoles(List.of(roleRepository.findByName("ROLE_USER")
+        userDto.setRoles(List.of(roleRepository.findByName(RoleTypes.USER)
                 .orElseThrow(()-> new EntityNotFoundException("Role not found"))));
 
         User newUser = userService.createUser(userDto);

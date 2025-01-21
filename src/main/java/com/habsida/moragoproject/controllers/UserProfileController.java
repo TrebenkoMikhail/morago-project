@@ -19,10 +19,10 @@ import java.util.List;
 @RequestMapping("api/user")
 public class UserProfileController {
     private final UserRepository userRepository;
-    private final TranslatorProfile translatorProfile;
-    @PostMapping("/userProfile")
-    public ResponseEntity<?> getUserProfile(@RequestBody UserProfile userProfile){
-        List<UserProfile> translatorProfiles = userRepository.findTranslatorsByLanguagesAndThemes(userProfile,translatorProfile.getThemes());
+
+    @PostMapping("/translators")
+    public ResponseEntity<?> getTranslator(@RequestBody UserProfileGetTranslator userProfileGetTranslator){
+        List<TranslatorProfile> translatorProfiles = userRepository.findTranslatorsByLanguagesAndThemes(userProfileGetTranslator.getLanguages(),userProfileGetTranslator.getThemes());
         return ResponseEntity.ok(translatorProfiles);
     }
 }

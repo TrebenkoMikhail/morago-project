@@ -13,7 +13,7 @@ public class ThemeController {
 
     private final ThemeService themeService;
 
-    @PostMapping(name = "/new")
+    @PostMapping("/create")
     public Theme createTheme(@RequestBody Theme theme) {
         return themeService.createTheme(theme);
     }

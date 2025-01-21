@@ -61,7 +61,7 @@ public class AdminController {
     }
 
     @PostMapping("/editUser/{id}")
-    public ResponseEntity<?> updateUser(@PathVariable Long id, @RequestBody User updatedUser) {
+    public ResponseEntity<?> updateUser(@RequestBody User updatedUser, @PathVariable Long id) {
         User existingUser = userService.getUserById(id);
         if (existingUser != null) {
             userService.updateUser(id, updatedUser);
@@ -105,18 +105,18 @@ public class AdminController {
         List<TranslatorProfile> allTranslator = translatorProfileService.findAll();
         return ResponseEntity.ok(allTranslator);
     }
-    @GetMapping("/addTranslator")
+    @PostMapping("/addTranslator")
     public ResponseEntity<?> addTranslator(@RequestBody TranslatorProfileDto translatorProfileDto) {
         TranslatorProfile translatorProfile = translatorProfileService.save(translatorProfileDto);
         return ResponseEntity.ok(translatorProfile);
     }
 
-    @GetMapping("/updateTranslator/{id}")
+    @PostMapping("/updateTranslator/{id}")
     public ResponseEntity<TranslatorProfile> updateTranslator(@RequestBody TranslatorProfileDto translatorProfileDto, @PathVariable Long id) {
         TranslatorProfile translatorProfile = translatorProfileService.update(id, translatorProfileDto);
         return ResponseEntity.ok(translatorProfile);
     }
-    @GetMapping("/deleteTranslator/{id}")
+    @DeleteMapping("/deleteTranslator/{id}")
     public ResponseEntity<String> deleteTranslator(@PathVariable Long id) {
         translatorProfileService.deleteById(id);
         return ResponseEntity.ok("The translator successfully deleted" );
@@ -125,11 +125,11 @@ public class AdminController {
     public ResponseEntity<?> getTranslatorById(@PathVariable Long id) {
         return ResponseEntity.ok(translatorProfileService.getTranslatorById(id));
     }
-    @GetMapping("/createUserProfile")
+    @PostMapping("/createUserProfile")
     public ResponseEntity<UserProfile> createUserProfile(@RequestBody UserProfile userProfile) {
         return ResponseEntity.ok(userProfileService.createUser(userProfile));
     }
-    @GetMapping("/updateUserProfile/{id}")
+    @PostMapping("/updateUserProfile/{id}")
     public ResponseEntity<?> updateUserProfile(@PathVariable Long id, @RequestBody User user) {
         return ResponseEntity.ok(userProfileService.updateUser(id, user));
     }
@@ -137,7 +137,7 @@ public class AdminController {
     public ResponseEntity<?> getUserProfile(@PathVariable Long id) {
         return ResponseEntity.ok(userProfileService.getUserById(id));
     }
-    @GetMapping("/deleteUserProfileById/{id}")
+    @DeleteMapping("/deleteUserProfileById/{id}")
     public ResponseEntity<?> deleteUserProfile(@PathVariable Long id) {
         userProfileService.deleteUser(id);
         return ResponseEntity.ok("The UserProfile has been deleted");
