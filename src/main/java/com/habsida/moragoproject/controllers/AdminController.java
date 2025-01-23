@@ -1,9 +1,13 @@
 package com.habsida.moragoproject.controllers;
 
+import com.habsida.moragoproject.dtos.RegistrationUserDto;
 import com.habsida.moragoproject.dtos.TranslatorProfileDto;
 import com.habsida.moragoproject.dtos.UserDto;
+import com.habsida.moragoproject.models.entities.Role;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
 import com.habsida.moragoproject.models.entities.User;
+import com.habsida.moragoproject.models.enums.ERole;
+import com.habsida.moragoproject.repository.RoleRepository;
 import com.habsida.moragoproject.service.AuthService;
 import com.habsida.moragoproject.service.TranslatorProfileService;
 import com.habsida.moragoproject.service.UserDetailsServiceImpl;
@@ -16,7 +20,9 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -25,13 +31,15 @@ public class AdminController {
     private final UserDetailsServiceImpl userDetailsService;
     private final TranslatorProfileService translatorProfileService;
     private final AuthService authService;
+    private final RoleRepository roleRepository;
 
     @Autowired
-    public AdminController(UserService userService, UserDetailsServiceImpl userDetailsService, TranslatorProfileService translatorProfileService, AuthService authService) {
+    public AdminController(UserService userService, UserDetailsServiceImpl userDetailsService, TranslatorProfileService translatorProfileService, AuthService authService, RoleRepository roleRepository) {
         this.userService = userService;
         this.userDetailsService = userDetailsService;
         this.translatorProfileService = translatorProfileService;
         this.authService = authService;
+        this.roleRepository = roleRepository;
     }
 
     @GetMapping("/home")
@@ -64,8 +72,12 @@ public class AdminController {
     }
 
     @PostMapping("/createUser")
-    public ResponseEntity<?> createUser(@RequestBody UserDto user) {
-        userService.createUser(user);
+    public ResponseEntity<?> createUser(@RequestBody RegistrationUserDto registrationUserDto) {
+        Role role = roleRepository.findByName(ERole.ROLE_USER)
+                .orElseThrow(() -> new RuntimeException("Role not found"));
+        Set<Role> roles = new HashSet<>();
+        roles.add(role);
+        authService.createUser(registrationUserDto, roles);
 
         return ResponseEntity.ok(Collections.singletonMap("success", true));
     }

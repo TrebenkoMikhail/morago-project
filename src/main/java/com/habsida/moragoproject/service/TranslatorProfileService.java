@@ -24,7 +24,6 @@ public class TranslatorProfileService {
     private final LanguageRepository languageRepository;
     private final ThemeRepository themeRepository;
 
-
     public List <TranslatorProfile> findAll () {
         return translatorProfileRepository.findAll();
     }
@@ -35,64 +34,26 @@ public class TranslatorProfileService {
         translatorProfile.setIsAvailable(false);
         translatorProfile.setIsOnline(false);
 
-        if(translatorProfileDto.getDateOfBirth() != null && !translatorProfileDto.getDateOfBirth().isEmpty()) {
-        translatorProfile.setDateOfBirth(translatorProfileDto.getDateOfBirth());
-        }
-        if(translatorProfileDto.getEmail() !=null && !translatorProfileDto.getEmail().isEmpty()) {
-            translatorProfile.setEmail(translatorProfileDto.getEmail());
-        }
-        if (translatorProfileDto.getLevelOfKorean() !=null && !translatorProfileDto.getLevelOfKorean().isEmpty()) {
-            translatorProfile.setLevelOfKorean(translatorProfileDto.getLevelOfKorean());
-        }
+        setTranslatorProfileFields(translatorProfile, translatorProfileDto);
 
-        if (translatorProfileDto.getLanguages() != null && !translatorProfileDto.getLanguages().isEmpty()) {
+        Set<Language> languages = getLanguagesFromDto(translatorProfileDto.getLanguages());
+        translatorProfile.setLanguages(languages);
 
-            Set<Language> languages = translatorProfileDto.getLanguages()
-                    .stream()
-                    .map(languageName -> {
-                        ELanguage eLanguage = ELanguage.valueOf(languageName);
-                        return languageRepository.findByName(eLanguage)
-                                .orElseThrow(() -> new EntityNotFoundException("Language not found: " + eLanguage));
-                    })
-                    .collect(Collectors.toSet());
-            translatorProfile.setLanguages(languages);
+        Set<Theme> themes = getThemesFromDto(translatorProfileDto.getThemes());
+        translatorProfile.setThemes(themes);
 
-        } else {
-            translatorProfile.setLanguages(new HashSet<>());
-        }
-
-        if (translatorProfileDto.getThemes() != null) {
-            List<String> themeNames = translatorProfileDto.getThemes();
-            Set<Theme> themes = themeRepository.findByNameIn(themeNames);
-            if (themes.isEmpty()) {
-                throw new EntityNotFoundException("Theme with " + themeNames + " was not found");
-            }
-            translatorProfile.setThemes(themes);
-        }
         return translatorProfileRepository.save(translatorProfile);
     }
     @Transactional
     public TranslatorProfile update(Long id, TranslatorProfileDto translatorProfileDto) {
         TranslatorProfile existingTranslatorProfile = translatorProfileRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found"));
-        existingTranslatorProfile.setDateOfBirth(translatorProfileDto.getDateOfBirth());
-        existingTranslatorProfile.setEmail(translatorProfileDto.getEmail());
-        existingTranslatorProfile.setLevelOfKorean(translatorProfileDto.getLevelOfKorean());
 
-        Set<Language> languages = translatorProfileDto.getLanguages()
-                .stream()
-                .map(languageName -> {
-                    ELanguage eLanguage = ELanguage.valueOf(languageName);
-                    return languageRepository.findByName(eLanguage)
-                            .orElseThrow(() -> new EntityNotFoundException("Language not found: " + eLanguage));
-                })
-                .collect(Collectors.toSet());
+        setTranslatorProfileFields(existingTranslatorProfile, translatorProfileDto);
+
+        Set<Language> languages = getLanguagesFromDto(translatorProfileDto.getLanguages());
         existingTranslatorProfile.setLanguages(languages);
 
-        List<String> themeNames = translatorProfileDto.getThemes();
-        Set<Theme> themes = themeRepository.findByNameIn(themeNames);
-        if (themes.isEmpty()) {
-            throw new RuntimeException("Theme with " + translatorProfileDto.getThemes() + " was not found");
-        }
+        Set<Theme> themes = getThemesFromDto(translatorProfileDto.getThemes());
         existingTranslatorProfile.setThemes(themes);
 
         return translatorProfileRepository.save(existingTranslatorProfile);
@@ -100,5 +61,40 @@ public class TranslatorProfileService {
     @Transactional
     public void deleteById(Long id) {
         translatorProfileRepository.deleteById(id);
+    }
+    private void setTranslatorProfileFields(TranslatorProfile translatorProfile, TranslatorProfileDto translatorProfileDto) {
+        if (translatorProfileDto.getDateOfBirth() != null && !translatorProfileDto.getDateOfBirth().isEmpty()) {
+            translatorProfile.setDateOfBirth(translatorProfileDto.getDateOfBirth());
+        }
+        if (translatorProfileDto.getEmail() != null && !translatorProfileDto.getEmail().isEmpty()) {
+            translatorProfile.setEmail(translatorProfileDto.getEmail());
+        }
+        if (translatorProfileDto.getLevelOfKorean() != null && !translatorProfileDto.getLevelOfKorean().isEmpty()) {
+            translatorProfile.setLevelOfKorean(translatorProfileDto.getLevelOfKorean());
+        }
+    }
+
+    private Set<Language> getLanguagesFromDto(List<String> languages) {
+        if (languages != null && !languages.isEmpty()) {
+            return languages.stream()
+                    .map(languageName -> {
+                        ELanguage eLanguage = ELanguage.valueOf(languageName);
+                        return languageRepository.findByName(eLanguage)
+                                .orElseThrow(() -> new EntityNotFoundException("Language not found: " + eLanguage));
+                    })
+                    .collect(Collectors.toSet());
+        }
+        return new HashSet<>();
+    }
+
+    private Set<Theme> getThemesFromDto(List<String> themes) {
+        if (themes != null && !themes.isEmpty()) {
+            Set<Theme> themeSet = themeRepository.findByNameIn(themes);
+            if (themeSet.isEmpty()) {
+                throw new EntityNotFoundException("Theme with " + themes + " was not found");
+            }
+            return themeSet;
+        }
+        return new HashSet<>();
     }
 }

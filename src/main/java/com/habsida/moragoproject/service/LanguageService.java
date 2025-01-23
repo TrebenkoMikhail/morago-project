@@ -22,7 +22,7 @@ public class LanguageService {
 
     public Language getLanguageById(Long id) {
         return languageRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("language with" + id + " was not found"));
+                .orElseThrow(() -> new EntityNotFoundException("language with ID " + id + " not found"));
     }
     @Transactional
     public Language createLanguage(Language language) {

@@ -12,20 +12,17 @@ import com.habsida.moragoproject.repository.RoleRepository;
 import com.habsida.moragoproject.repository.UserProfileRepository;
 import com.habsida.moragoproject.repository.UserRepository;
 import com.habsida.moragoproject.utils.JwtTokenUtils;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -54,19 +51,18 @@ public class AuthService {
     @Transactional
     public void registerTranslator(RegistrationUserDto registrationUserDto) {
         if (!registrationUserDto.getPassword().equals(registrationUserDto.getConfirmPassword())) {
-            throw new IllegalArgumentException("Passwords does not natch");
+            throw new InvalidPasswordException("Passwords does not match");
         }
         if (userService.getUserByPhone(registrationUserDto.getPhone()).isPresent()) {
-            throw new IllegalArgumentException ("Phone already exists");
+            throw new UserAlreadyExistsException ("Phone already exists");
         }
 
-        UserDto userDto = new UserDto();
-        userDto.setPhone(registrationUserDto.getPhone());
-        userDto.setPassword(registrationUserDto.getPassword());
-        userDto.setFirstName(registrationUserDto.getFirstName());
-        userDto.setLastName(registrationUserDto.getLastName());
-        userDto.setRoles(new HashSet<>(Set.of(new Role(ERole.ROLE_TRANSLATOR))));
-        User newUser = createUser(userDto);
+        Optional<Role> role = roleRepository.findByName(ERole.ROLE_USER);
+        Role userRole = role.orElseThrow(() -> new RuntimeException("Role not found"));
+        Set<Role> roles = new HashSet<>();
+        roles.add(userRole);
+
+        User newUser = createUser(registrationUserDto, roles);
 
         TranslatorProfileDto translatorProfileDto = new TranslatorProfileDto();
         translatorProfileDto.setDateOfBirth(registrationUserDto.getDateOfBirth());
@@ -83,7 +79,7 @@ public class AuthService {
     @Transactional
     public void registerUser(RegistrationUserDto registrationUserDto) {
         if (!registrationUserDto.getPassword().equals(registrationUserDto.getConfirmPassword())) {
-            throw new InvalidPasswordException("Passwords does not natch");
+            throw new InvalidPasswordException("Passwords does not match");
         }
         if (userService.getUserByPhone(registrationUserDto.getPhone()).isPresent()) {
             throw new UserAlreadyExistsException("Phone already exists");

@@ -1,16 +1,13 @@
 package com.habsida.moragoproject.service;
 
-import com.habsida.moragoproject.dtos.UserDto;
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,20 +16,6 @@ import java.util.Optional;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
-    @Override
-    @Transactional
-    public User createUser(UserDto userDto) {
-        User user = new User();
-        user.setPhone(userDto.getPhone());
-        user.setPassword(passwordEncoder.encode(userDto.getPassword()));
-        user.setFirstName(userDto.getFirstName());
-        user.setLastName(userDto.getLastName());
-        user.setBalance(BigDecimal.valueOf(0));
-
-        return userRepository.save(user);
-    }
-
 
     @Override
     @Transactional
