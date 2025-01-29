@@ -1,6 +1,7 @@
 package com.habsida.moragoproject.controllers;
 
 import com.habsida.moragoproject.dtos.DepositDto;
+import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.service.DepositService;
 import com.habsida.moragoproject.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +18,7 @@ public class DepositController {
     private final UserService userService;
     @PostMapping
     public ResponseEntity<?> getUser() {
-        var user = userService.getCurrentUser().orElseThrow(()->new UsernameNotFoundException("Account not found"));
+        User user = userService.getCurrentUser().orElseThrow(()->new UsernameNotFoundException("Account not found"));
         return ResponseEntity.ok(user.getBalance());
     }
     @PostMapping("/deposit")

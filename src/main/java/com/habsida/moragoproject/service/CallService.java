@@ -1,11 +1,16 @@
 package com.habsida.moragoproject.service;
 
+import com.habsida.moragoproject.dtos.PageDto;
 import com.habsida.moragoproject.exceptions.UserNotFoundException;
 import com.habsida.moragoproject.models.entities.*;
 import com.habsida.moragoproject.models.enums.ECallStatus;
 import com.habsida.moragoproject.repository.CallRepository;
+import com.habsida.moragoproject.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +25,7 @@ public class CallService {
     private final UserService userService;
     private final ThemeService themeService;
     private final UserProfileService userProfileService;
+    private final UserRepository userRepository;
 
     @Transactional
     public Long createCall(String translatorPhone, String themeName){
@@ -30,7 +36,7 @@ public class CallService {
         if (caller.getBalance().compareTo(theme.getPrice())<0) {
             throw new RuntimeException("Please, top up your balance");
         }
-        call.setStatus(String.valueOf(ECallStatus.RINGING));
+        call.setStatus(ECallStatus.RINGING);
         call.setCallerId(caller);
         call.setRecipientId(recipient);
         call.setThemeId(theme);
@@ -45,7 +51,7 @@ public class CallService {
         User user = call.getCallerId();
         call.setEndCall(true);
         call.setDuration(durationMin);
-        call.setStatus(String.valueOf(ECallStatus.ENDED));
+        call.setStatus(ECallStatus.ENDED);
         BigDecimal sum = call.getThemeId().getPrice().multiply(BigDecimal.valueOf(durationMin));
         BigDecimal commission = sum.subtract(sum.multiply(BigDecimal.valueOf(0.30)));
         call.setSum(sum.add(commission));
@@ -55,7 +61,7 @@ public class CallService {
 
         if (user.getUserProfile().getIsFreeCallMade()){
             user.setBalance(balance);
-            userService.save(user);
+            userRepository.save(user);
         } else {
             UserProfile userProfile = user.getUserProfile();
             userProfile.setIsFreeCallMade(true);
@@ -66,8 +72,9 @@ public class CallService {
     public void deleteCall(Long id) {
         callRepository.deleteById(id);
     }
-    public List<Call> getAllCall() {
+    public PageDto<Call> getAllCall(Pageable pageable) {
         User user = userService.getCurrentUser().orElseThrow(()->new UserNotFoundException("You are not authorized"));
-        return callRepository.findCalls(user.getId());
+        Page page =  callRepository.findCalls(pageable, user.getId());
+        return new PageDto<>(page);
     }
 }

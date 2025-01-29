@@ -1,9 +1,12 @@
 package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.dtos.CoinDto;
+import com.habsida.moragoproject.dtos.PageDto;
 import com.habsida.moragoproject.models.entities.Coin;
 import com.habsida.moragoproject.repository.CoinRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,8 +34,9 @@ public class CoinService {
         coinRepository.deleteById(id);
     }
 
-    public List<Coin> getAllCoin(){
-        return coinRepository.findAll();
+    public PageDto<Coin> getAllCoin(Pageable pageable){
+        Page<Coin> coins =  coinRepository.findAll(pageable);
+        return new PageDto<>(coins);
     }
 
     public Coin getLastCourse(){

@@ -1,5 +1,6 @@
 package com.habsida.moragoproject.controllers;
 
+import com.habsida.moragoproject.dtos.PageDto;
 import com.habsida.moragoproject.dtos.RegistrationUserDto;
 import com.habsida.moragoproject.dtos.TranslatorProfileDto;
 import com.habsida.moragoproject.dtos.UserDto;
@@ -13,6 +14,8 @@ import com.habsida.moragoproject.service.TranslatorProfileService;
 import com.habsida.moragoproject.service.UserDetailsServiceImpl;
 import com.habsida.moragoproject.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -55,14 +58,16 @@ public class AdminController {
     }
 
     @GetMapping("/allUsers")
-    public ResponseEntity<List<User>> getAllUsers() {
-        List<User> allUsers = userService.getAllUsers();
-        return ResponseEntity.ok(allUsers);
+    public ResponseEntity<PageDto<User>> getAllUsers(@RequestParam(defaultValue = "0") int page,
+                                                     @RequestParam(defaultValue = "10") int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return ResponseEntity.ok(userService.getAllUsers(pageable));
     }
     @GetMapping("/allTranslators")
-    public ResponseEntity<List<TranslatorProfile>> getAllTranslators() {
-        List<TranslatorProfile> allTranslator = translatorProfileService.findAll();
-        return ResponseEntity.ok(allTranslator);
+    public ResponseEntity<PageDto<TranslatorProfile>> getAllTranslators(@RequestParam(defaultValue = "0") int page,
+                                                                        @RequestParam(defaultValue = "10") int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return ResponseEntity.ok(translatorProfileService.findAll(pageable));
     }
 
     @GetMapping("/addTranslator")

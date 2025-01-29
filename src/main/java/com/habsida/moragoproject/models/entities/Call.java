@@ -1,5 +1,6 @@
 package com.habsida.moragoproject.models.entities;
 
+import com.habsida.moragoproject.models.enums.ECallStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -7,7 +8,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
+
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -23,15 +25,15 @@ public class Call {
     private BigDecimal sum;
     private BigDecimal commission;
     @Enumerated(EnumType.STRING)
-    private String status;
+    private ECallStatus status;
     @Column(name = "translator_has_rated")
     private boolean translatorHasRated;
     @Column(name = "user_has_rated")
     private boolean userHasRated;
     @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
+    private Instant updatedAt;
     @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    private Instant createdAt;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "caller_id")
     private User callerId;
@@ -50,10 +52,10 @@ public class Call {
     private boolean isEndCall;
     @PrePersist
     public void prePersist() {
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = Instant.now();
     }
     @PreUpdate
     public void preUpdate() {
-        this.updatedAt = LocalDateTime.now();
+        this.updatedAt = Instant.now();
     }
 }

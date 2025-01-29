@@ -30,5 +30,5 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Modifying
     @Query("UPDATE User u SET u.isActive = :isActive WHERE u.phone = :phone")
     void updateIsActiveByPhone(@Param("isActive") Boolean isActive, @Param("phone") String phone);
-
+    Page<User> findAll(Pageable pageable);
 }

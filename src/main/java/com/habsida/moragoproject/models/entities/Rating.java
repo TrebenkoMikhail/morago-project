@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Entity
 @Getter
@@ -24,15 +24,15 @@ public class Rating {
     @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinColumn(name = "to_whom_user_id")
     private User toWhomUser;
-    private LocalDateTime created_at;
-    private LocalDateTime updated_at;
+    private Instant created_at;
+    private Instant updated_at;
 
     @PrePersist
     public void prePersist() {
-        this.created_at = LocalDateTime.now();
+        this.created_at = Instant.now();
     }
     @PreUpdate
     public void preUpdate() {
-        this.updated_at = LocalDateTime.now();
+        this.updated_at = Instant.now();
     }
 }

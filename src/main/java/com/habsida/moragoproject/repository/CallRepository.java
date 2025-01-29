@@ -1,6 +1,8 @@
 package com.habsida.moragoproject.repository;
 
 import com.habsida.moragoproject.models.entities.Call;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -13,5 +15,5 @@ import java.util.Optional;
 public interface CallRepository extends JpaRepository<Call, Long> {
     Optional<Call> findById(Long id);
     @Query("SELECT e FROM Call e WHERE e.callerId.id = :userId")
-    List<Call> findCalls(@Param("userId") Long userId);
+    Page<Call> findCalls(Pageable pageable, @Param("userId") Long userId);
 }

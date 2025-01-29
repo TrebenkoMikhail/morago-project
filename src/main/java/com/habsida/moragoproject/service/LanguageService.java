@@ -1,10 +1,13 @@
 package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.dtos.LanguageDto;
+import com.habsida.moragoproject.dtos.PageDto;
 import com.habsida.moragoproject.models.entities.Language;
 import com.habsida.moragoproject.repository.LanguageRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,8 +19,9 @@ import java.util.Optional;
 public class LanguageService {
     private final LanguageRepository languageRepository;
 
-    public List<Language> getAllLanguages() {
-        return languageRepository.findAll();
+    public PageDto<Language> getAllLanguages(Pageable pageable) {
+        Page<Language> languages =  languageRepository.findAll(pageable);
+        return new PageDto<>(languages);
     }
 
     public Language getLanguageById(Long id) {

@@ -1,5 +1,6 @@
 package com.habsida.moragoproject.service;
 
+import com.habsida.moragoproject.dtos.PageDto;
 import com.habsida.moragoproject.dtos.TranslatorProfileDto;
 import com.habsida.moragoproject.models.entities.Language;
 import com.habsida.moragoproject.models.entities.Theme;
@@ -10,6 +11,8 @@ import com.habsida.moragoproject.repository.ThemeRepository;
 import com.habsida.moragoproject.repository.TranslatorProfileRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,8 +27,9 @@ public class TranslatorProfileService {
     private final LanguageRepository languageRepository;
     private final ThemeRepository themeRepository;
 
-    public List <TranslatorProfile> findAll () {
-        return translatorProfileRepository.findAll();
+    public PageDto<TranslatorProfile> findAll (Pageable pageable) {
+        Page<TranslatorProfile> translatorProfiles = translatorProfileRepository.findAll(pageable);
+        return new PageDto<>(translatorProfiles);
     }
     @Transactional
     public TranslatorProfile save(TranslatorProfileDto translatorProfileDto) {

@@ -1,9 +1,12 @@
 package com.habsida.moragoproject.service;
 
+import com.habsida.moragoproject.dtos.PageDto;
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,11 +20,7 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
 
-    @Override
-    @Transactional
-    public void save(User user){
-        userRepository.save(user);
-    }
+
 
     @Override
     @Transactional
@@ -40,9 +39,8 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public Optional<User> getCurrentUser() {
-        var phone = SecurityContextHolder.getContext().getAuthentication().getName();
-        var user = userRepository.findByPhone(phone);
-        return user;
+        String phone = SecurityContextHolder.getContext().getAuthentication().getName();
+        return userRepository.findByPhone(phone);
     }
     @Override
     @Transactional
@@ -59,8 +57,9 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public List<User> getAllUsers() {
-        return userRepository.findAll();
+    public PageDto<User> getAllUsers(Pageable pageable) {
+        Page<User> users =  userRepository.findAll(pageable);
+        return new PageDto<>(users);
     }
 
     @Override
