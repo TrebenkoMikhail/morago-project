@@ -24,8 +24,8 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         User user = userRepository.findByPhone(phone).orElseThrow(() -> new UsernameNotFoundException(phone));
         userRepository.updateIsActiveByPhone(true, phone);
         return new org.springframework.security.core.userdetails.User(
-        user.getPhone(),
-        user.getPassword(),
-        user.getRoles().stream().map(role -> new SimpleGrantedAuthority(role.getName().name())).collect(Collectors.toSet()));
+                user.getPhone(),
+                user.getPassword(),
+                user.getRoles().stream().map(role -> new SimpleGrantedAuthority(role.getName().name())).collect(Collectors.toSet()));
     }
 }
