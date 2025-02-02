@@ -16,28 +16,29 @@ public class FileController {
 
     private final FileService fileService;
 
-
     public List<File> getAllFiles() {
         return fileService.findAll();
     }
+
     @GetMapping("/{id}")
     public File getFileById(@PathVariable Long id) {
         return fileService.findById(id);
     }
+
     @PostMapping("/new")
     public File uploadFile(MultipartFile file) {
         return fileService.uploadFile(file);
     }
+
     @PutMapping("/{id}")
     public File updateFile(FileDto fileDto) {
-       return fileService.updateFile(fileDto);
+        return fileService.updateFile(fileDto);
     }
 
     @DeleteMapping("/{id}")
-    public void deleteFileById( @PathVariable Long id) {
+    public void deleteFileById(@PathVariable Long id) {
         fileService.delete(id);
     }
-
 
 
 }

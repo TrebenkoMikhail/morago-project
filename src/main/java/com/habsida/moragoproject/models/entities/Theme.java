@@ -1,7 +1,9 @@
 package com.habsida.moragoproject.models.entities;
 
+import com.habsida.moragoproject.models.enums.ECategory;
 import jakarta.persistence.*;
 import lombok.*;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Set;
@@ -37,11 +39,10 @@ public class Theme {
     @Column(name = "description")
     private String description;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "icon_id")
-    private File icon;
+    private Boolean isPopular;
 
-    @Column(name="updated_at")
+
+    @Column(name = "updated_at")
     private Instant updatedAt;
 
     @PrePersist
@@ -50,11 +51,18 @@ public class Theme {
     }
 
     @PreUpdate
-    public void preUpdate () {
+    public void preUpdate() {
 
         this.updatedAt = Instant.now();
     }
 
-    @ManyToMany(mappedBy = "themes")
-    private Set<TranslatorProfile> translatorProfiles;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "icon_id")
+    private File icon;
+
+    private Boolean isActive;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "category", nullable = false)
+    private ECategory category;
 }

@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+
 import java.io.BufferedOutputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -32,6 +33,16 @@ public class FileService {
         return fileRepository.save(fileEntity);
     }
 
+    @Transactional
+    public File uploadFileToS3(MultipartFile multipartFile) {
+        String fileUrl = FileHandler.uploadToS3(multipartFile);
+        File fileEntity = new File();
+        fileEntity.setOriginalTitle(multipartFile.getOriginalFilename());
+        fileEntity.setType(multipartFile.getContentType());
+        fileEntity.setPath(fileUrl);
+        return fileRepository.save(fileEntity);
+    }
+
     public File findById(Long id) {
         return fileRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("File not found with id: " + id));
@@ -43,7 +54,7 @@ public class FileService {
 
     @Transactional
     public File updateFile(FileDto fileDto) {
-        File file = findById(fileDto.getId());
+        File file = findById(fileDto.getId());  // Используем ID из DTO
         String filePath = file.getPath();
 
         java.io.File oldFile = new java.io.File(filePath);
@@ -77,15 +88,35 @@ public class FileService {
         return fileRepository.save(file);
     }
 
+
+    @Transactional
+    public File updateFileOnS3(Long id, MultipartFile newFile) {
+        File file = findById(id);
+        String oldFileUrl = file.getPath();
+        String fileKey = oldFileUrl.substring(oldFileUrl.lastIndexOf("/") + 1);
+
+        FileHandler.deleteFromS3(fileKey);
+        String newFileUrl = FileHandler.uploadToS3(newFile);
+
+        file.setPath(newFileUrl);
+        file.setOriginalTitle(newFile.getOriginalFilename());
+        return fileRepository.save(file);
+    }
+
     @Transactional
     public void delete(Long id) {
         File file = findById(id);
-        String filePath = file.getPath();
-        java.io.File fileToDelete = new java.io.File(filePath);
-        if (!fileToDelete.exists()) {
-            throw new IllegalArgumentException("File to delete does not exist on disk");
-        }
-        fileToDelete.delete();
+        FileHandler.deleteFile(file.getPath());
+        fileRepository.deleteById(id);
+    }
+
+    @Transactional
+    public void deleteFromS3(Long id) {
+        File file = findById(id);
+        String fileUrl = file.getPath();
+        String fileKey = fileUrl.substring(fileUrl.lastIndexOf("/") + 1);
+
+        FileHandler.deleteFromS3(fileKey);
         fileRepository.deleteById(id);
     }
 }

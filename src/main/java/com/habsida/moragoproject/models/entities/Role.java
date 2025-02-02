@@ -40,6 +40,6 @@ public class Role {
 
     public Role(ERole name) {
         this.name = name;
-        this.createdAt = Instant.now(); // Устанавливаем время создания
+        this.createdAt = Instant.now();
     }
 }
