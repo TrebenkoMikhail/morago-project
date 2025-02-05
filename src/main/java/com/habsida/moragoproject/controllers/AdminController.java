@@ -3,7 +3,6 @@ package com.habsida.moragoproject.controllers;
 import com.habsida.moragoproject.dtos.PageDto;
 import com.habsida.moragoproject.dtos.RegistrationUserDto;
 import com.habsida.moragoproject.dtos.TranslatorProfileDto;
-import com.habsida.moragoproject.dtos.UserDto;
 import com.habsida.moragoproject.models.entities.Role;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
 import com.habsida.moragoproject.models.entities.User;
@@ -24,7 +23,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 @RestController

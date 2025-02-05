@@ -1,19 +1,64 @@
 package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.dtos.PageDto;
-import com.habsida.moragoproject.dtos.UserDto;
 import com.habsida.moragoproject.models.entities.User;
+import com.habsida.moragoproject.repository.UserRepository;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Optional;
 
-public interface UserService {
-    User updateUser(Long id, User user);
-    void deleteUser(Long id);
-    User getUserById(Long id);
-    PageDto<User> getAllUsers(Pageable pageable);
-    Optional<User> getUserByPhone(String phone);
-    Optional<User> getCurrentUser();
+@Service
+@RequiredArgsConstructor
+public class UserService {
+
+    private final UserRepository userRepository;
+
+
+    @Transactional
+    public User updateUser(Long id, User updateUser) {
+        User existingUser = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found"));
+        if (updateUser.getFirstName() != null) {
+            existingUser.setFirstName(updateUser.getFirstName());
+        }
+        if (updateUser.getLastName() != null) {
+            existingUser.setLastName(updateUser.getLastName());
+        }
+        return userRepository.save(existingUser);
+    }
+
+
+    @Transactional
+    public Optional<User> getCurrentUser() {
+        String phone = SecurityContextHolder.getContext().getAuthentication().getName();
+        return userRepository.findByPhone(phone);
+    }
+
+    @Transactional
+    public void deleteUser(Long id) {
+
+        userRepository.deleteById(id);
+    }
+
+    @Transactional
+    public User getUserById(Long id) {
+        return userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found with id: " + id));
+    }
+
+    @Transactional
+    public PageDto<User> getAllUsers(Pageable pageable) {
+        Page<User> users =  userRepository.findAll(pageable);
+        return new PageDto<>(users);
+    }
+
+    @Transactional
+    public Optional<User> getUserByPhone(String phone) {
+        return userRepository.findByPhone(phone);
+    }
 
 }

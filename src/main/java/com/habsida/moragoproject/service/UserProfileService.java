@@ -34,12 +34,6 @@ public class UserProfileService {
         Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize()/*, Sort.by("rating").descending()*/);
         return userRepository.findTranslatorsByLanguageAndTheme(dto.getLanguage(), dto.getTheme(), pageable);
     }
-    /*public UserProfile createUser(UserProfile userProfile) {
-
-    };*/
-
-
-
 
     public void deleteUser(long id) {
         userProfileRepository.deleteById(id);
@@ -48,6 +42,4 @@ public class UserProfileService {
     public UserProfile getUserById(long id) {
         return userProfileRepository.findById(id).orElseThrow(()-> new UserNotFoundException("There is no user"));
     }
-
-
 }
