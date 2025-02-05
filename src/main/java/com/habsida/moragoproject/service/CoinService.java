@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -23,7 +22,7 @@ public class CoinService {
         return won.multiply(coin.getCoin());
     }
     @Transactional
-    public Coin setCourse(CoinDto coinDto) {
+    public Coin createCoin(CoinDto coinDto) {
         Coin coin = new Coin();
         coin.setCoin(coinDto.getCoin());
         coin.setWon(coinDto.getWon());

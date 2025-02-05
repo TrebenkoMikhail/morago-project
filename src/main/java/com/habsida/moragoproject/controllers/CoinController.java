@@ -20,7 +20,7 @@ public class CoinController {
         try {
             if(coinDto.isEmpty()) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("DTO is empty or information not full");}
-            coinService.setCourse(coinDto);
+            coinService.createCoin(coinDto);
         }
         catch (Exception e) {
             e.printStackTrace();

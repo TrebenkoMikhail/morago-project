@@ -26,7 +26,7 @@ public class DepositController {
         try {
             if(depositDto.isEmpty()) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("DTO is empty or information not full");}
-            depositService.create(depositDto);
+            depositService.createDeposit(depositDto);
             return ResponseEntity.ok("Deposit successfully created.");
         } catch (Exception e) {
             return ResponseEntity

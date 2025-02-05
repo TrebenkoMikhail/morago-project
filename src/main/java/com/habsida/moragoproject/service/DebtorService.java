@@ -6,29 +6,36 @@ import com.habsida.moragoproject.exceptions.UserNotFoundException;
 import com.habsida.moragoproject.models.entities.Debtor;
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.repository.DebtorRepository;
+import com.habsida.moragoproject.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class DebtorService {
     private final DebtorRepository debtorRepository;
     private final UserService userService;
+    private final UserRepository userRepository;
     @Transactional
     public void createDebtor(DepositDto depositDto){
         User user = userService.getCurrentUser().orElseThrow(()-> new UserNotFoundException("You are not authorized"));
+        if (user.getIsDebtor()){
+            throw new RuntimeException("User is already debtor");
+        }
         Debtor debtor = new Debtor();
         debtor.setUser(user);
         debtor.setAccountHolder(depositDto.getAccountHolder());
         debtor.setNameOfBank(depositDto.getNameOfBank());
         debtor.setIsPaid(false);
+        debtor.setWon(debtor.getWon());
         debtorRepository.save(debtor);
+        user.setIsDebtor(true);
+        user.setBalance(user.getBalance().add(depositDto.getWon()));
+        userRepository.save(user);
     }
     @Transactional
     public void deleteDebtor(Long id){
@@ -37,5 +44,8 @@ public class DebtorService {
     public PageDto<Debtor> getAllDebtor(Pageable pageable) {
         Page<Debtor> debtors =  debtorRepository.findAll(pageable);
         return new PageDto<>(debtors);
+    }
+    public Debtor getById(Long id) {
+        return debtorRepository.findById(id).orElseThrow(()-> new UserNotFoundException("Debtor not found"));
     }
 }
