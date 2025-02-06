@@ -1,6 +1,5 @@
 package com.habsida.moragoproject.dtos;
 
-import com.habsida.moragoproject.models.entities.Theme;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

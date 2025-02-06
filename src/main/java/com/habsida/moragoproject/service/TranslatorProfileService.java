@@ -4,7 +4,6 @@ import com.habsida.moragoproject.dtos.TranslatorProfileDto;
 import com.habsida.moragoproject.models.entities.Language;
 import com.habsida.moragoproject.models.entities.Theme;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
-import com.habsida.moragoproject.models.enums.NotificationStatus;
 import com.habsida.moragoproject.repository.LanguageRepository;
 import com.habsida.moragoproject.repository.ThemeRepository;
 import com.habsida.moragoproject.repository.TranslatorProfileRepository;
@@ -23,15 +22,10 @@ public class TranslatorProfileService {
     private final TranslatorProfileRepository translatorProfileRepository;
     private final LanguageRepository languageRepository;
     private final ThemeRepository themeRepository;
-    private final NotificationService notificationService;
 
 
     public List <TranslatorProfile> findAll () {
         return translatorProfileRepository.findAll();
-    }
-
-    public Optional<TranslatorProfile> getTranslatorById(Long id) {
-        return translatorProfileRepository.findById(id);
     }
 
     public TranslatorProfile save(TranslatorProfileDto translatorProfileDto) {
@@ -71,7 +65,6 @@ public class TranslatorProfileService {
             }
             translatorProfile.setThemes(themes);
         }
-        notificationService.createNotification(NotificationStatus.PENDING, "Translator ID: " + translatorProfile.getId());
         return translatorProfileRepository.save(translatorProfile);
     }
     public TranslatorProfile update(Long id, TranslatorProfileDto translatorProfileDto) {
@@ -96,7 +89,11 @@ public class TranslatorProfileService {
 
         return translatorProfileRepository.save(existingTranslatorProfile);
     }
-    public void deleteById(Long id) {
+    public String deleteById(Long id) {
         translatorProfileRepository.deleteById(id);
+        return "Translator has been deleted!";
+    }
+    public Optional<TranslatorProfile> getTranslatorById(Long id) {
+        return translatorProfileRepository.findById(id);
     }
 }

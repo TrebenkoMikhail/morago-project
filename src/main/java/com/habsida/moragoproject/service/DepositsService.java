@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -27,7 +28,6 @@ public class DepositsService {
 
     @Transactional
     public void create(Long userId, BigDecimal amount, DepositsDto depositsDto) {
-        User user = userService.getUserById(userId);
         Deposits deposits = new Deposits();
         deposits.setWon(depositsDto.getWon());
         deposits.setCoin(coinsService.getCourse(depositsDto.getWon()));
@@ -44,7 +44,9 @@ public class DepositsService {
         depositsRepository.save(deposits);
     }
 
-    @Transactional
+    public List<Deposits> getDepositsByUserId(Long userId) {
+        return depositsRepository.findByUserId(userId);
+    }
     public void approveDeposit(Long depositId) {
         Deposits deposit = depositsRepository.findById(depositId).orElseThrow(() -> new IllegalArgumentException("Deposit not found"));
         if (deposit.getStatus() != NotificationStatus.PENDING) {

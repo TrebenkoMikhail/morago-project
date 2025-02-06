@@ -5,9 +5,9 @@ import com.habsida.moragoproject.models.enums.RoleTypes;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public interface RoleRepository extends JpaRepository<Role, Long> {
-    Optional<Role> findByName(RoleTypes name);
+    Set<Role> findByName(RoleTypes name);
 }

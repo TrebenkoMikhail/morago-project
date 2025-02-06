@@ -48,15 +48,31 @@ public class UserServiceImpl implements UserService {
         return userRepository.save(existingUser);
     }
 
-    @Override
-    @Transactional
-    public Optional<User> getCurrentUser() {
-        var phone = SecurityContextHolder.getContext().getAuthentication().getName();
-        var user = userRepository.findByPhone(phone);
+    public User getDebtorById(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("User with id " + userId + " not found"));
+
+        if (!user.isDebtor()) {
+            throw new IllegalStateException("User with id " + userId + " is not a debtor.");
+        }
+
         return user;
     }
+
+    public void removeDebtor(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("User with id " + userId + " not found"));
+
+        user.setDebtor(false);
+        userRepository.save(user);
+    }
     @Override
-    @Transactional
+    public Optional<User> getCurrentUser() {
+        var phone = SecurityContextHolder.getContext().getAuthentication().getName();
+        return userRepository.findByPhone(phone);
+    }
+
+    @Override
     public void deleteUser(Long id) {
         userRepository.deleteById(id);
     }
@@ -68,13 +84,11 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional
     public List<User> getAllUsers() {
         return userRepository.findAll();
     }
 
     @Override
-    @Transactional
     public Optional<User> getUserByPhone(String phone) {
         return userRepository.findByPhone(phone);
     }

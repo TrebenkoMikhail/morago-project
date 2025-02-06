@@ -1,6 +1,5 @@
 package com.habsida.moragoproject.models.entities;
 
-
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

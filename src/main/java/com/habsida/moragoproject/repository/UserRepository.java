@@ -1,7 +1,5 @@
 package com.habsida.moragoproject.repository;
 
-import com.habsida.moragoproject.models.entities.Language;
-import com.habsida.moragoproject.models.entities.Theme;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
 import com.habsida.moragoproject.models.entities.User;
 import org.springframework.data.jpa.repository.JpaRepository;
