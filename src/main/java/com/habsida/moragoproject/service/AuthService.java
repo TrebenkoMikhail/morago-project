@@ -2,9 +2,11 @@ package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.dtos.*;
 import com.habsida.moragoproject.exceptions.AppError;
+import com.habsida.moragoproject.models.entities.Role;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.models.entities.UserProfile;
+import com.habsida.moragoproject.models.enums.ERole;
 import com.habsida.moragoproject.repository.RoleRepository;
 import com.habsida.moragoproject.repository.UserRepository;
 import com.habsida.moragoproject.utils.JwtTokenUtils;
@@ -21,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -43,7 +46,7 @@ public class AuthService {
         UserDetails userDetails = userDetailsService.loadUserByUsername(authRequest.getPhone());
         String token = jwtTokenUtils.generateToken(userDetails);
 
-        return new JwtResponse(token); // Просто возвращаем DTO с токеном.
+        return new JwtResponse(token);
     }
     @Transactional
     public void registerTranslator(RegistrationUserDto registrationUserDto) {
@@ -59,7 +62,7 @@ public class AuthService {
         userDto.setPassword(registrationUserDto.getPassword());
         userDto.setFirstName(registrationUserDto.getFirstName());
         userDto.setLastName(registrationUserDto.getLastName());
-        userDto.setRoles(List.of(roleRepository.findByName("ROLE_TRANSLATOR").get()));
+        userDto.setRoles((Set<Role>) roleRepository.findByName(ERole.ROLE_TRANSLATOR).get());
         User newUser = userService.createUser(userDto);
 
         TranslatorProfileDto translatorProfileDto = new TranslatorProfileDto();
@@ -84,8 +87,8 @@ public class AuthService {
         }
 
         UserDto userDto = getUserDto(registrationUserDto);
-        userDto.setRoles(List.of(roleRepository.findByName("ROLE_USER")
-                .orElseThrow(()-> new EntityNotFoundException("Role not found"))));
+        userDto.setRoles((Set<Role>) roleRepository.findByName(ERole.ROLE_USER)
+                .orElseThrow(()-> new EntityNotFoundException("Role not found")));
 
         User newUser = userService.createUser(userDto);
 

@@ -1,5 +1,6 @@
 package com.habsida.moragoproject.controllers;
 
+import com.habsida.moragoproject.dtos.PageDto;
 import com.habsida.moragoproject.dtos.TranslatorProfileDto;
 import com.habsida.moragoproject.dtos.UserDto;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
@@ -8,6 +9,7 @@ import com.habsida.moragoproject.service.TranslatorProfileService;
 import com.habsida.moragoproject.service.UserDetailsServiceImpl;
 import com.habsida.moragoproject.service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -39,13 +41,13 @@ public class AdminController {
     }
 
     @GetMapping("/allUsers")
-    public ResponseEntity<List<User>> getAllUsers() {
-        List<User> allUsers = userService.getAllUsers();
+    public ResponseEntity<List<User>> getAllUsers(@RequestBody Pageable pageable) {
+        List<User> allUsers = (List<User>) userService.getAllUsers(pageable);
         return ResponseEntity.ok(allUsers);
     }
     @GetMapping("/allTranslators")
-    public ResponseEntity<List<TranslatorProfile>> getAllTranslators() {
-        List<TranslatorProfile> allTranslator = translatorProfileService.findAll();
+    public ResponseEntity<List<TranslatorProfile>> getAllTranslators(@RequestBody Pageable pageable) {
+        List<TranslatorProfile> allTranslator = (List<TranslatorProfile>) translatorProfileService.findAll(pageable);
         return ResponseEntity.ok(allTranslator);
     }
 
@@ -58,7 +60,6 @@ public class AdminController {
     @PostMapping("/createUser")
     public ResponseEntity<?> createUser(@RequestBody UserDto user) {
         userService.createUser(user);
-
         return ResponseEntity.ok(Collections.singletonMap("success", true));
     }
 
@@ -89,8 +90,9 @@ public class AdminController {
         }
     }
     @DeleteMapping("/deleteTranslator/{id}")
-    public ResponseEntity<String> deleteTranslator(@PathVariable Long id) {
-        return ResponseEntity.ok(translatorProfileService.deleteById(id));
+    public ResponseEntity<TranslatorProfile> deleteTranslator(@PathVariable Long id) {
+        TranslatorProfile translatorProfile = translatorProfileService.deleteById(id);
+        return ResponseEntity.ok(translatorProfile);
     }
 
     @GetMapping("/getUser/{id}")

@@ -33,39 +33,32 @@ public class TranslatorProfileService {
     }
     @Transactional
     public TranslatorProfile save(TranslatorProfileDto translatorProfileDto) {
-
         TranslatorProfile translatorProfile = new TranslatorProfile();
         translatorProfile.setIsAvailable(false);
         translatorProfile.setIsOnline(false);
-
-        setTranslatorProfileFields(translatorProfile, translatorProfileDto);
-
-        Set<Language> languages = getLanguagesFromDto(translatorProfileDto.getLanguages());
-        translatorProfile.setLanguages(languages);
-
-        Set<Theme> themes = getThemesFromDto(translatorProfileDto.getThemes());
-        translatorProfile.setThemes(themes);
-
-        return translatorProfileRepository.save(translatorProfile);
+        return saveOrUpdateProfile(translatorProfile, translatorProfileDto);
     }
+
     @Transactional
     public TranslatorProfile update(Long id, TranslatorProfileDto translatorProfileDto) {
-        TranslatorProfile existingTranslatorProfile = translatorProfileRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found"));
-
-        setTranslatorProfileFields(existingTranslatorProfile, translatorProfileDto);
-
-        Set<Language> languages = getLanguagesFromDto(translatorProfileDto.getLanguages());
-        existingTranslatorProfile.setLanguages(languages);
-
-        Set<Theme> themes = getThemesFromDto(translatorProfileDto.getThemes());
-        existingTranslatorProfile.setThemes(themes);
-
-        return translatorProfileRepository.save(existingTranslatorProfile);
+        TranslatorProfile existingTranslatorProfile = translatorProfileRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+        return saveOrUpdateProfile(existingTranslatorProfile, translatorProfileDto);
     }
+
+    private TranslatorProfile saveOrUpdateProfile(TranslatorProfile profile, TranslatorProfileDto dto) {
+        setTranslatorProfileFields(profile, dto);
+        profile.setLanguages(getLanguagesFromDto(dto.getLanguages()));
+        profile.setThemes(getThemesFromDto(dto.getThemes()));
+        return translatorProfileRepository.save(profile);
+    }
+
     @Transactional
-    public void deleteById(Long id) {
+    public TranslatorProfile deleteById(Long id) {
         translatorProfileRepository.deleteById(id);
+        return null;
     }
+
     private void setTranslatorProfileFields(TranslatorProfile translatorProfile, TranslatorProfileDto translatorProfileDto) {
         if (translatorProfileDto.getDateOfBirth() != null && !translatorProfileDto.getDateOfBirth().isEmpty()) {
             translatorProfile.setDateOfBirth(translatorProfileDto.getDateOfBirth());
@@ -100,5 +93,9 @@ public class TranslatorProfileService {
             return themeSet;
         }
         return new HashSet<>();
+    }
+
+    public Optional<TranslatorProfile> getTranslatorById(Long id) {
+        return translatorProfileRepository.findById(id);
     }
 }
