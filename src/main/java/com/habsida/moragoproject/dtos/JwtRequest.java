@@ -10,4 +10,8 @@ import lombok.Setter;
 public class JwtRequest {
     private String phone;
     private String password;
+    public boolean isEmpty() {
+        return (phone == null || phone.isBlank()) &&
+                (password == null || password.isBlank());
+    }
 }

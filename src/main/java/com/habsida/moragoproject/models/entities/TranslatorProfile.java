@@ -3,8 +3,9 @@ package com.habsida.moragoproject.models.entities;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
-import java.time.LocalDateTime;
-import java.util.List;
+
+import java.time.Instant;
+import java.util.Set;
 
 @Entity
 @Table(name = "translator_profiles")
@@ -19,7 +20,7 @@ public class TranslatorProfile {
     private Long id;
 
     @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     @Column(name ="date_of_birth")
     private String dateOfBirth;
@@ -37,16 +38,16 @@ public class TranslatorProfile {
     private String levelOfKorean;
 
     @Column(name="updated_at")
-    private LocalDateTime updatedAt;
+    private Instant updatedAt;
 
     @PrePersist
     public void prePersist() {
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = Instant.now();
     }
     @PreUpdate
     public void preUpdate () {
 
-        this.updatedAt = LocalDateTime.now();
+        this.updatedAt = Instant.now();
     }
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
@@ -59,7 +60,7 @@ public class TranslatorProfile {
             joinColumns = @JoinColumn(name = "translator_profile_id"),
             inverseJoinColumns = @JoinColumn(name = "theme_id")
     )
-    private List<Theme> themes;
+    private Set<Theme> themes;
 
 
     @ManyToMany(fetch = FetchType.LAZY)
@@ -67,5 +68,5 @@ public class TranslatorProfile {
             joinColumns = @JoinColumn(name = "translator_profile_id", referencedColumnName = "id"),
             inverseJoinColumns = @JoinColumn(name = "language_id", referencedColumnName = "id")
     )
-    private List<Language> languages;
+    private Set<Language> languages;
 }

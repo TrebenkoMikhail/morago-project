@@ -11,9 +11,12 @@ import java.math.BigDecimal;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class DepositsDto {
-    private String account_holder;
-    private String name_of_bank;
+public class DepositDto {
+    private String accountHolder;
+    private String nameOfBank;
     private BigDecimal won;
-
+    public boolean isEmpty() {
+        return (accountHolder == null || accountHolder.isBlank()) &&
+                (nameOfBank == null || nameOfBank.isBlank());
+    }
 }

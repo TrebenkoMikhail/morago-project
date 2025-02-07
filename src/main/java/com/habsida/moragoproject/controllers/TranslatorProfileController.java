@@ -1,10 +1,13 @@
 package com.habsida.moragoproject.controllers;
 
+import com.habsida.moragoproject.dtos.PageDto;
 import com.habsida.moragoproject.dtos.TranslatorProfileDto;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
 import com.habsida.moragoproject.repository.TranslatorProfileRepository;
 import com.habsida.moragoproject.service.TranslatorProfileService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,8 +25,10 @@ public class TranslatorProfileController {
 
 
     @GetMapping("/getAllTranslatorProfiles")
-    public List<TranslatorProfile> getTranslatorProfiles() {
-        return translatorProfileRepository.findAll();
+    public PageDto<TranslatorProfile> getTranslatorProfiles(@RequestParam(defaultValue = "0") int page,
+                                                            @RequestParam(defaultValue = "10") int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return translatorProfileService.findAll(pageable);
     }
 
     @PutMapping("/{id}")

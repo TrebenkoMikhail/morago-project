@@ -1,5 +1,6 @@
 package com.habsida.moragoproject.models.entities;
 
+import com.habsida.moragoproject.models.enums.ECallStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -7,7 +8,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
+
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -22,25 +24,38 @@ public class Call {
     private int duration;
     private BigDecimal sum;
     private BigDecimal commission;
-    private boolean status;
-    private boolean translator_has_rated;
-    private boolean user_has_rated;
-    private LocalDateTime updated_at;
-    private LocalDateTime created_at;
-    private Long caller_id;
-    private Long recipient_id;
-    private Long file_id;
-    private Long theme_id;
-    private int call_status;
-    private String channel_name;
-    private boolean is_end_call;
+    @Enumerated(EnumType.STRING)
+    private ECallStatus status;
+    @Column(name = "translator_has_rated")
+    private boolean translatorHasRated;
+    @Column(name = "user_has_rated")
+    private boolean userHasRated;
+    @Column(name = "updated_at")
+    private Instant updatedAt;
+    @Column(name = "created_at")
+    private Instant createdAt;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "caller_id")
+    private User callerId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "recipient_id")
+    private User recipientId;
+    //private File file_id;
+    @ManyToOne (fetch = FetchType.LAZY)
+    @JoinColumn(name = "theme_id")
+    private Theme themeId;
+
+    @Column(name = "channel_name")
+    private String channelName;
+    @Column(name = "is_end_call")
+    private boolean isEndCall;
     @PrePersist
     public void prePersist() {
-        this.created_at = LocalDateTime.now();
-        this.updated_at = LocalDateTime.now();
+        this.createdAt = Instant.now();
     }
     @PreUpdate
     public void preUpdate() {
-        this.updated_at = LocalDateTime.now();
+        this.updatedAt = Instant.now();
     }
 }

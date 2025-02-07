@@ -11,7 +11,11 @@ import java.math.BigDecimal;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class CoinsDto {
+public class CoinDto {
     private BigDecimal coin;
     private BigDecimal won;
+    public boolean isEmpty() {
+        return (coin == null) &&
+                (won == null);
+    }
 }

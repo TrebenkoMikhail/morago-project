@@ -1,27 +1,26 @@
 package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.dtos.*;
-import com.habsida.moragoproject.models.entities.Role;
+import com.habsida.moragoproject.exceptions.AppError;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.models.entities.UserProfile;
-import com.habsida.moragoproject.models.enums.RoleTypes;
 import com.habsida.moragoproject.repository.RoleRepository;
 import com.habsida.moragoproject.repository.UserRepository;
 import com.habsida.moragoproject.utils.JwtTokenUtils;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -35,12 +34,6 @@ public class AuthService {
     private final TranslatorProfileService translatorProfileService;
     private final UserRepository userRepository;
     private final UserProfileService userProfileService;
-    private final BCryptPasswordEncoder passwordEncoder;
-
-    public Set<Role> getRole(RoleTypes roleType) {
-        return roleRepository.findByName(roleType);
-    }
-
     @Transactional
     public JwtResponse createAuthToken(JwtRequest authRequest) {
         authenticationManager.authenticate(
@@ -50,7 +43,7 @@ public class AuthService {
         UserDetails userDetails = userDetailsService.loadUserByUsername(authRequest.getPhone());
         String token = jwtTokenUtils.generateToken(userDetails);
 
-        return new JwtResponse(token);
+        return new JwtResponse(token); // Просто возвращаем DTO с токеном.
     }
     @Transactional
     public void registerTranslator(RegistrationUserDto registrationUserDto) {
@@ -63,10 +56,10 @@ public class AuthService {
 
         UserDto userDto = new UserDto();
         userDto.setPhone(registrationUserDto.getPhone());
-        userDto.setPassword(passwordEncoder.encode(registrationUserDto.getPassword()));
+        userDto.setPassword(registrationUserDto.getPassword());
         userDto.setFirstName(registrationUserDto.getFirstName());
         userDto.setLastName(registrationUserDto.getLastName());
-        userDto.setRoles((List<Role>) roleRepository.findByName(RoleTypes.TRANSLATOR));
+        userDto.setRoles(List.of(roleRepository.findByName("ROLE_TRANSLATOR").get()));
         User newUser = userService.createUser(userDto);
 
         TranslatorProfileDto translatorProfileDto = new TranslatorProfileDto();
@@ -91,7 +84,8 @@ public class AuthService {
         }
 
         UserDto userDto = getUserDto(registrationUserDto);
-        userDto.setRoles((List<Role>) roleRepository.findByName(RoleTypes.USER));
+        userDto.setRoles(List.of(roleRepository.findByName("ROLE_USER")
+                .orElseThrow(()-> new EntityNotFoundException("Role not found"))));
 
         User newUser = userService.createUser(userDto);
 

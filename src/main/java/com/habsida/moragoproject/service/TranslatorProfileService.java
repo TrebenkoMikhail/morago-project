@@ -1,19 +1,23 @@
 package com.habsida.moragoproject.service;
 
+import com.habsida.moragoproject.dtos.PageDto;
 import com.habsida.moragoproject.dtos.TranslatorProfileDto;
 import com.habsida.moragoproject.models.entities.Language;
 import com.habsida.moragoproject.models.entities.Theme;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
+import com.habsida.moragoproject.models.enums.ELanguage;
 import com.habsida.moragoproject.repository.LanguageRepository;
 import com.habsida.moragoproject.repository.ThemeRepository;
 import com.habsida.moragoproject.repository.TranslatorProfileRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -23,77 +27,78 @@ public class TranslatorProfileService {
     private final LanguageRepository languageRepository;
     private final ThemeRepository themeRepository;
 
-
-    public List <TranslatorProfile> findAll () {
-        return translatorProfileRepository.findAll();
+    public PageDto<TranslatorProfile> findAll (Pageable pageable) {
+        Page<TranslatorProfile> translatorProfiles = translatorProfileRepository.findAll(pageable);
+        return new PageDto<>(translatorProfiles);
     }
-
+    @Transactional
     public TranslatorProfile save(TranslatorProfileDto translatorProfileDto) {
 
         TranslatorProfile translatorProfile = new TranslatorProfile();
         translatorProfile.setIsAvailable(false);
         translatorProfile.setIsOnline(false);
 
-        if(translatorProfileDto.getDateOfBirth() != null && !translatorProfileDto.getDateOfBirth().isEmpty()) {
-        translatorProfile.setDateOfBirth(translatorProfileDto.getDateOfBirth());
-        }
-        if(translatorProfileDto.getEmail() !=null && !translatorProfileDto.getEmail().isEmpty()) {
-            translatorProfile.setEmail(translatorProfileDto.getEmail());
-        }
-        if (translatorProfileDto.getLevelOfKorean() !=null && !translatorProfileDto.getLevelOfKorean().isEmpty()) {
-            translatorProfile.setLevelOfKorean(translatorProfileDto.getLevelOfKorean());
-        }
+        setTranslatorProfileFields(translatorProfile, translatorProfileDto);
 
-        if (translatorProfileDto.getLanguages() != null) {
+        Set<Language> languages = getLanguagesFromDto(translatorProfileDto.getLanguages());
+        translatorProfile.setLanguages(languages);
 
-            List<String> languagesNames = translatorProfileDto.getLanguages();
+        Set<Theme> themes = getThemesFromDto(translatorProfileDto.getThemes());
+        translatorProfile.setThemes(themes);
 
-            List<Language> languages = languageRepository.findByNameIn(languagesNames);
-            if (languages.isEmpty()) {
-                throw new EntityNotFoundException("Language with " + languagesNames + " was not found");
-            }
-            translatorProfile.setLanguages(languages);
-        } else {
-            translatorProfile.setLanguages(new ArrayList<>());
-        }
-
-        if (translatorProfileDto.getThemes() != null) {
-            List<String> themeNames = translatorProfileDto.getThemes();
-            List<Theme> themes = themeRepository.findByNameIn(themeNames);
-            if (themes.isEmpty()) {
-                throw new EntityNotFoundException("Theme with " + themeNames + " was not found");
-            }
-            translatorProfile.setThemes(themes);
-        }
         return translatorProfileRepository.save(translatorProfile);
     }
+    @Transactional
     public TranslatorProfile update(Long id, TranslatorProfileDto translatorProfileDto) {
         TranslatorProfile existingTranslatorProfile = translatorProfileRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found"));
-        existingTranslatorProfile.setDateOfBirth(translatorProfileDto.getDateOfBirth());
-        existingTranslatorProfile.setEmail(translatorProfileDto.getEmail());
-        existingTranslatorProfile.setLevelOfKorean(translatorProfileDto.getLevelOfKorean());
 
-        List<Language> languages = languageRepository.findByNameIn(translatorProfileDto.getLanguages());
+        setTranslatorProfileFields(existingTranslatorProfile, translatorProfileDto);
 
-        if (languages.isEmpty()) {
-            throw new RuntimeException("Language with " + translatorProfileDto.getLanguages() + " was not found");
-        }
+        Set<Language> languages = getLanguagesFromDto(translatorProfileDto.getLanguages());
         existingTranslatorProfile.setLanguages(languages);
 
-        List<String> themeNames = translatorProfileDto.getThemes();
-        List<Theme> themes = themeRepository.findByNameIn(themeNames);
-        if (themes.isEmpty()) {
-            throw new RuntimeException("Theme with " + translatorProfileDto.getThemes() + " was not found");
-        }
+        Set<Theme> themes = getThemesFromDto(translatorProfileDto.getThemes());
         existingTranslatorProfile.setThemes(themes);
 
         return translatorProfileRepository.save(existingTranslatorProfile);
     }
-    public String deleteById(Long id) {
+    @Transactional
+    public void deleteById(Long id) {
         translatorProfileRepository.deleteById(id);
-        return "Translator has been deleted!";
     }
-    public Optional<TranslatorProfile> getTranslatorById(Long id) {
-        return translatorProfileRepository.findById(id);
+    private void setTranslatorProfileFields(TranslatorProfile translatorProfile, TranslatorProfileDto translatorProfileDto) {
+        if (translatorProfileDto.getDateOfBirth() != null && !translatorProfileDto.getDateOfBirth().isEmpty()) {
+            translatorProfile.setDateOfBirth(translatorProfileDto.getDateOfBirth());
+        }
+        if (translatorProfileDto.getEmail() != null && !translatorProfileDto.getEmail().isEmpty()) {
+            translatorProfile.setEmail(translatorProfileDto.getEmail());
+        }
+        if (translatorProfileDto.getLevelOfKorean() != null && !translatorProfileDto.getLevelOfKorean().isEmpty()) {
+            translatorProfile.setLevelOfKorean(translatorProfileDto.getLevelOfKorean());
+        }
+    }
+
+    private Set<Language> getLanguagesFromDto(List<String> languages) {
+        if (languages != null && !languages.isEmpty()) {
+            return languages.stream()
+                    .map(languageName -> {
+                        ELanguage eLanguage = ELanguage.valueOf(languageName);
+                        return languageRepository.findByName(eLanguage)
+                                .orElseThrow(() -> new EntityNotFoundException("Language not found: " + eLanguage));
+                    })
+                    .collect(Collectors.toSet());
+        }
+        return new HashSet<>();
+    }
+
+    private Set<Theme> getThemesFromDto(List<String> themes) {
+        if (themes != null && !themes.isEmpty()) {
+            Set<Theme> themeSet = themeRepository.findByNameIn(themes);
+            if (themeSet.isEmpty()) {
+                throw new EntityNotFoundException("Theme with " + themes + " was not found");
+            }
+            return themeSet;
+        }
+        return new HashSet<>();
     }
 }

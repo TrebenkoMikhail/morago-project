@@ -1,9 +1,10 @@
 package com.habsida.moragoproject.models.entities;
 
-import com.habsida.moragoproject.models.enums.RoleTypes;
+import com.habsida.moragoproject.models.enums.ERole;
 import jakarta.persistence.*;
 import lombok.*;
-import java.time.LocalDateTime;
+
+import java.time.Instant;
 
 @Entity
 @Table(name = "roles")
@@ -18,23 +19,27 @@ public class Role {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, unique = true)
-    private RoleTypes name;
+    private ERole name;
 
     @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     @Column(name="updated_at")
-    private LocalDateTime updatedAt;
+    private Instant updatedAt;
 
     @PrePersist
     public void prePersist() {
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = Instant.now();
     }
 
     @PreUpdate
     public void preUpdate () {
 
-        this.updatedAt = LocalDateTime.now();
+        this.updatedAt = Instant.now();
+    }
+
+    public Role(ERole name) {
+        this.name = name;
+        this.createdAt = Instant.now();
     }
 }
