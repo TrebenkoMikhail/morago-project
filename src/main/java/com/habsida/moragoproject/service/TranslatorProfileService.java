@@ -42,7 +42,7 @@ public class TranslatorProfileService {
     @Transactional
     public TranslatorProfile update(Long id, TranslatorProfileDto translatorProfileDto) {
         TranslatorProfile existingTranslatorProfile = translatorProfileRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Translator is not found"));
         return saveOrUpdateProfile(existingTranslatorProfile, translatorProfileDto);
     }
 

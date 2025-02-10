@@ -1,7 +1,6 @@
 package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.dtos.*;
-import com.habsida.moragoproject.exceptions.AppError;
 import com.habsida.moragoproject.models.entities.Role;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
 import com.habsida.moragoproject.models.entities.User;
@@ -12,8 +11,6 @@ import com.habsida.moragoproject.repository.UserRepository;
 import com.habsida.moragoproject.utils.JwtTokenUtils;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -22,7 +19,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.List;
 import java.util.Set;
 
 @Service
@@ -95,7 +91,7 @@ public class AuthService {
         UserProfileDto userProfileDto = new UserProfileDto();
         userProfileDto.setIsFreeCallMade(false);
 
-        UserProfile userProfile= userProfileService.save(userProfileDto);
+        UserProfile userProfile= userProfileService.create(userProfileDto);
         userProfile.setUser(newUser);
         newUser.setUserProfile(userProfile);
         userRepository.save(newUser);

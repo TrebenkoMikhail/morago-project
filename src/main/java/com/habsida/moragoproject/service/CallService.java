@@ -1,6 +1,7 @@
 package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.dtos.PageDto;
+import com.habsida.moragoproject.dtos.UserProfileDto;
 import com.habsida.moragoproject.exceptions.UserNotFoundException;
 import com.habsida.moragoproject.models.entities.*;
 import com.habsida.moragoproject.models.enums.ECallStatus;
@@ -16,7 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -47,27 +47,38 @@ public class CallService {
     }
     @Transactional
     public void endCall(Long callId, int durationMin){
-        Call call = callRepository.findById(callId).orElseThrow(()-> new RuntimeException("Something wrong"));
+        Call call = callRepository.findById(callId).orElseThrow(() -> new RuntimeException("Something wrong"));
         User user = call.getCallerId();
         call.setEndCall(true);
         call.setDuration(durationMin);
         call.setStatus(ECallStatus.ENDED);
+
         BigDecimal sum = call.getThemeId().getPrice().multiply(BigDecimal.valueOf(durationMin));
         BigDecimal commission = sum.subtract(sum.multiply(BigDecimal.valueOf(0.30)));
         call.setSum(sum.add(commission));
         call.setCommission(commission);
+
         BigDecimal balance = user.getBalance().subtract(sum.add(commission));
         callRepository.save(call);
 
-        if (user.getUserProfile().getIsFreeCallMade()){
+        if (user.getUserProfile().getIsFreeCallMade()) {
             user.setBalance(balance);
             userRepository.save(user);
         } else {
             UserProfile userProfile = user.getUserProfile();
             userProfile.setIsFreeCallMade(true);
-            userProfileService.save(userProfile);
+            UserProfileDto userProfileDto = mapUserProfileToDto(userProfile);
+
+            userProfileService.create(userProfileDto);
         }
     }
+
+    private UserProfileDto mapUserProfileToDto(UserProfile userProfile) {
+        UserProfileDto dto = new UserProfileDto();
+        dto.setIsFreeCallMade(userProfile.getIsFreeCallMade());
+        return dto;
+    }
+
     @Transactional
     public void deleteCall(Long id) {
         callRepository.deleteById(id);

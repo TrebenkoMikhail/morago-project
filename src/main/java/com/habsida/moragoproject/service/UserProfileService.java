@@ -7,6 +7,7 @@ import com.habsida.moragoproject.models.entities.TranslatorProfile;
 import com.habsida.moragoproject.models.entities.UserProfile;
 import com.habsida.moragoproject.repository.UserProfileRepository;
 import com.habsida.moragoproject.repository.UserRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -21,25 +22,33 @@ public class UserProfileService {
     private final UserRepository userRepository;
 
     @Transactional
-    public UserProfile save(UserProfileDto userProfileDto) {
+    public UserProfile create(UserProfileDto userProfileDto) {
         UserProfile userProfile = new UserProfile();
         userProfile.setIsFreeCallMade(userProfileDto.getIsFreeCallMade());
         return userProfileRepository.save(userProfile);
     }
     @Transactional
-    public void save(UserProfile userProfile){
-        userProfileRepository.save(userProfile);
+    public UserProfile update(Long id, UserProfileDto userProfile){
+        UserProfile userProfileUpdated = userProfileRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("UserProfile is not found"));
+        return saveOrUpdateProfile(userProfileUpdated, userProfile);
+    }
+    private UserProfile saveOrUpdateProfile(UserProfile profile, UserProfileDto dto) {
+        profile.setUser(dto.getUser());
+        return userProfileRepository.save(profile);
     }
     public Page<TranslatorProfile> getTranslators(FindTranslatorDto dto) {
         Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize()/*, Sort.by("rating").descending()*/);
         return userRepository.findTranslatorsByLanguageAndTheme(dto.getLanguage(), dto.getTheme(), pageable);
     }
 
-    public void deleteUser(long id) {
+    public UserProfile deleteUser(long id) {
         userProfileRepository.deleteById(id);
+        return null;
     }
 
     public UserProfile getUserById(long id) {
         return userProfileRepository.findById(id).orElseThrow(()-> new UserNotFoundException("There is no user"));
     }
+
+
 }
