@@ -11,9 +11,11 @@ public enum ECategory {
     EMERGENCY("Экстренный вызов");
 
     private String description;
+
     ECategory(String description) {
         this.description = description;
     }
+
     public String getDescription() {
         return description;
     }
