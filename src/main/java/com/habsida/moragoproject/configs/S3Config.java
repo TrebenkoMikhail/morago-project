@@ -1,34 +1,42 @@
 package com.habsida.moragoproject.configs;
 
+import com.amazonaws.auth.AWSStaticCredentialsProvider;
+import com.amazonaws.auth.BasicAWSCredentials;
+import com.amazonaws.regions.Regions;
+import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.AmazonS3ClientBuilder;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import software.amazon.awssdk.auth.credentials.ProfileCredentialsProvider;
-import software.amazon.awssdk.regions.Region;
-import software.amazon.awssdk.services.s3.S3Client;
 
 @Configuration
+@RequiredArgsConstructor
 public class S3Config {
 
-    @Value("${aws.s3.bucket-name}")
-    private String bucketName;
+    @Value("${aws.s3.access-key}")
+    private String accessKey;
+
+    @Value("${aws.s3.secret-key}")
+    private String secretKey;
 
     @Value("${aws.s3.region}")
     private String region;
 
-    @Value("${aws.s3.credentials-profile}")
-    private String credentialsProfile;
+    @Value("${aws.s3.bucket-name}")
+    private String bucketName;
 
     @Bean
-    public S3Client s3Client() {
-        return S3Client.builder()
-                .region(Region.of(region))
-                .credentialsProvider(ProfileCredentialsProvider.create(credentialsProfile))
+    public AmazonS3 amazonS3() {
+        BasicAWSCredentials awsCredentials = new BasicAWSCredentials(accessKey, secretKey);
+        return AmazonS3ClientBuilder.standard()
+                .withRegion(Regions.fromName(region))
+                .withCredentials(new AWSStaticCredentialsProvider(awsCredentials))
                 .build();
     }
 
     @Bean
-    public String bucketName() {
-        return bucketName;
+    public String s3BucketUrl() {
+        return "https://" + bucketName + ".s3." + region + ".amazonaws.com/";
     }
 }

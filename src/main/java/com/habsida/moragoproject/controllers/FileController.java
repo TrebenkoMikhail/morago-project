@@ -1,44 +1,67 @@
 package com.habsida.moragoproject.controllers;
 
-import com.habsida.moragoproject.dtos.FileDto;
 import com.habsida.moragoproject.models.entities.File;
 import com.habsida.moragoproject.service.FileService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
 @RestController
-@RequiredArgsConstructor
 @RequestMapping("/api/files")
+@RequiredArgsConstructor
 public class FileController {
 
     private final FileService fileService;
 
-    public List<File> getAllFiles() {
-        return fileService.findAll();
+    @PostMapping("/upload")
+    public ResponseEntity<File> uploadFile(@RequestParam("file") MultipartFile file,
+                                           @RequestParam("useS3") boolean useS3) {
+        try {
+            File uploadedFile = fileService.uploadFile(file, useS3);
+            return ResponseEntity.ok(uploadedFile);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(null);
+        }
     }
 
     @GetMapping("/{id}")
-    public File getFileById(@PathVariable Long id) {
-        return fileService.findById(id);
+    public ResponseEntity<File> getFile(@PathVariable Long id) {
+        try {
+            File file = fileService.findById(id);
+            return ResponseEntity.ok(file);
+        } catch (Exception e) {
+            return ResponseEntity.status(404).body(null);
+        }
     }
 
-    @PostMapping("/new")
-    public File uploadFile(MultipartFile file) {
-        return fileService.uploadFile(file);
+    @GetMapping
+    public ResponseEntity<List<File>> getAllFiles() {
+        List<File> files = fileService.findAll();
+        return ResponseEntity.ok(files);
     }
 
-    @PutMapping("/{id}")
-    public File updateFile(FileDto fileDto) {
-        return fileService.updateFile(fileDto);
+    @PutMapping("/{id}/update")
+    public ResponseEntity<File> updateFile(@PathVariable Long id,
+                                           @RequestParam("file") MultipartFile newFile,
+                                           @RequestParam("useS3") boolean useS3) {
+        try {
+            File updatedFile = fileService.updateFile(id, newFile, useS3);
+            return ResponseEntity.ok(updatedFile);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(null);
+        }
     }
 
-    @DeleteMapping("/{id}")
-    public void deleteFileById(@PathVariable Long id) {
-        fileService.delete(id);
+    @DeleteMapping("/{id}/delete")
+    public ResponseEntity<Void> deleteFile(@PathVariable Long id, @RequestParam("useS3") boolean useS3) {
+        try {
+            fileService.delete(id, useS3);
+            return ResponseEntity.noContent().build();
+        } catch (Exception e) {
+            return ResponseEntity.status(500).build();
+        }
     }
-
-
 }

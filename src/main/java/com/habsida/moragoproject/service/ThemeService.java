@@ -2,6 +2,7 @@ package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.dtos.PageDto;
 import com.habsida.moragoproject.models.entities.Theme;
+import com.habsida.moragoproject.models.enums.ECategory;
 import com.habsida.moragoproject.repository.ThemeRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +32,6 @@ public class ThemeService {
     }
     @Transactional
     public Theme createTheme(Theme theme) {
-
         return themeRepository.save(theme);
     }
     @Transactional

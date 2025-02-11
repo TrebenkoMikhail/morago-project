@@ -30,13 +30,17 @@ public class LanguageService {
     }
     @Transactional
     public Language createLanguage(Language language) {
-        if(language.getName() !=null) {
+        if (language.getName() != null) {
             Optional<Language> existingLanguage = languageRepository.findByName(language.getName());
-            return existingLanguage.orElseThrow(() -> new RuntimeException("Language not found"));
+            if (existingLanguage.isPresent()) {
+                return existingLanguage.get();
+            } else {
+                return languageRepository.save(language);
+            }
         }
-
-        return language;
+        throw new IllegalArgumentException("Language name cannot be null");
     }
+
     @Transactional
     public Language updateLanguage(Long id, LanguageDto languageDto) {
         Language languageToUpdate = getLanguageById(id);

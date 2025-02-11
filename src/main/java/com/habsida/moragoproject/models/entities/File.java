@@ -33,14 +33,22 @@ public class File {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    @Column(name="updated_at")
+    @Column(name = "updated_at")
     private Instant updatedAt;
+
+    public File(String originalTitle, String type, String path) {
+        this.originalTitle = originalTitle;
+        this.type = type;
+        this.path = path;
+    }
+
     @PrePersist
     public void prePersist() {
         this.createdAt = Instant.now();
     }
+
     @PreUpdate
-    public void preUpdate () {
+    public void preUpdate() {
 
         this.updatedAt = Instant.now();
     }
