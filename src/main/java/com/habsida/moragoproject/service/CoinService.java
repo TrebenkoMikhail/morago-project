@@ -21,6 +21,7 @@ public class CoinService {
         Coin coin = getLastCourse();
         return won.multiply(coin.getCoin());
     }
+
     @Transactional
     public Coin createCoin(CoinDto coinDto) {
         Coin coin = new Coin();
@@ -28,17 +29,18 @@ public class CoinService {
         coin.setWon(coinDto.getWon());
         return coinRepository.save(coin);
     }
+
     @Transactional
     public void deleteCoin(Long id) {
         coinRepository.deleteById(id);
     }
 
-    public PageDto<Coin> getAllCoin(Pageable pageable){
-        Page<Coin> coins =  coinRepository.findAll(pageable);
+    public PageDto<Coin> getAllCoin(Pageable pageable) {
+        Page<Coin> coins = coinRepository.findAll(pageable);
         return new PageDto<>(coins);
     }
 
-    public Coin getLastCourse(){
+    public Coin getLastCourse() {
         return coinRepository.findLastEntity();
     }
 

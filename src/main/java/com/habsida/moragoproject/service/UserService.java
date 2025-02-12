@@ -20,7 +20,6 @@ public class UserService {
 
     private final UserRepository userRepository;
 
-
     @Transactional
     public User updateUser(Long id, User updateUser) {
         User existingUser = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found"));
@@ -48,7 +47,7 @@ public class UserService {
     }
 
     public PageDto<User> getAllUsers(Pageable pageable) {
-        Page<User> users =  userRepository.findAll(pageable);
+        Page<User> users = userRepository.findAll(pageable);
         return new PageDto<>(users);
     }
 

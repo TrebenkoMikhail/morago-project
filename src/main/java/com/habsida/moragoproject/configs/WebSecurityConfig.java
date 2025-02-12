@@ -41,25 +41,25 @@ public class WebSecurityConfig {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(authz->authz
-                        .requestMatchers("/test","/auth", "/registration-translator", "/registration-user").permitAll()
+                .authorizeHttpRequests(authz -> authz
+                        .requestMatchers("/test", "/auth", "/registration-translator", "/registration-user").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/users/**").hasAnyRole("USER", "ADMIN")
                         .requestMatchers("/api/translators/**").hasAnyRole("TRANSLATOR", "ADMIN")
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().authenticated())
-                        .sessionManagement((sessionManagement)-> sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                        .exceptionHandling((exceptionHandling)->
+                .sessionManagement((sessionManagement) -> sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling((exceptionHandling) ->
                         exceptionHandling.authenticationEntryPoint(new
                                 HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 /*.logout(logout -> logout
                         .logoutSuccessHandler(logoutSuccessHandler)
                         .permitAll())*/
-                                .addFilterBefore(
-                                        jwtRequestFilter,
-                                        UsernamePasswordAuthenticationFilter.class
-                                );
-                return http.build();
+                .addFilterBefore(
+                        jwtRequestFilter,
+                        UsernamePasswordAuthenticationFilter.class
+                );
+        return http.build();
     }
 
     @Bean

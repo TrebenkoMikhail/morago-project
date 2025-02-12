@@ -38,6 +38,7 @@ public class AuthController {
                     .body(new AppError(HttpStatus.INTERNAL_SERVER_ERROR.value(), "An internal error occurred"));
         }
     }
+
     @PostMapping("/registration-translator")
     public ResponseEntity<?> registerTranslator(@RequestBody RegistrationUserDto registrationUserDto) {
         try {
@@ -50,6 +51,7 @@ public class AuthController {
         }
 
     }
+
     @PostMapping("/registration-user")
     public ResponseEntity<?> registerUser(@RequestBody @Valid RegistrationUserDto registrationUserDto) {
         System.out.println("hello");
@@ -63,6 +65,4 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An internal error occurred");
         }
     }
-
-
 }

@@ -33,16 +33,18 @@ public class Deposit {
     private Instant createdAt;
     @Column(name = "updated_at")
     private Instant updatedAt;
-    @ManyToOne (fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     @JsonIgnore
     private User user;
+
     @PrePersist
     public void prePersist() {
         this.createdAt = Instant.now();
     }
+
     @PreUpdate
-    public void preUpdate () {
+    public void preUpdate() {
         this.updatedAt = Instant.now();
     }
 }

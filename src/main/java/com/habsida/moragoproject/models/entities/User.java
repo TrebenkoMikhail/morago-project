@@ -9,7 +9,7 @@ import java.time.Instant;
 import java.util.Set;
 
 @Entity
-@Table(name="users")
+@Table(name = "users")
 @Getter
 @Setter
 @AllArgsConstructor
@@ -20,16 +20,16 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name="phone", unique=true)
+    @Column(name = "phone", unique = true)
     private String phone;
 
     @Column(name = "password", nullable = false)
     private String password;
 
-    @Column(name="first_name")
+    @Column(name = "first_name")
     private String firstName;
 
-    @Column(name="last_name")
+    @Column(name = "last_name")
     private String lastName;
     @Column(name = "balance")
     private BigDecimal balance;
@@ -41,6 +41,11 @@ public class User {
     private Boolean isActive;
     @Column(name = "is_debtor")
     private Boolean isDebtor;
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
+    @Column(name = "updated_at")
+    private Instant updatedAt;
+
     @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JoinColumn(name = "user_profile_id")
     private UserProfile userProfile;
@@ -55,24 +60,19 @@ public class User {
 
     @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinTable(
-            name="user_roles",
-            joinColumns = @JoinColumn(name="user_id"),
-            inverseJoinColumns = @JoinColumn(name="role_id", referencedColumnName = "id")
+            name = "user_roles",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "role_id", referencedColumnName = "id")
     )
     private Set<Role> roles;
-
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant createdAt;
-
-    @Column(name="updated_at")
-    private Instant updatedAt;
 
     @PrePersist
     public void prePersist() {
         this.createdAt = Instant.now();
     }
+
     @PreUpdate
-    public void preUpdate () {
+    public void preUpdate() {
         this.updatedAt = Instant.now();
     }
 }

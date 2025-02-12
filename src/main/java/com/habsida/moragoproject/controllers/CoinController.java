@@ -12,21 +12,23 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping ("/api/coins")
+@RequestMapping("/api/coins")
 public class CoinController {
     private final CoinService coinService;
+
     @PostMapping
     public ResponseEntity<?> setCourse(@RequestBody CoinDto coinDto) {
         try {
-            if(coinDto.isEmpty()) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("DTO is empty or information not full");}
+            if (coinDto.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("DTO is empty or information not full");
+            }
             coinService.createCoin(coinDto);
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
         return ResponseEntity.ok("Course set");
     }
+
     @PostMapping("/get")
     public ResponseEntity<?> getLastCourse() {
         return ResponseEntity.ok(coinService.getLastCourse());

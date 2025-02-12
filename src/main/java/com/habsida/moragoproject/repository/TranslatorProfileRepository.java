@@ -10,6 +10,7 @@ import java.util.Optional;
 
 @Repository
 public interface TranslatorProfileRepository extends JpaRepository<TranslatorProfile, Long> {
-        Optional<TranslatorProfile> findById(Long id);
-        Page<TranslatorProfile> findAll(Pageable pageable);
+    Optional<TranslatorProfile> findById(Long id);
+
+    Page<TranslatorProfile> findAll(Pageable pageable);
 }

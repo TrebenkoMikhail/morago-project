@@ -12,8 +12,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/translators")
@@ -21,7 +19,6 @@ public class TranslatorProfileController {
 
     private final TranslatorProfileRepository translatorProfileRepository;
     private final TranslatorProfileService translatorProfileService;
-
 
 
     @GetMapping("/getAllTranslatorProfiles")
@@ -36,5 +33,4 @@ public class TranslatorProfileController {
         TranslatorProfile updatedTranslatorProfile = translatorProfileService.update(id, translatorProfileDto);
         return new ResponseEntity<>(updatedTranslatorProfile, HttpStatus.OK);
     }
-
 }

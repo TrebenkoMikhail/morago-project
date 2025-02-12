@@ -9,7 +9,6 @@ import com.habsida.moragoproject.repository.CallRepository;
 import com.habsida.moragoproject.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -28,12 +27,12 @@ public class CallService {
     private final UserRepository userRepository;
 
     @Transactional
-    public Long createCall(String translatorPhone, String themeName){
+    public Long createCall(String translatorPhone, String themeName) {
         Call call = new Call();
-        User caller = userService.getCurrentUser().orElseThrow(()->new UsernameNotFoundException("You are not authorized"));
-        User recipient = userService.getUserByPhone(translatorPhone).orElseThrow(()-> new EntityNotFoundException("User not found"));
+        User caller = userService.getCurrentUser().orElseThrow(() -> new UsernameNotFoundException("You are not authorized"));
+        User recipient = userService.getUserByPhone(translatorPhone).orElseThrow(() -> new EntityNotFoundException("User not found"));
         Theme theme = themeService.getThemeByName(themeName);
-        if (caller.getBalance().compareTo(theme.getPrice())<0) {
+        if (caller.getBalance().compareTo(theme.getPrice()) < 0) {
             throw new RuntimeException("Please, top up your balance");
         }
         call.setStatus(ECallStatus.RINGING);
@@ -45,8 +44,9 @@ public class CallService {
         callRepository.save(call);
         return call.getId();
     }
+
     @Transactional
-    public void endCall(Long callId, int durationMin){
+    public void endCall(Long callId, int durationMin) {
         Call call = callRepository.findById(callId).orElseThrow(() -> new RuntimeException("Something wrong"));
         User user = call.getCallerId();
         call.setEndCall(true);
@@ -83,9 +83,10 @@ public class CallService {
     public void deleteCall(Long id) {
         callRepository.deleteById(id);
     }
+
     public PageDto<Call> getAllCall(Pageable pageable) {
-        User user = userService.getCurrentUser().orElseThrow(()->new UserNotFoundException("You are not authorized"));
-        Page page =  callRepository.findCalls(pageable, user.getId());
+        User user = userService.getCurrentUser().orElseThrow(() -> new UserNotFoundException("You are not authorized"));
+        Page page = callRepository.findCalls(pageable, user.getId());
         return new PageDto<>(page);
     }
 }

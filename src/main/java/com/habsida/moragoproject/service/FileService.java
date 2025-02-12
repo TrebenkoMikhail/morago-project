@@ -54,20 +54,8 @@ public class FileService {
 
     @Transactional
     public File updateFile(FileDto fileDto) {
-        File file = findById(fileDto.getId());  // Используем ID из DTO
-        String filePath = file.getPath();
-
-        java.io.File oldFile = new java.io.File(filePath);
-        if (!oldFile.exists()) {
-            throw new IllegalArgumentException("File to update does not exist on disk");
-        }
-        oldFile.delete();
-
-        String uploadDir = "./uploads";
-        java.io.File uploadDirectory = new java.io.File(uploadDir);
-        if (!uploadDirectory.exists() && !uploadDirectory.mkdirs()) {
-            throw new RuntimeException("Failed to create upload directory: " + uploadDir);
-        }
+        File file = findById(fileDto.getId());
+        java.io.File uploadDirectory = getFile(file);
 
         String originalFileName = fileDto.getOriginalTitle();
         if (originalFileName == null || !originalFileName.contains(".")) {
@@ -86,6 +74,23 @@ public class FileService {
         file.setOriginalTitle(originalFileName);
         file.setPath(savedFile.getAbsolutePath());
         return fileRepository.save(file);
+    }
+
+    private static java.io.File getFile(File file) {
+        String filePath = file.getPath();
+
+        java.io.File oldFile = new java.io.File(filePath);
+        if (!oldFile.exists()) {
+            throw new IllegalArgumentException("File to update does not exist on disk");
+        }
+        oldFile.delete();
+
+        String uploadDir = "./uploads";
+        java.io.File uploadDirectory = new java.io.File(uploadDir);
+        if (!uploadDirectory.exists() && !uploadDirectory.mkdirs()) {
+            throw new RuntimeException("Failed to create upload directory: " + uploadDir);
+        }
+        return uploadDirectory;
     }
 
 

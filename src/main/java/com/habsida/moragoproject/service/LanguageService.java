@@ -20,7 +20,7 @@ public class LanguageService {
     private final LanguageRepository languageRepository;
 
     public PageDto<Language> getAllLanguages(Pageable pageable) {
-        Page<Language> languages =  languageRepository.findAll(pageable);
+        Page<Language> languages = languageRepository.findAll(pageable);
         return new PageDto<>(languages);
     }
 
@@ -28,23 +28,26 @@ public class LanguageService {
         return languageRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("language with ID " + id + " not found"));
     }
+
     @Transactional
     public Language createLanguage(Language language) {
-        if(language.getName() !=null) {
+        if (language.getName() != null) {
             Optional<Language> existingLanguage = languageRepository.findByName(language.getName());
             return existingLanguage.orElseThrow(() -> new RuntimeException("Language not found"));
         }
 
         return language;
     }
+
     @Transactional
     public Language updateLanguage(Long id, LanguageDto languageDto) {
         Language languageToUpdate = getLanguageById(id);
-if (languageDto.getName() != null) {
-    languageToUpdate.setName(languageDto.getName());
-}
+        if (languageDto.getName() != null) {
+            languageToUpdate.setName(languageDto.getName());
+        }
         return languageRepository.save(languageToUpdate);
     }
+
     @Transactional
     public void deleteLanguage(Long id) {
         languageRepository.deleteById(id);

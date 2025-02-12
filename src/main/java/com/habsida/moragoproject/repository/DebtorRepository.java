@@ -10,5 +10,6 @@ import org.springframework.data.repository.query.Param;
 public interface DebtorRepository extends JpaRepository<Debtor, Long> {
     @Query("SELECT e FROM Debtor e WHERE e.user = :userId ORDER BY e.createdAt DESC")
     Debtor findLastEntity(@Param("userId") Long userId);
+
     Page<Debtor> findAll(Pageable pageable);
 }

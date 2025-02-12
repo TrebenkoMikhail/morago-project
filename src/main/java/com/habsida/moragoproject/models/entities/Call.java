@@ -42,7 +42,7 @@ public class Call {
     @JoinColumn(name = "recipient_id")
     private User recipientId;
     //private File file_id;
-    @ManyToOne (fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "theme_id")
     private Theme themeId;
 
@@ -50,10 +50,12 @@ public class Call {
     private String channelName;
     @Column(name = "is_end_call")
     private boolean isEndCall;
+
     @PrePersist
     public void prePersist() {
         this.createdAt = Instant.now();
     }
+
     @PreUpdate
     public void preUpdate() {
         this.updatedAt = Instant.now();

@@ -34,10 +34,12 @@ public class Debtor {
     private Instant updatedAt;
     @Column(name = "won")
     private BigDecimal won;
+
     @PrePersist
     public void prePersist() {
         this.createdAt = Instant.now();
     }
+
     @PreUpdate
     public void preUpdate() {
         this.updatedAt = Instant.now();

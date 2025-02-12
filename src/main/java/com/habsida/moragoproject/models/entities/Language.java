@@ -1,6 +1,5 @@
 package com.habsida.moragoproject.models.entities;
 
-
 import com.habsida.moragoproject.models.enums.ELanguage;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -28,15 +27,16 @@ public class Language {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    @Column(name="updated_at")
+    @Column(name = "updated_at")
     private Instant updatedAt;
 
     @PrePersist
     public void prePersist() {
         this.createdAt = Instant.now();
     }
+
     @PreUpdate
-    public void preUpdate () {
+    public void preUpdate() {
 
         this.updatedAt = Instant.now();
     }

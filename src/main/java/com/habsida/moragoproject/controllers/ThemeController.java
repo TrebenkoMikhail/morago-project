@@ -7,7 +7,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
-import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -37,6 +36,7 @@ public class ThemeController {
     public Theme updateTheme(@PathVariable Long id, @RequestBody Theme themeDetails) {
         return themeService.updateTheme(id, themeDetails);
     }
+
     @DeleteMapping("/{id}")
     public void deleteTheme(@PathVariable Long id) {
         themeService.deleteTheme(id);

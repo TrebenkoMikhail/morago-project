@@ -13,17 +13,17 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-
 @Service
 @RequiredArgsConstructor
 public class DebtorService {
     private final DebtorRepository debtorRepository;
     private final UserService userService;
     private final UserRepository userRepository;
+
     @Transactional
-    public void createDebtor(DepositDto depositDto){
-        User user = userService.getCurrentUser().orElseThrow(()-> new UserNotFoundException("You are not authorized"));
-        if (user.getIsDebtor()){
+    public void createDebtor(DepositDto depositDto) {
+        User user = userService.getCurrentUser().orElseThrow(() -> new UserNotFoundException("You are not authorized"));
+        if (user.getIsDebtor()) {
             throw new RuntimeException("User is already debtor");
         }
         Debtor debtor = new Debtor();
@@ -37,15 +37,18 @@ public class DebtorService {
         user.setBalance(user.getBalance().add(depositDto.getWon()));
         userRepository.save(user);
     }
+
     @Transactional
-    public void deleteDebtor(Long id){
+    public void deleteDebtor(Long id) {
         debtorRepository.deleteById(id);
     }
+
     public PageDto<Debtor> getAllDebtor(Pageable pageable) {
-        Page<Debtor> debtors =  debtorRepository.findAll(pageable);
+        Page<Debtor> debtors = debtorRepository.findAll(pageable);
         return new PageDto<>(debtors);
     }
+
     public Debtor getById(Long id) {
-        return debtorRepository.findById(id).orElseThrow(()-> new UserNotFoundException("Debtor not found"));
+        return debtorRepository.findById(id).orElseThrow(() -> new UserNotFoundException("Debtor not found"));
     }
 }

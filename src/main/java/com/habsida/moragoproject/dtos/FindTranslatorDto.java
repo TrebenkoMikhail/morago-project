@@ -11,7 +11,6 @@ import lombok.Setter;
 @Getter
 public class FindTranslatorDto {
 
-
     private String language;
     private String theme;
     private int size = 10;

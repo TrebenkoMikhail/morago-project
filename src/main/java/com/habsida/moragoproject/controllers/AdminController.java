@@ -121,7 +121,7 @@ public class AdminController {
 
     @GetMapping("/getAllUserProfiles")
     public ResponseEntity<List<UserProfile>> getAllUserProfiles(@RequestBody Pageable pageable) {
-        List <UserProfile> userProfiles = (List<UserProfile>) userProfileRepository.findAll(pageable);
+        List<UserProfile> userProfiles = (List<UserProfile>) userProfileRepository.findAll(pageable);
         return ResponseEntity.ok(userProfiles);
     }
 
@@ -130,16 +130,19 @@ public class AdminController {
         UserProfile userProfile = userProfileService.getUserById(id);
         return ResponseEntity.ok(userProfile);
     }
+
     @PostMapping("/createUserProfile")
     public ResponseEntity<UserProfile> createUserProfile(@RequestBody UserProfileDto userProfileDto) {
         UserProfile userProfile = userProfileService.create(userProfileDto);
         return ResponseEntity.ok(userProfile);
     }
+
     @PostMapping("/updateUserProfileById/{id}")
     public ResponseEntity<UserProfile> updateUserProfile(@PathVariable Long id, @RequestBody UserProfileDto userProfileDto) {
-        UserProfile userProfile = userProfileService.update(id,userProfileDto);
+        UserProfile userProfile = userProfileService.update(id, userProfileDto);
         return ResponseEntity.ok(userProfile);
     }
+
     @DeleteMapping("/deleteUserProfileById/{id}")
     public ResponseEntity<UserProfile> deleteUserProfileById(@PathVariable Long id) {
         UserProfile userProfile = userProfileService.deleteUser(id);

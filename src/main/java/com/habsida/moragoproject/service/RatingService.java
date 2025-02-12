@@ -5,9 +5,7 @@ import com.habsida.moragoproject.models.entities.Rating;
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.repository.RatingRepository;
 import com.habsida.moragoproject.repository.UserRepository;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +17,7 @@ public class RatingService {
     private final RatingRepository ratingRepository;
     private final UserService userService;
     private final UserRepository userRepository;
+
     @Transactional
     public void updateUserRating(Long userId) {
         if (userId == null) {
@@ -31,10 +30,11 @@ public class RatingService {
         user.setTotalRating(sumGrade);
         userRepository.save(user);
     }
+
     @Transactional
     public void createRating(BigDecimal grade, String recipientPhone) {
-        User caller = userService.getCurrentUser().orElseThrow(()-> new UserNotFoundException("You are not authorized"));
-        User recipient = userService.getUserByPhone(recipientPhone).orElseThrow(()-> new UserNotFoundException("Entity not found"));
+        User caller = userService.getCurrentUser().orElseThrow(() -> new UserNotFoundException("You are not authorized"));
+        User recipient = userService.getUserByPhone(recipientPhone).orElseThrow(() -> new UserNotFoundException("Entity not found"));
 
         Rating rating = new Rating();
         rating.setGrade(grade);
@@ -44,6 +44,7 @@ public class RatingService {
         updateUserRating(caller.getId());
         updateUserRating(recipient.getId());
     }
+
     @Transactional
     public void deleteRating(Long id) {
         ratingRepository.deleteById(id);

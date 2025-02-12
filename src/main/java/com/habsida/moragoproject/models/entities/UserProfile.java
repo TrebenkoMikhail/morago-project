@@ -33,6 +33,7 @@ public class UserProfile {
     private void prePersist() {
         this.createdAt = Instant.now();
     }
+
     @PreUpdate
     private void preUpdate() {
         this.updatedAt = Instant.now();

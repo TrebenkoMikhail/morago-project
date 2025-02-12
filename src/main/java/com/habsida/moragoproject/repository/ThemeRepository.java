@@ -12,6 +12,7 @@ import java.util.Set;
 @Repository
 public interface ThemeRepository extends JpaRepository<Theme, Long> {
     Set<Theme> findByNameIn(List<String> themeNames);
+
     Theme findByName(String name);
 
     Page<Theme> findAll(Pageable pageable);

@@ -23,10 +23,12 @@ public class Coin {
     private BigDecimal won;
     private Instant createdAt;
     private Instant updatedAt;
+
     @PrePersist
     public void prePersist() {
         this.createdAt = Instant.now();
     }
+
     @PreUpdate
     public void preUpdate() {
         this.updatedAt = Instant.now();

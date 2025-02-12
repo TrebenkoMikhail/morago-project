@@ -33,6 +33,7 @@ public class AuthService {
     private final TranslatorProfileService translatorProfileService;
     private final UserRepository userRepository;
     private final UserProfileService userProfileService;
+
     @Transactional
     public JwtResponse createAuthToken(JwtRequest authRequest) {
         authenticationManager.authenticate(
@@ -44,13 +45,14 @@ public class AuthService {
 
         return new JwtResponse(token);
     }
+
     @Transactional
     public void registerTranslator(RegistrationUserDto registrationUserDto) {
         if (!registrationUserDto.getPassword().equals(registrationUserDto.getConfirmPassword())) {
             throw new IllegalArgumentException("Passwords do not natch");
         }
         if (userService.getUserByPhone(registrationUserDto.getPhone()).isPresent()) {
-            throw new IllegalArgumentException ("Phone already exist");
+            throw new IllegalArgumentException("Phone already exist");
         }
 
         UserDto userDto = new UserDto();
@@ -73,30 +75,32 @@ public class AuthService {
         newUser.setTranslatorProfiles(translatorProfile);
         userRepository.save(newUser);
     }
+
     @Transactional
     public void registerUser(RegistrationUserDto registrationUserDto) {
         if (!registrationUserDto.getPassword().equals(registrationUserDto.getConfirmPassword())) {
             throw new IllegalArgumentException("Passwords do not natch");
         }
         if (userService.getUserByPhone(registrationUserDto.getPhone()).isPresent()) {
-            throw new IllegalArgumentException ("Phone already exist");
+            throw new IllegalArgumentException("Phone already exist");
         }
 
         UserDto userDto = getUserDto(registrationUserDto);
         userDto.setRoles((Set<Role>) roleRepository.findByName(ERole.ROLE_USER)
-                .orElseThrow(()-> new EntityNotFoundException("Role not found")));
+                .orElseThrow(() -> new EntityNotFoundException("Role not found")));
 
         User newUser = userService.createUser(userDto);
 
         UserProfileDto userProfileDto = new UserProfileDto();
         userProfileDto.setIsFreeCallMade(false);
 
-        UserProfile userProfile= userProfileService.create(userProfileDto);
+        UserProfile userProfile = userProfileService.create(userProfileDto);
         userProfile.setUser(newUser);
         newUser.setUserProfile(userProfile);
         userRepository.save(newUser);
     }
-    public UserDto getUserDto (RegistrationUserDto registrationUserDto) {
+
+    public UserDto getUserDto(RegistrationUserDto registrationUserDto) {
         UserDto userDto = new UserDto();
         userDto.setPhone(registrationUserDto.getPhone());
         userDto.setPassword(registrationUserDto.getPassword());

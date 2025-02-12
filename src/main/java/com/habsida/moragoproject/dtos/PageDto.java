@@ -1,6 +1,5 @@
 package com.habsida.moragoproject.dtos;
 
-
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.data.domain.Page;
@@ -15,6 +14,7 @@ public class PageDto<T> {
     private int size;
     private long totalElements;
     private int totalPages;
+
     public PageDto(Page<T> pageData) {
         this.content = pageData.getContent();
         this.page = pageData.getNumber();

@@ -2,8 +2,8 @@ package com.habsida.moragoproject.exceptions;
 
 import lombok.Getter;
 import lombok.Setter;
-import java.util.Date;
 
+import java.util.Date;
 
 @Setter
 @Getter

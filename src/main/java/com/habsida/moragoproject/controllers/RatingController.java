@@ -16,14 +16,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("api/rating")
 public class RatingController {
     private final RatingService ratingService;
+
     @PostMapping
     public ResponseEntity<?> createRating(@RequestBody @Valid RatingDto dto) {
         try {
-            if(dto.isEmpty()) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("DTO is empty or information not full");}
+            if (dto.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("DTO is empty or information not full");
+            }
             ratingService.createRating(dto.getGrade(), dto.getRecipientPhone());
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
         return ResponseEntity.ok("Rating successfully created");

@@ -10,5 +10,6 @@ import java.util.List;
 @Repository
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
     List<Notification> findByTitle(NotificationStatus title);
+
     List<Notification> findByTitleAndUserId(NotificationStatus title, Long userId);
 }

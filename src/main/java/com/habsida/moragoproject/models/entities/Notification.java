@@ -41,6 +41,7 @@ public class Notification {
         this.date = date;
         this.userId = userId;
     }
+
     @PrePersist
     public void prePersist() {
         this.date = LocalDateTime.now();

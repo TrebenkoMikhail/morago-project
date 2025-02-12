@@ -15,17 +15,19 @@ import java.util.Optional;
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByPhone(String phone);
+
     @Query("SELECT tp FROM TranslatorProfile tp " +
             "JOIN tp.user u " +
             "JOIN tp.languages l " +
             "JOIN tp.themes t " +
             "WHERE l.name = :language AND t.name = :theme ")
-          /*  "ORDER BY u.rating DESC")*/
     Page<TranslatorProfile> findTranslatorsByLanguageAndTheme(String language,
                                                               String theme,
                                                               Pageable pageable);
+
     @Modifying
     @Query("UPDATE User u SET u.isActive = :isActive WHERE u.phone = :phone")
     void updateIsActiveByPhone(@Param("isActive") Boolean isActive, @Param("phone") String phone);
+
     Page<User> findAll(Pageable pageable);
 }

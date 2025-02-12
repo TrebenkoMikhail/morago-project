@@ -39,6 +39,4 @@ public class FileController {
     public void deleteFileById(@PathVariable Long id) {
         fileService.delete(id);
     }
-
-
 }

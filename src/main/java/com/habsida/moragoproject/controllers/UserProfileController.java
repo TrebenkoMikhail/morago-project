@@ -20,17 +20,20 @@ public class UserProfileController {
 
     @PostMapping
     public Page<TranslatorProfile> getTranslators(@RequestBody @Valid FindTranslatorDto dto) {
-        if(dto.isEmpty()) {
-            return Page.empty();}
+        if (dto.isEmpty()) {
+            return Page.empty();
+        }
         return userProfileService.getTranslators(dto);
     }
+
     @PostMapping("/make-call")
-    public ResponseEntity<?> makeCall(@RequestBody @Valid CallDto dto){
+    public ResponseEntity<?> makeCall(@RequestBody @Valid CallDto dto) {
         Long id = callService.createCall(dto.getTranslatorPhone(), dto.getThemeName());
         return ResponseEntity.ok(id);
     }
+
     @PostMapping("/end-call")
-    public ResponseEntity<?> endCall(@RequestBody @Valid CallDto dto){
+    public ResponseEntity<?> endCall(@RequestBody @Valid CallDto dto) {
         callService.endCall(dto.getCallId(), dto.getDurationMin());
         return ResponseEntity.ok("Call successfully ended");
     }

@@ -27,10 +27,11 @@ public class TranslatorProfileService {
     private final LanguageRepository languageRepository;
     private final ThemeRepository themeRepository;
 
-    public PageDto<TranslatorProfile> findAll (Pageable pageable) {
+    public PageDto<TranslatorProfile> findAll(Pageable pageable) {
         Page<TranslatorProfile> translatorProfiles = translatorProfileRepository.findAll(pageable);
         return new PageDto<>(translatorProfiles);
     }
+
     @Transactional
     public TranslatorProfile save(TranslatorProfileDto translatorProfileDto) {
         TranslatorProfile translatorProfile = new TranslatorProfile();

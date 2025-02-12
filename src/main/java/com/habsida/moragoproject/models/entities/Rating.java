@@ -9,7 +9,7 @@ import java.time.Instant;
 @Entity
 @Getter
 @Setter
-@Table(name="ratings")
+@Table(name = "ratings")
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
@@ -31,6 +31,7 @@ public class Rating {
     public void prePersist() {
         this.created_at = Instant.now();
     }
+
     @PreUpdate
     public void preUpdate() {
         this.updated_at = Instant.now();

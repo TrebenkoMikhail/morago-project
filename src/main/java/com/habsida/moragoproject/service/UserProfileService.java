@@ -27,15 +27,18 @@ public class UserProfileService {
         userProfile.setIsFreeCallMade(userProfileDto.getIsFreeCallMade());
         return userProfileRepository.save(userProfile);
     }
+
     @Transactional
-    public UserProfile update(Long id, UserProfileDto userProfile){
+    public UserProfile update(Long id, UserProfileDto userProfile) {
         UserProfile userProfileUpdated = userProfileRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("UserProfile is not found"));
         return saveOrUpdateProfile(userProfileUpdated, userProfile);
     }
+
     private UserProfile saveOrUpdateProfile(UserProfile profile, UserProfileDto dto) {
         profile.setUser(dto.getUser());
         return userProfileRepository.save(profile);
     }
+
     public Page<TranslatorProfile> getTranslators(FindTranslatorDto dto) {
         Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize()/*, Sort.by("rating").descending()*/);
         return userRepository.findTranslatorsByLanguageAndTheme(dto.getLanguage(), dto.getTheme(), pageable);
@@ -47,7 +50,7 @@ public class UserProfileService {
     }
 
     public UserProfile getUserById(long id) {
-        return userProfileRepository.findById(id).orElseThrow(()-> new UserNotFoundException("There is no user"));
+        return userProfileRepository.findById(id).orElseThrow(() -> new UserNotFoundException("There is no user"));
     }
 
 
