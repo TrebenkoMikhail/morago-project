@@ -6,6 +6,7 @@ import com.habsida.moragoproject.repository.FileRepository;
 import com.habsida.moragoproject.utils.FileHandler;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -23,7 +24,7 @@ public class FileService {
 
     private final FileRepository fileRepository;
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public File uploadFile(MultipartFile multipartFile) {
         String filePath = FileHandler.saveFile(multipartFile);
         File fileEntity = new File();
@@ -33,7 +34,7 @@ public class FileService {
         return fileRepository.save(fileEntity);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public File uploadFileToS3(MultipartFile multipartFile) {
         String fileUrl = FileHandler.uploadToS3(multipartFile);
         File fileEntity = new File();
@@ -43,16 +44,17 @@ public class FileService {
         return fileRepository.save(fileEntity);
     }
 
+    @Transactional(readOnly = true)
     public File findById(Long id) {
         return fileRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("File not found with id: " + id));
     }
-
+    @Transactional(readOnly = true)
     public List<File> findAll() {
         return fileRepository.findAll();
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public File updateFile(FileDto fileDto) {
         File file = findById(fileDto.getId());
         java.io.File uploadDirectory = getFile(file);
@@ -94,7 +96,7 @@ public class FileService {
     }
 
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public File updateFileOnS3(Long id, MultipartFile newFile) {
         File file = findById(id);
         String oldFileUrl = file.getPath();
@@ -108,14 +110,14 @@ public class FileService {
         return fileRepository.save(file);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         File file = findById(id);
         FileHandler.deleteFile(file.getPath());
         fileRepository.deleteById(id);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void deleteFromS3(Long id) {
         File file = findById(id);
         String fileUrl = file.getPath();

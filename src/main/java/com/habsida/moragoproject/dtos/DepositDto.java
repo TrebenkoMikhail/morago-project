@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 public class DepositDto {
+    private Long userId;
     private String accountHolder;
     private String nameOfBank;
     private BigDecimal won;

@@ -11,7 +11,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -19,17 +18,18 @@ import java.util.Optional;
 public class LanguageService {
     private final LanguageRepository languageRepository;
 
+    @Transactional(readOnly = true)
     public PageDto<Language> getAllLanguages(Pageable pageable) {
         Page<Language> languages = languageRepository.findAll(pageable);
         return new PageDto<>(languages);
     }
-
+    @Transactional(readOnly = true)
     public Language getLanguageById(Long id) {
         return languageRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("language with ID " + id + " not found"));
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public Language createLanguage(Language language) {
         if (language.getName() != null) {
             Optional<Language> existingLanguage = languageRepository.findByName(language.getName());
@@ -39,7 +39,7 @@ public class LanguageService {
         return language;
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public Language updateLanguage(Long id, LanguageDto languageDto) {
         Language languageToUpdate = getLanguageById(id);
         if (languageDto.getName() != null) {
@@ -48,7 +48,7 @@ public class LanguageService {
         return languageRepository.save(languageToUpdate);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void deleteLanguage(Long id) {
         languageRepository.deleteById(id);
     }

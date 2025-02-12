@@ -26,37 +26,53 @@ public class DepositService {
     private final DebtorRepository debtorRepository;
     private final UserRepository userRepository;
 
-    @Transactional
-    public void createDeposit(DepositDto depositDto) {
-        User user = userService.getCurrentUser().orElseThrow(() -> new UserNotFoundException("Phone not found"));
-        boolean hasPendingDeposit = findByUser(user).stream()
-                .anyMatch(deposit -> deposit.getEDepositStatus() == EDepositStatus.WAITING);
+    @Transactional(rollbackFor = Exception.class)
+    public Deposit createDeposit(DepositDto depositDto) {
+        User user = userService.getCurrentUser()
+                .orElseThrow(() -> new UserNotFoundException("Phone not found"));
+
+        boolean hasPendingDeposit = depositRepository.findByUser(user).stream()
+                .anyMatch(deposit -> EDepositStatus.WAITING.equals(deposit.getEDepositStatus()));
 
         if (hasPendingDeposit) {
-            throw new IllegalStateException("You have already waiting request");
+            throw new IllegalStateException("You have already a pending deposit request.");
         }
+
         if (user.getIsDebtor()) {
             Debtor debtor = debtorRepository.findLastEntity(user.getId());
-            if (depositDto.getWon().compareTo(debtor.getWon()) > 0) {
+            if (debtor == null) {
+                throw new IllegalStateException("No debtor record found for this user.");
+            }
+
+            int compareResult = depositDto.getWon().compareTo(debtor.getWon());
+
+            if (compareResult > 0) {
                 depositDto.setWon(depositDto.getWon().subtract(debtor.getWon()));
                 user.setIsDebtor(false);
                 saveDeposit(depositDto, user);
                 userRepository.save(user);
-            } else if (depositDto.getWon().compareTo(debtor.getWon()) < 0) {
-                depositDto.setWon(depositDto.getWon().subtract(debtor.getWon()));
-                saveDeposit(depositDto, user);
+                debtorRepository.delete(debtor);
+            } else if (compareResult == 0) {
+                user.setIsDebtor(false);
+                userRepository.save(user);
+                debtorRepository.delete(debtor);
+            } else {
+                debtor.setWon(debtor.getWon().subtract(depositDto.getWon()));
+                debtorRepository.save(debtor);
             }
         } else {
             saveDeposit(depositDto, user);
         }
+        return null;
     }
+
 
     public PageDto<Deposit> findAll(Pageable pageable) {
         Page<Deposit> deposits = depositRepository.findAll(pageable);
         return new PageDto<>(deposits);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void deleteById(Long id) {
         depositRepository.deleteById(id);
     }
@@ -69,7 +85,7 @@ public class DepositService {
         return depositRepository.findByUser(user);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void saveDeposit(DepositDto depositDto, User user) {
         Deposit deposit = new Deposit();
         deposit.setWon(depositDto.getWon());

@@ -32,7 +32,7 @@ public class TranslatorProfileService {
         return new PageDto<>(translatorProfiles);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public TranslatorProfile save(TranslatorProfileDto translatorProfileDto) {
         TranslatorProfile translatorProfile = new TranslatorProfile();
         translatorProfile.setIsAvailable(false);
@@ -40,7 +40,7 @@ public class TranslatorProfileService {
         return saveOrUpdateProfile(translatorProfile, translatorProfileDto);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public TranslatorProfile update(Long id, TranslatorProfileDto translatorProfileDto) {
         TranslatorProfile existingTranslatorProfile = translatorProfileRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Translator is not found"));
@@ -54,7 +54,7 @@ public class TranslatorProfileService {
         return translatorProfileRepository.save(profile);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public TranslatorProfile deleteById(Long id) {
         translatorProfileRepository.deleteById(id);
         return null;

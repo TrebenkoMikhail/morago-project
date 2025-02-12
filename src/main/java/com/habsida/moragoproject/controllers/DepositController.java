@@ -17,7 +17,7 @@ public class DepositController {
     private final DepositService depositService;
     private final UserService userService;
 
-    @PostMapping
+    @GetMapping
     public ResponseEntity<?> getUser() {
         User user = userService.getCurrentUser().orElseThrow(() -> new UsernameNotFoundException("Account not found"));
         return ResponseEntity.ok(user.getBalance());

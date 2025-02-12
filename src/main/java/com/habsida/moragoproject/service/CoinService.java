@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -21,25 +23,43 @@ public class CoinService {
         Coin coin = getLastCourse();
         return won.multiply(coin.getCoin());
     }
-
-    @Transactional
-    public Coin createCoin(CoinDto coinDto) {
+    @Transactional(rollbackFor = Exception.class)
+    public void createCoin(CoinDto coinDto) {
         Coin coin = new Coin();
         coin.setCoin(coinDto.getCoin());
         coin.setWon(coinDto.getWon());
-        return coinRepository.save(coin);
+        coinRepository.save(coin);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
+    public Optional<Coin> getCoinById(Long id) {
+        return coinRepository.findById(id);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Coin> getAllCoins() { return coinRepository.findAll(); }
+
+    @Transactional(rollbackFor = Exception.class)
+    public Coin updateCoinById(Long id, CoinDto coinDto) {
+        Coin updatedCoin = coinRepository.findById(id).get();
+        updatedCoin.setWon(coinDto.getWon());
+        updatedCoin.setCoin(coinDto.getCoin());
+        coinRepository.save(updatedCoin);
+        return updatedCoin;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
     public void deleteCoin(Long id) {
         coinRepository.deleteById(id);
     }
 
+    @Transactional(readOnly = true)
     public PageDto<Coin> getAllCoin(Pageable pageable) {
         Page<Coin> coins = coinRepository.findAll(pageable);
         return new PageDto<>(coins);
     }
 
+    @Transactional(readOnly = true)
     public Coin getLastCourse() {
         return coinRepository.findLastEntity();
     }

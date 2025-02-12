@@ -34,7 +34,7 @@ public class AuthService {
     private final UserRepository userRepository;
     private final UserProfileService userProfileService;
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public JwtResponse createAuthToken(JwtRequest authRequest) {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(authRequest.getPhone(), authRequest.getPassword())
@@ -46,7 +46,7 @@ public class AuthService {
         return new JwtResponse(token);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void registerTranslator(RegistrationUserDto registrationUserDto) {
         if (!registrationUserDto.getPassword().equals(registrationUserDto.getConfirmPassword())) {
             throw new IllegalArgumentException("Passwords do not natch");
@@ -76,7 +76,7 @@ public class AuthService {
         userRepository.save(newUser);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void registerUser(RegistrationUserDto registrationUserDto) {
         if (!registrationUserDto.getPassword().equals(registrationUserDto.getConfirmPassword())) {
             throw new IllegalArgumentException("Passwords do not natch");

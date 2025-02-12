@@ -3,28 +3,29 @@ package com.habsida.moragoproject.service;
 import com.habsida.moragoproject.models.entities.Notification;
 import com.habsida.moragoproject.models.enums.NotificationStatus;
 import com.habsida.moragoproject.repository.NotificationRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class NotificationService {
 
     private final NotificationRepository notificationRepository;
 
-    public NotificationService(NotificationRepository notificationRepository) {
-        this.notificationRepository = notificationRepository;
-    }
-
-    public void createNotification(NotificationStatus status, String text) {
+    @Transactional(rollbackFor = Exception.class)
+    public Notification createNotification(NotificationStatus status, String text) {
         Notification notification = new Notification();
         notification.setTitle(status);
         notification.setText(text);
         notification.setDate(LocalDateTime.now());
-        notificationRepository.save(notification);
+        return notificationRepository.save(notification);
     }
-
+    @Transactional(rollbackFor = Exception.class)
     public Notification approveNotification(Long notificationId) {
         Notification notification = notificationRepository.findById(notificationId)
                 .orElseThrow(() -> new IllegalArgumentException("Notification not found"));
@@ -36,7 +37,7 @@ public class NotificationService {
         notification.setTitle(NotificationStatus.APPROVED);
         return notificationRepository.save(notification);
     }
-
+    @Transactional(rollbackFor = Exception.class)
     public Notification rejectNotification(Long notificationId, String reason) {
         Notification notification = notificationRepository.findById(notificationId)
                 .orElseThrow(() -> new IllegalArgumentException("Notification not found"));
@@ -56,6 +57,10 @@ public class NotificationService {
 
     public List<Notification> getNotifications() {
         return notificationRepository.findAll();
+    }
+
+    public Optional<Notification> getNotificationById(Long id) {
+        return notificationRepository.findById(id);
     }
 
     public void deleteNotification(Long id) {

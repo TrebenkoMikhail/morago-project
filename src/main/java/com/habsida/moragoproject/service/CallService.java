@@ -26,7 +26,7 @@ public class CallService {
     private final UserProfileService userProfileService;
     private final UserRepository userRepository;
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public Long createCall(String translatorPhone, String themeName) {
         Call call = new Call();
         User caller = userService.getCurrentUser().orElseThrow(() -> new UsernameNotFoundException("You are not authorized"));
@@ -45,7 +45,7 @@ public class CallService {
         return call.getId();
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void endCall(Long callId, int durationMin) {
         Call call = callRepository.findById(callId).orElseThrow(() -> new RuntimeException("Something wrong"));
         User user = call.getCallerId();
@@ -79,7 +79,7 @@ public class CallService {
         return dto;
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void deleteCall(Long id) {
         callRepository.deleteById(id);
     }
