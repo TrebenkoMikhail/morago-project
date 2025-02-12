@@ -27,6 +27,7 @@ public class CoinController {
         List<Coin> allCoins = coinService.getAllCoins();
         return ResponseEntity.ok(allCoins);
     }
+
     @GetMapping("/getCoinById/{id}")
     public ResponseEntity<Optional<Coin>> getCoinById(@PathVariable Long id) {
         Optional<Coin> coin = coinService.getCoinById(id);

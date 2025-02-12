@@ -23,6 +23,7 @@ public class LanguageService {
         Page<Language> languages = languageRepository.findAll(pageable);
         return new PageDto<>(languages);
     }
+
     @Transactional(readOnly = true)
     public Language getLanguageById(Long id) {
         return languageRepository.findById(id)

@@ -25,6 +25,7 @@ public class NotificationService {
         notification.setDate(LocalDateTime.now());
         return notificationRepository.save(notification);
     }
+
     @Transactional(rollbackFor = Exception.class)
     public Notification approveNotification(Long notificationId) {
         Notification notification = notificationRepository.findById(notificationId)
@@ -37,6 +38,7 @@ public class NotificationService {
         notification.setTitle(NotificationStatus.APPROVED);
         return notificationRepository.save(notification);
     }
+
     @Transactional(rollbackFor = Exception.class)
     public Notification rejectNotification(Long notificationId, String reason) {
         Notification notification = notificationRepository.findById(notificationId)

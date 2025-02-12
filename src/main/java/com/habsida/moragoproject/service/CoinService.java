@@ -23,6 +23,7 @@ public class CoinService {
         Coin coin = getLastCourse();
         return won.multiply(coin.getCoin());
     }
+
     @Transactional(rollbackFor = Exception.class)
     public void createCoin(CoinDto coinDto) {
         Coin coin = new Coin();
@@ -37,7 +38,9 @@ public class CoinService {
     }
 
     @Transactional(readOnly = true)
-    public List<Coin> getAllCoins() { return coinRepository.findAll(); }
+    public List<Coin> getAllCoins() {
+        return coinRepository.findAll();
+    }
 
     @Transactional(rollbackFor = Exception.class)
     public Coin updateCoinById(Long id, CoinDto coinDto) {

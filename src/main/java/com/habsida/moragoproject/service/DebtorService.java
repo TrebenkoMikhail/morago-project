@@ -56,6 +56,7 @@ public class DebtorService {
         Page<Debtor> debtors = debtorRepository.findAll(pageable);
         return new PageDto<>(debtors);
     }
+
     @Transactional(readOnly = true)
     public Debtor getById(Long id) {
         return debtorRepository.findById(id).orElseThrow(() -> new UserNotFoundException("Debtor not found"));

@@ -24,11 +24,13 @@ public class RatingController {
         Optional<Rating> rating = ratingService.getRatingById(id);
         return ResponseEntity.ok(rating);
     }
+
     @GetMapping("/getRatingByUser/{user}")
     public ResponseEntity<Optional<Rating>> getRatingByUser(@PathVariable User user) {
         Optional<Rating> rating = ratingService.getRatingByUser(user);
         return ResponseEntity.ok(rating);
     }
+
     @GetMapping("/getAllRating")
     public ResponseEntity<List<Rating>> getAllRating() {
         List<Rating> allRating = ratingService.getAllRating();

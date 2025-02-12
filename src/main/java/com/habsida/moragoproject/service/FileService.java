@@ -49,6 +49,7 @@ public class FileService {
         return fileRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("File not found with id: " + id));
     }
+
     @Transactional(readOnly = true)
     public List<File> findAll() {
         return fileRepository.findAll();

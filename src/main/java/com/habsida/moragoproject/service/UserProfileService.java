@@ -45,15 +45,18 @@ public class UserProfileService {
         profile.setUser(dto.getUser());
         return userProfileRepository.save(profile);
     }
+
     @Transactional(readOnly = true)
     public Page<TranslatorProfile> getTranslators(FindTranslatorDto dto) {
         Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize()/*, Sort.by("rating").descending()*/);
         return userRepository.findTranslatorsByLanguageAndTheme(dto.getLanguage(), dto.getTheme(), pageable);
     }
+
     @Transactional(rollbackFor = Exception.class)
     public void deleteUser(long id) {
         userProfileRepository.deleteById(id);
     }
+
     @Transactional(readOnly = true)
     public UserProfile getUserById(long id) {
         return userProfileRepository.findById(id).orElseThrow(() -> new UserNotFoundException("There is no user"));

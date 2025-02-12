@@ -55,25 +55,30 @@ public class AdminController {
         List<User> allUsers = (List<User>) userService.getAllUsers(pageable);
         return ResponseEntity.ok(allUsers);
     }
+
     @GetMapping("/getUserById/{id}")
     public ResponseEntity<User> getUserById(@PathVariable Long id) {
         User user = userService.getUserById(id);
         return ResponseEntity.ok(user);
     }
+
     @GetMapping("/getUserByPhone/{phone}")
     public ResponseEntity<Optional<User>> getUserByPhone(@PathVariable String phone) {
         Optional<User> user = userService.getUserByPhone(phone);
         return ResponseEntity.ok(user);
     }
+
     @PostMapping("/createUser")
     public ResponseEntity<User> createUser(@RequestBody UserDto userDto) {
         return ResponseEntity.ok(userService.createUser(userDto));
     }
+
     @PostMapping("/updateUserById/{id}")
     public ResponseEntity<User> updateUserById(@PathVariable Long id, @RequestBody User user) {
         User updatedUser = userService.updateUser(id, user);
         return ResponseEntity.ok(updatedUser);
     }
+
     @DeleteMapping("/deleteUserById/{id}")
     public ResponseEntity<?> deleteUserById(@PathVariable Long id) {
         userService.deleteUser(id);
@@ -85,20 +90,24 @@ public class AdminController {
         List<UserProfile> allUserProfiles = userProfileService.getAllUserProfiles();
         return ResponseEntity.ok(allUserProfiles);
     }
+
     @GetMapping("/getUserProfileById/{id}")
     public ResponseEntity<UserProfile> getUserProfileById(@PathVariable Long id) {
         UserProfile userProfile = userProfileService.getUserById(id);
         return ResponseEntity.ok(userProfile);
     }
+
     @PostMapping("/createUserProfile")
     public ResponseEntity<UserProfile> createUserProfile(@RequestBody UserProfileDto userProfileDto) {
-        return  ResponseEntity.ok(userProfileService.create(userProfileDto));
+        return ResponseEntity.ok(userProfileService.create(userProfileDto));
     }
+
     @PostMapping("/updateUserProfileById/{id}")
     public ResponseEntity<UserProfile> updateUserProfileById(@PathVariable Long id, @RequestBody UserProfileDto userProfileDto) {
         UserProfile userProfile = userProfileService.update(id, userProfileDto);
         return ResponseEntity.ok(userProfile);
     }
+
     @DeleteMapping("/deleteUserProfileById/{id}")
     public ResponseEntity<?> deleteUserProfileById(@PathVariable Long id) {
         userProfileService.deleteUser(id);
@@ -110,11 +119,13 @@ public class AdminController {
         List<TranslatorProfile> allTranslator = (List<TranslatorProfile>) translatorProfileService.findAll(pageable);
         return ResponseEntity.ok(allTranslator);
     }
+
     @GetMapping("/getTranslatorById/{id}")
     public ResponseEntity<Optional<TranslatorProfile>> getTranslatorById(@PathVariable Long id) {
         Optional<TranslatorProfile> translatorProfile = translatorProfileService.getTranslatorById(id);
         return ResponseEntity.ok(translatorProfile);
     }
+
     @PostMapping("/createTranslator")
     public ResponseEntity<TranslatorProfile> createTranslator(@RequestBody TranslatorProfileDto translatorProfileDto) {
         TranslatorProfile translatorProfile = translatorProfileService.save(translatorProfileDto);
@@ -144,6 +155,12 @@ public class AdminController {
         return ResponseEntity.ok(call);
     }
 
+    @GetMapping("/getAllCalls")
+    public ResponseEntity<PageDto<Call>> getAllCalls(Pageable pageable) {
+        PageDto<Call> allCalls = callService.getAllCall(pageable);
+        return ResponseEntity.ok(allCalls);
+    }
+
     @PostMapping("/createDebtor")
     public ResponseEntity<?> createDebtor(@RequestBody DepositDto depositDto) {
         try {
@@ -155,16 +172,19 @@ public class AdminController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error creating debtor.");
         }
     }
+
     @GetMapping("/getAllDebtors")
     public ResponseEntity<List<Debtor>> getAllDebtors(Pageable pageable) {
         List<Debtor> allDebtors = (List<Debtor>) debtorService.getAllDebtor(pageable);
         return ResponseEntity.ok(allDebtors);
     }
+
     @GetMapping("/getDebtorById/{id}")
     public ResponseEntity<Debtor> getDebtorVyId(@PathVariable Long id) {
         Debtor debtor = debtorService.getById(id);
         return ResponseEntity.ok(debtor);
     }
+
     @DeleteMapping("/deleteDebtorById/{id}")
     public ResponseEntity<?> deleteDebtorById(@PathVariable Long id) {
         debtorService.deleteDebtor(id);
@@ -176,21 +196,25 @@ public class AdminController {
         Deposit deposit = depositService.getById(id);
         return ResponseEntity.ok(deposit);
     }
+
     @GetMapping("/getAllDeposits")
     public ResponseEntity<PageDto<Deposit>> getAllDeposits(Pageable pageable) {
         PageDto<Deposit> allDeposits = depositService.findAll(pageable);
         return ResponseEntity.ok(allDeposits);
     }
+
     @PostMapping("/createDeposit")
     public ResponseEntity<Deposit> createDeposit(@RequestBody DepositDto depositDto) {
         Deposit deposit = depositService.createDeposit(depositDto);
         return ResponseEntity.ok(deposit);
     }
+
     @GetMapping("/getDepositByUser/{user}")
     public ResponseEntity<Deposit> getDepositByUser(@PathVariable User user) {
         Deposit deposit = (Deposit) depositService.findByUser(user);
         return ResponseEntity.ok(deposit);
     }
+
     @DeleteMapping("/deleteDeposit/{id}")
     public ResponseEntity<?> deleteDeposit(@PathVariable Long id) {
         depositService.deleteById(id);
@@ -202,11 +226,13 @@ public class AdminController {
         List<File> allFiles = fileService.findAll();
         return ResponseEntity.ok(allFiles);
     }
+
     @GetMapping("/getFileById/{id}")
     public ResponseEntity<File> getFileById(@PathVariable Long id) {
         File file = fileService.findById(id);
         return ResponseEntity.ok(file);
     }
+
     @DeleteMapping("/deleteFileById/{id}")
     public ResponseEntity<?> deleteFileById(@PathVariable Long id) {
         fileService.delete(id);
@@ -219,21 +245,25 @@ public class AdminController {
         PageDto<Language> allLanguages = languageService.getAllLanguages(pageable);
         return ResponseEntity.ok(allLanguages);
     }
+
     @GetMapping("/getLanguageById/{id}")
     public ResponseEntity<Language> getLanguageById(@PathVariable Long id) {
         Language language = languageService.getLanguageById(id);
         return ResponseEntity.ok(language);
     }
+
     @PostMapping("/createLanguage")
     public ResponseEntity<Language> createLanguage(@RequestBody Language language) {
         Language newLanguage = languageService.createLanguage(language);
         return ResponseEntity.ok(newLanguage);
     }
+
     @PostMapping("/updateLanguageById/{id}")
     public ResponseEntity<Language> updateLanguageById(@PathVariable Long id, @RequestBody LanguageDto languageDto) {
         Language language = languageService.updateLanguage(id, languageDto);
         return ResponseEntity.ok(language);
     }
+
     @DeleteMapping("/deleteLanguageById/{id}")
     public ResponseEntity<?> deleteLanguageById(@PathVariable Long id) {
         languageService.deleteLanguage(id);
@@ -245,25 +275,30 @@ public class AdminController {
         List<Notification> allNotifications = notificationService.getNotifications();
         return ResponseEntity.ok(allNotifications);
     }
+
     @GetMapping("/getPendingNotifications")
     public ResponseEntity<List<Notification>> getPendingNotifications() {
         List<Notification> notifications = notificationService.getPendingNotifications();
         return ResponseEntity.ok(notifications);
     }
+
     @GetMapping("/getNotificationById/{id}")
     public ResponseEntity<Optional<Notification>> getNotificationById(@PathVariable Long id) {
         Optional<Notification> notification = notificationService.getNotificationById(id);
         return ResponseEntity.ok(notification);
     }
+
     @PostMapping("/createNotification")
     public ResponseEntity<Notification> createNotification(@RequestBody NotificationStatus notification, String text) {
         return ResponseEntity.ok(notificationService.createNotification(notification, text));
     }
+
     @PostMapping("/approveNotificationById/{id}")
     public ResponseEntity<Notification> approveNotificationById(@PathVariable Long id) {
         Notification notification = notificationService.approveNotification(id);
         return ResponseEntity.ok(notification);
     }
+
     @PostMapping("/rejectNotificationById/{id}")
     public ResponseEntity<Notification> rejectNotification(@PathVariable Long id, @RequestParam String text) {
         Notification rejectedNotification = notificationService.rejectNotification(id, text);
@@ -293,16 +328,19 @@ public class AdminController {
         List<Coin> allCoins = coinService.getAllCoins();
         return ResponseEntity.ok(allCoins);
     }
+
     @GetMapping("/getCoinById/{id}")
     public ResponseEntity<Optional<Coin>> getCoinById(@PathVariable Long id) {
         Optional<Coin> coin = coinService.getCoinById(id);
         return ResponseEntity.ok(coin);
     }
+
     @PostMapping("/updateCoinById/{id}")
     public ResponseEntity<Coin> updateCoinById(@PathVariable Long id, @RequestBody CoinDto coinDto) {
         Coin coin = coinService.updateCoinById(id, coinDto);
         return ResponseEntity.ok(coin);
     }
+
     @DeleteMapping("/deleteCoinById/{id}")
     public ResponseEntity<?> deleteCoinById(@PathVariable Long id) {
         coinService.deleteCoin(id);
@@ -314,11 +352,13 @@ public class AdminController {
         Optional<Rating> rating = ratingService.getRatingById(id);
         return ResponseEntity.ok(rating);
     }
+
     @GetMapping("/getRatingByUser/{user}")
     public ResponseEntity<Optional<Rating>> getRatingByUser(@PathVariable User user) {
         Optional<Rating> rating = ratingService.getRatingByUser(user);
         return ResponseEntity.ok(rating);
     }
+
     @GetMapping("/getAllRating")
     public ResponseEntity<List<Rating>> getAllRating() {
         List<Rating> allRating = ratingService.getAllRating();
@@ -337,6 +377,7 @@ public class AdminController {
         }
         return ResponseEntity.ok("Rating successfully created");
     }
+
     @DeleteMapping("/deleteRatingById/{id}")
     public ResponseEntity<?> deleteRatingById(@PathVariable Long id) {
         ratingService.deleteRating(id);
@@ -348,25 +389,30 @@ public class AdminController {
         PageDto<Theme> allThemes = themeService.getAllThemes(pageable);
         return ResponseEntity.ok(allThemes);
     }
+
     @GetMapping("/getThemeById/{id}")
     public ResponseEntity<Theme> getThemeById(@PathVariable Long id) {
         Theme theme = themeService.getThemeById(id);
         return ResponseEntity.ok(theme);
     }
+
     @GetMapping("/getThemeByName/{name}")
     public ResponseEntity<Theme> getThemeByName(@PathVariable String name) {
         Theme theme = themeService.getThemeByName(name);
         return ResponseEntity.ok(theme);
     }
+
     @PostMapping("/createTheme")
     public ResponseEntity<Theme> createTheme(@RequestBody Theme theme) {
         return ResponseEntity.ok(themeService.createTheme(theme));
     }
+
     @PostMapping("/updateThemeById/{id}")
     public ResponseEntity<Theme> updateThemeById(@PathVariable Long id, @RequestBody Theme updatedThemeDetails) {
         Theme updatedTheme = themeService.updateTheme(id, updatedThemeDetails);
         return ResponseEntity.ok(updatedTheme);
     }
+
     @DeleteMapping("/deleteThemeById/{id}")
     public ResponseEntity<?> deleteThemeById(@PathVariable Long id) {
         themeService.deleteTheme(id);
