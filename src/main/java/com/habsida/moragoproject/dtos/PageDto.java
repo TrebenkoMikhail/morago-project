@@ -10,8 +10,8 @@ import java.util.List;
 @Setter
 public class PageDto<T> {
     private List<T> content;
-    private int page;
-    private int size;
+    private int page = 0;
+    private int size = 10;
     private long totalElements;
     private int totalPages;
 
@@ -21,5 +21,9 @@ public class PageDto<T> {
         this.size = pageData.getSize();
         this.totalElements = pageData.getTotalElements();
         this.totalPages = pageData.getTotalPages();
+    }
+    public PageDto(int page, int size) {
+        this.page = page;
+        this.size = size;
     }
 }
