@@ -1,7 +1,6 @@
 package com.habsida.moragoproject.models.entities;
 
 
-import com.habsida.moragoproject.models.enums.ELanguage;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -22,8 +21,8 @@ public class Language {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Enumerated(EnumType.STRING)
-    private ELanguage name;
+    @Column(name = "name")
+    private String name;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

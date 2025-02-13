@@ -5,7 +5,6 @@ import com.habsida.moragoproject.dtos.TranslatorProfileDto;
 import com.habsida.moragoproject.models.entities.Language;
 import com.habsida.moragoproject.models.entities.Theme;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
-import com.habsida.moragoproject.models.enums.ELanguage;
 import com.habsida.moragoproject.repository.LanguageRepository;
 import com.habsida.moragoproject.repository.ThemeRepository;
 import com.habsida.moragoproject.repository.TranslatorProfileRepository;
@@ -27,11 +26,12 @@ public class TranslatorProfileService {
     private final LanguageRepository languageRepository;
     private final ThemeRepository themeRepository;
 
-    public PageDto<TranslatorProfile> findAll (Pageable pageable) {
+    public PageDto<TranslatorProfile> findAll(Pageable pageable) {
         Page<TranslatorProfile> translatorProfiles = translatorProfileRepository.findAll(pageable);
         return new PageDto<>(translatorProfiles);
     }
 
+    @Transactional
     public TranslatorProfile save(TranslatorProfileDto translatorProfileDto) {
 
         TranslatorProfile translatorProfile = new TranslatorProfile();
@@ -48,6 +48,7 @@ public class TranslatorProfileService {
 
         return translatorProfileRepository.save(translatorProfile);
     }
+
     @Transactional(rollbackFor = RuntimeException.class)
     public TranslatorProfile update(Long id, TranslatorProfileDto translatorProfileDto) {
         TranslatorProfile existingTranslatorProfile = translatorProfileRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found"));
@@ -62,9 +63,12 @@ public class TranslatorProfileService {
 
         return translatorProfileRepository.save(existingTranslatorProfile);
     }
+
+    @Transactional(rollbackFor = RuntimeException.class)
     public void deleteById(Long id) {
         translatorProfileRepository.deleteById(id);
     }
+
     private void setTranslatorProfileFields(TranslatorProfile translatorProfile, TranslatorProfileDto translatorProfileDto) {
         if (translatorProfileDto.getDateOfBirth() != null && !translatorProfileDto.getDateOfBirth().isEmpty()) {
             translatorProfile.setDateOfBirth(translatorProfileDto.getDateOfBirth());
@@ -81,14 +85,19 @@ public class TranslatorProfileService {
         if (languages != null && !languages.isEmpty()) {
             return languages.stream()
                     .map(languageName -> {
-                        ELanguage eLanguage = ELanguage.valueOf(languageName);
-                        return languageRepository.findByName(eLanguage)
-                                .orElseThrow(() -> new EntityNotFoundException("Language not found: " + eLanguage));
+                        Language language = languageRepository.findByName(languageName)
+                                .orElseGet(() -> {
+                                    Language newLanguage = new Language();
+                                    newLanguage.setName(languageName);
+                                    return languageRepository.save(newLanguage);
+                                });
+                        return language;
                     })
                     .collect(Collectors.toSet());
         }
         return new HashSet<>();
     }
+
 
     private Set<Theme> getThemesFromDto(List<String> themes) {
         if (themes != null && !themes.isEmpty()) {

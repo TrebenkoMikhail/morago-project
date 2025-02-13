@@ -39,7 +39,7 @@ public class UserService {
         return userRepository.findByPhone(phone);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = RuntimeException.class)
     public void deleteUser(Long id) {
         userRepository.deleteById(id);
     }
