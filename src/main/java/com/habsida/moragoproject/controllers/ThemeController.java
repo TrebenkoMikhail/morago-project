@@ -7,7 +7,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
-import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -27,9 +26,8 @@ public class ThemeController {
     }
 
     @GetMapping
-    public PageDto<Theme> getAllThemes(@RequestParam(defaultValue = "0") int page,
-                                       @RequestParam(defaultValue = "10") int size) {
-        Pageable pageable = PageRequest.of(page, size);
+    public PageDto<Theme> getAllThemes(PageDto<?> dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
         return themeService.getAllThemes(pageable);
     }
 

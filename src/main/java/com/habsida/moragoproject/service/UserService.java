@@ -20,7 +20,7 @@ public class UserService {
     private final UserRepository userRepository;
 
 
-    @Transactional
+    @Transactional(rollbackFor = RuntimeException.class)
     public User updateUser(Long id, User updateUser) {
         User existingUser = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found"));
         if (updateUser.getFirstName() != null) {
@@ -33,7 +33,7 @@ public class UserService {
     }
 
 
-    @Transactional
+    @Transactional(readOnly = true)
     public Optional<User> getCurrentUser() {
         String phone = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository.findByPhone(phone);
@@ -41,22 +41,21 @@ public class UserService {
 
     @Transactional
     public void deleteUser(Long id) {
-
         userRepository.deleteById(id);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public User getUserById(Long id) {
         return userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found with id: " + id));
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public PageDto<User> getAllUsers(Pageable pageable) {
         Page<User> users =  userRepository.findAll(pageable);
         return new PageDto<>(users);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public Optional<User> getUserByPhone(String phone) {
         return userRepository.findByPhone(phone);
     }

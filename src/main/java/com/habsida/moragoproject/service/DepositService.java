@@ -25,7 +25,7 @@ public class DepositService {
     private final UserService userService;
     private final DebtorRepository debtorRepository;
     private final UserRepository userRepository;
-    @Transactional
+    @Transactional(rollbackFor = RuntimeException.class)
     public void createDeposit(DepositDto depositDto) {
         User user = userService.getCurrentUser().orElseThrow(()->new UserNotFoundException("Phone not found"));
         boolean hasPendingDeposit = findByUser(user).stream()
@@ -54,7 +54,7 @@ public class DepositService {
         Page<Deposit> deposits = depositRepository.findAll(pageable);
         return new PageDto<>(deposits);
     }
-    @Transactional
+
     public void deleteById(Long id) {
         depositRepository.deleteById(id);
     }
@@ -64,7 +64,6 @@ public class DepositService {
     public List<Deposit> findByUser(User user) {
         return depositRepository.findByUser(user);
     }
-    @Transactional
     public void saveDeposit(DepositDto depositDto, User user) {
         Deposit deposit = new Deposit();
         deposit.setWon(depositDto.getWon());

@@ -20,13 +20,13 @@ public class UserProfileService {
     private final UserProfileRepository userProfileRepository;
     private final UserRepository userRepository;
 
-    @Transactional
+
     public UserProfile save(UserProfileDto userProfileDto) {
         UserProfile userProfile = new UserProfile();
         userProfile.setIsFreeCallMade(userProfileDto.getIsFreeCallMade());
         return userProfileRepository.save(userProfile);
     }
-    @Transactional
+
     public void save(UserProfile userProfile){
         userProfileRepository.save(userProfile);
     }
@@ -41,5 +41,12 @@ public class UserProfileService {
 
     public UserProfile getUserById(long id) {
         return userProfileRepository.findById(id).orElseThrow(()-> new UserNotFoundException("There is no user"));
+    }
+    @Transactional(rollbackFor = RuntimeException.class)
+    public UserProfile update(Long id, UserProfileDto dto) {
+        UserProfile existingUser = userProfileRepository.findById(id).orElseThrow(()->new UserNotFoundException("User not found"));
+        existingUser.setIsFreeCallMade(dto.getIsFreeCallMade());
+        existingUser.setUser(dto.getUser());
+        return userProfileRepository.save(existingUser);
     }
 }

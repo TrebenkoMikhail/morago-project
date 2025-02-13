@@ -48,7 +48,7 @@ public class AuthService {
         String token = jwtTokenUtils.generateToken(userDetails);
         return new JwtResponse(token);
     }
-    @Transactional
+    @Transactional(rollbackFor = RuntimeException.class)
     public void registerTranslator(RegistrationUserDto registrationUserDto) {
         if (!registrationUserDto.getPassword().equals(registrationUserDto.getConfirmPassword())) {
             throw new InvalidPasswordException("Passwords does not match");
@@ -76,7 +76,7 @@ public class AuthService {
         newUser.setTranslatorProfiles(translatorProfile);
         userRepository.save(newUser);
     }
-    @Transactional
+    @Transactional(rollbackFor = RuntimeException.class)
     public void registerUser(RegistrationUserDto registrationUserDto) {
         if (!registrationUserDto.getPassword().equals(registrationUserDto.getConfirmPassword())) {
             throw new InvalidPasswordException("Passwords does not match");
@@ -98,7 +98,6 @@ public class AuthService {
         userRepository.save(user);
     }
 
-    @Transactional
     public User createUser(RegistrationUserDto userDto, Set<Role> roles) {
         User user = new User();
         user.setPhone(userDto.getPhone());

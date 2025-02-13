@@ -12,8 +12,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/translators")
@@ -31,9 +29,8 @@ public class TranslatorProfileController {
 
 
     @GetMapping("/getAllTranslatorProfiles")
-    public PageDto<TranslatorProfile> getTranslatorProfiles(@RequestParam(defaultValue = "0") int page,
-                                                            @RequestParam(defaultValue = "10") int size) {
-        Pageable pageable = PageRequest.of(page, size);
+    public PageDto<TranslatorProfile> getTranslatorProfiles(PageDto<?> dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
         return translatorProfileService.findAll(pageable);
     }
 

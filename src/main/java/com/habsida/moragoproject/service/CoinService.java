@@ -4,12 +4,11 @@ import com.habsida.moragoproject.dtos.CoinDto;
 import com.habsida.moragoproject.dtos.PageDto;
 import com.habsida.moragoproject.models.entities.Coin;
 import com.habsida.moragoproject.repository.CoinRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
 
 @Service
@@ -21,14 +20,12 @@ public class CoinService {
         Coin coin = getLastCourse();
         return won.multiply(coin.getCoin());
     }
-    @Transactional
     public Coin createCoin(CoinDto coinDto) {
         Coin coin = new Coin();
         coin.setCoin(coinDto.getCoin());
         coin.setWon(coinDto.getWon());
         return coinRepository.save(coin);
     }
-    @Transactional
     public void deleteCoin(Long id) {
         coinRepository.deleteById(id);
     }
@@ -42,4 +39,10 @@ public class CoinService {
         return coinRepository.findLastEntity();
     }
 
+    public Coin update(Long id, CoinDto dto) {
+        Coin existingCoin = coinRepository.findById(id).orElseThrow(()->new EntityNotFoundException("Coin not found"));
+        existingCoin.setCoin(dto.getCoin());
+        existingCoin.setWon(dto.getWon());
+        return coinRepository.save(existingCoin);
+    }
 }

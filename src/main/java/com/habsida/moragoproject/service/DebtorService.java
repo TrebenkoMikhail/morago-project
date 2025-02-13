@@ -20,7 +20,7 @@ public class DebtorService {
     private final DebtorRepository debtorRepository;
     private final UserService userService;
     private final UserRepository userRepository;
-    @Transactional
+    @Transactional(rollbackFor = RuntimeException.class)
     public void createDebtor(DepositDto depositDto){
         User user = userService.getCurrentUser().orElseThrow(()-> new UserNotFoundException("You are not authorized"));
         if (user.getIsDebtor()){
@@ -37,7 +37,7 @@ public class DebtorService {
         user.setBalance(user.getBalance().add(depositDto.getWon()));
         userRepository.save(user);
     }
-    @Transactional
+
     public void deleteDebtor(Long id){
         debtorRepository.deleteById(id);
     }
