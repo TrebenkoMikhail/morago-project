@@ -54,11 +54,13 @@ public class AdminController {
         List<User> allUsers = (List<User>) userService.getAllUsers(pageable);
         return ResponseEntity.ok(allUsers);
     }
+
     @GetMapping("/getUserById/{id}")
     public ResponseEntity<User> getUserById(@PathVariable Long id) {
         User user = userService.getUserById(id);
         return ResponseEntity.ok(user);
     }
+
     @GetMapping("/getUserByPhone/{phone}")
     public ResponseEntity<Optional<User>> getUserByPhone(@PathVariable String phone) {
         Optional<User> user = userService.getUserByPhone(phone);
