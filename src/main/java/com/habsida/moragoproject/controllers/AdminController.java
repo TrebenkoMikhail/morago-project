@@ -36,7 +36,6 @@ public class AdminController {
     private final NotificationService notificationService;
     private final RatingService ratingService;
     private final ThemeService themeService;
-    private final UserRepository userRepository;
     private final UserProfileService userProfileService;
 
     @GetMapping("/home")
