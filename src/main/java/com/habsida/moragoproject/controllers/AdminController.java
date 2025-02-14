@@ -59,7 +59,6 @@ public class AdminController {
         User user = userService.getUserById(id);
         return ResponseEntity.ok(user);
     }
-
     @GetMapping("/getUserByPhone/{phone}")
     public ResponseEntity<Optional<User>> getUserByPhone(@PathVariable String phone) {
         Optional<User> user = userService.getUserByPhone(phone);
