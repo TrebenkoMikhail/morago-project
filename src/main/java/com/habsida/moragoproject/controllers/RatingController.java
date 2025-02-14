@@ -1,12 +1,9 @@
 package com.habsida.moragoproject.controllers;
 
-import com.habsida.moragoproject.dtos.RatingDto;
 import com.habsida.moragoproject.models.entities.Rating;
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.service.RatingService;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
