@@ -24,9 +24,8 @@ public class UserController {
     }
 
     @GetMapping
-    public ResponseEntity<PageDto<User>> getAllUsers(@RequestParam(defaultValue = "0") int page,
-                                                     @RequestParam(defaultValue = "10") int size) {
-        Pageable pageable = PageRequest.of(page, size);
+    public ResponseEntity<PageDto<User>> getAllUsers(PageDto<?> dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
         return new ResponseEntity<>(userService.getAllUsers(pageable), HttpStatus.OK);
     }
 

@@ -6,7 +6,6 @@ import com.habsida.moragoproject.repository.FileRepository;
 import com.habsida.moragoproject.utils.FileHandler;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -24,7 +23,7 @@ public class FileService {
 
     private final FileRepository fileRepository;
 
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional
     public File uploadFile(MultipartFile multipartFile) {
         String filePath = FileHandler.saveFile(multipartFile);
         File fileEntity = new File();
@@ -34,7 +33,7 @@ public class FileService {
         return fileRepository.save(fileEntity);
     }
 
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional
     public File uploadFileToS3(MultipartFile multipartFile) {
         String fileUrl = FileHandler.uploadToS3(multipartFile);
         File fileEntity = new File();
@@ -44,21 +43,31 @@ public class FileService {
         return fileRepository.save(fileEntity);
     }
 
-    @Transactional(readOnly = true)
     public File findById(Long id) {
         return fileRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("File not found with id: " + id));
     }
 
-    @Transactional(readOnly = true)
     public List<File> findAll() {
         return fileRepository.findAll();
     }
 
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional
     public File updateFile(FileDto fileDto) {
-        File file = findById(fileDto.getId());
-        java.io.File uploadDirectory = getFile(file);
+        File file = findById(fileDto.getId());  // Используем ID из DTO
+        String filePath = file.getPath();
+
+        java.io.File oldFile = new java.io.File(filePath);
+        if (!oldFile.exists()) {
+            throw new IllegalArgumentException("File to update does not exist on disk");
+        }
+        oldFile.delete();
+
+        String uploadDir = "./uploads";
+        java.io.File uploadDirectory = new java.io.File(uploadDir);
+        if (!uploadDirectory.exists() && !uploadDirectory.mkdirs()) {
+            throw new RuntimeException("Failed to create upload directory: " + uploadDir);
+        }
 
         String originalFileName = fileDto.getOriginalTitle();
         if (originalFileName == null || !originalFileName.contains(".")) {
@@ -79,25 +88,8 @@ public class FileService {
         return fileRepository.save(file);
     }
 
-    private static java.io.File getFile(File file) {
-        String filePath = file.getPath();
 
-        java.io.File oldFile = new java.io.File(filePath);
-        if (!oldFile.exists()) {
-            throw new IllegalArgumentException("File to update does not exist on disk");
-        }
-        oldFile.delete();
-
-        String uploadDir = "./uploads";
-        java.io.File uploadDirectory = new java.io.File(uploadDir);
-        if (!uploadDirectory.exists() && !uploadDirectory.mkdirs()) {
-            throw new RuntimeException("Failed to create upload directory: " + uploadDir);
-        }
-        return uploadDirectory;
-    }
-
-
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional
     public File updateFileOnS3(Long id, MultipartFile newFile) {
         File file = findById(id);
         String oldFileUrl = file.getPath();
@@ -111,14 +103,14 @@ public class FileService {
         return fileRepository.save(file);
     }
 
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional
     public void delete(Long id) {
         File file = findById(id);
         FileHandler.deleteFile(file.getPath());
         fileRepository.deleteById(id);
     }
 
-    @Transactional(rollbackFor = Exception.class)
+    @Transactional
     public void deleteFromS3(Long id) {
         File file = findById(id);
         String fileUrl = file.getPath();

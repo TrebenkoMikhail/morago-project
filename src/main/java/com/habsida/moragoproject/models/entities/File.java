@@ -1,5 +1,6 @@
 package com.habsida.moragoproject.models.entities;
 
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -32,17 +33,16 @@ public class File {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    @Column(name = "updated_at")
+    @Column(name="updated_at")
     private Instant updatedAt;
-
     @PrePersist
     public void prePersist() {
         this.createdAt = Instant.now();
     }
-
     @PreUpdate
-    public void preUpdate() {
+    public void preUpdate () {
 
         this.updatedAt = Instant.now();
     }
+
 }

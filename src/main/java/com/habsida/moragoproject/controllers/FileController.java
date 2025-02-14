@@ -4,7 +4,6 @@ import com.habsida.moragoproject.dtos.FileDto;
 import com.habsida.moragoproject.models.entities.File;
 import com.habsida.moragoproject.service.FileService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -17,7 +16,6 @@ public class FileController {
 
     private final FileService fileService;
 
-    @GetMapping
     public List<File> getAllFiles() {
         return fileService.findAll();
     }
@@ -41,4 +39,6 @@ public class FileController {
     public void deleteFileById(@PathVariable Long id) {
         fileService.delete(id);
     }
+
+
 }
