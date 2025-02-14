@@ -12,7 +12,7 @@ import com.habsida.moragoproject.service.AuthService;
 import com.habsida.moragoproject.service.TranslatorProfileService;
 import com.habsida.moragoproject.service.UserDetailsServiceImpl;
 import com.habsida.moragoproject.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -25,6 +25,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/admin")
 public class AdminController {
@@ -33,15 +34,6 @@ public class AdminController {
     private final TranslatorProfileService translatorProfileService;
     private final AuthService authService;
     private final RoleRepository roleRepository;
-
-    @Autowired
-    public AdminController(UserService userService, UserDetailsServiceImpl userDetailsService, TranslatorProfileService translatorProfileService, AuthService authService, RoleRepository roleRepository) {
-        this.userService = userService;
-        this.userDetailsService = userDetailsService;
-        this.translatorProfileService = translatorProfileService;
-        this.authService = authService;
-        this.roleRepository = roleRepository;
-    }
 
     @GetMapping("/home")
     public ResponseEntity<?> getAdminHomePage(Authentication authentication) {

@@ -4,6 +4,7 @@ import com.habsida.moragoproject.dtos.CoinDto;
 import com.habsida.moragoproject.models.entities.Coin;
 import com.habsida.moragoproject.service.CoinService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,7 +25,7 @@ public class CoinController {
 
     @GetMapping("/getAllCoins")
     public ResponseEntity<List<Coin>> getAllCoins() {
-        List<Coin> allCoins = coinService.getAllCoins();
+        List<Coin> allCoins = coinService.getAllCoin();
         return ResponseEntity.ok(allCoins);
     }
 

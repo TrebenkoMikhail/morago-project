@@ -1,14 +1,18 @@
+
 package com.habsida.moragoproject.service;
 
+import com.habsida.moragoproject.exceptions.FileDeleteException;
+import com.habsida.moragoproject.exceptions.FileNotFoundException;
+import com.habsida.moragoproject.exceptions.FileUploadException;
 import com.habsida.moragoproject.models.entities.File;
 import com.habsida.moragoproject.repository.FileRepository;
 import com.habsida.moragoproject.utils.FileHandler;
-import com.amazonaws.services.s3.AmazonS3;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -17,56 +21,71 @@ public class FileService {
 
     private final FileRepository fileRepository;
     private final FileHandler fileHandler;
-    private final AmazonS3 amazonS3;
-    private final String s3BucketUrl;
 
     @Transactional
     public File uploadFile(MultipartFile multipartFile, boolean useS3) {
-        String filePath = useS3 ? uploadToS3(multipartFile) : saveFileLocally(multipartFile);
+        validateFile(multipartFile);
+
+        String filePath = handleFileUpload(multipartFile, useS3);
         File fileEntity = new File(multipartFile.getOriginalFilename(), multipartFile.getContentType(), filePath);
         return fileRepository.save(fileEntity);
     }
 
-    private String uploadToS3(MultipartFile multipartFile) {
-        try {
-            String fileName = fileHandler.uploadToS3(multipartFile);
-            return s3BucketUrl + fileName;
-        } catch (Exception e) {
-            throw new RuntimeException("Error uploading file to S3", e);
+    private void validateFile(MultipartFile multipartFile) {
+        if (multipartFile.isEmpty()) {
+            throw new FileUploadException("File is empty");
         }
     }
 
-    private String saveFileLocally(MultipartFile multipartFile) {
+    private String handleFileUpload(MultipartFile multipartFile, boolean useS3) {
         try {
-            return fileHandler.saveFileLocally(multipartFile);
+            if (useS3) {
+                return fileHandler.uploadToS3(multipartFile);
+            } else {
+                return fileHandler.saveFileLocally(multipartFile);
+            }
         } catch (Exception e) {
-            throw new RuntimeException("Error saving file locally", e);
+            throw new FileUploadException("Error uploading file", e);
         }
     }
 
     public File findById(Long id) {
         return fileRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("File not found with id: " + id));
+                .orElseThrow(() -> new FileNotFoundException("File not found with id: " + id));
     }
 
     public List<File> findAll() {
         return fileRepository.findAll();
     }
 
-    @Transactional
+    @Transactional(rollbackFor = RuntimeException.class)
     public File updateFile(Long id, MultipartFile newFile, boolean useS3) {
         File file = findById(id);
-        fileHandler.deleteFile(file.getPath(), useS3);
-        String newFilePath = useS3 ? uploadToS3(newFile) : saveFileLocally(newFile);  // Загрузка нового файла
+        String newFilePath = handleFileUpload(newFile, useS3);
+        deleteFile(file, useS3);
         file.setPath(newFilePath);
         file.setOriginalTitle(newFile.getOriginalFilename());
+        file.setUpdatedAt(Instant.now());
         return fileRepository.save(file);
     }
 
-    @Transactional
+    private void deleteFile(File file, boolean useS3) {
+        try {
+            if (useS3) {
+                fileHandler.deleteFromS3(file.getPath());
+            } else {
+                fileHandler.deleteFromLocal(file.getPath());
+            }
+        } catch (Exception e) {
+            throw new FileDeleteException("Error deleting file", e);
+        }
+    }
+
+    @Transactional(rollbackFor = RuntimeException.class)
     public void delete(Long id, boolean useS3) {
         File file = findById(id);
-        fileHandler.deleteFile(file.getPath(), useS3);
+        deleteFile(file, useS3);
         fileRepository.deleteById(id);
     }
 }
+

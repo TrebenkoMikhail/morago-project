@@ -1,10 +1,8 @@
 package com.habsida.moragoproject.data;
 
-import com.habsida.moragoproject.models.entities.Language;
 import com.habsida.moragoproject.models.entities.Role;
 import com.habsida.moragoproject.models.entities.Theme;
 import com.habsida.moragoproject.models.enums.ECategory;
-import com.habsida.moragoproject.models.enums.ELanguage;
 import com.habsida.moragoproject.models.enums.ERole;
 import com.habsida.moragoproject.repository.LanguageRepository;
 import com.habsida.moragoproject.repository.RoleRepository;
@@ -35,9 +33,6 @@ public class DataLoader implements CommandLineRunner {
             createThemes();
         }
 
-        if (languageRepository.count() == 0) {
-            createLanguages();
-        }
     }
 
     private void createRoles() {
@@ -136,30 +131,4 @@ public class DataLoader implements CommandLineRunner {
                 .build());
     }
 
-    private void createLanguages() {
-        Language russian = new Language();
-        russian.setName(ELanguage.RUSSIAN);
-        russian.setCreatedAt(Instant.now());
-        languageRepository.save(russian);
-
-        Language kazakh = new Language();
-        kazakh.setName(ELanguage.KAZAKH);
-        kazakh.setCreatedAt(Instant.now());
-        languageRepository.save(kazakh);
-
-        Language uzbek = new Language();
-        uzbek.setName(ELanguage.UZBEK);
-        uzbek.setCreatedAt(Instant.now());
-        languageRepository.save(uzbek);
-
-        Language english = new Language();
-        english.setName(ELanguage.ENGLISH);
-        english.setCreatedAt(Instant.now());
-        languageRepository.save(english);
-
-        Language tajik = new Language();
-        tajik.setName(ELanguage.TAJIK);
-        tajik.setCreatedAt(Instant.now());
-        languageRepository.save(tajik);
-    }
 }

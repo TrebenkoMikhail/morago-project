@@ -9,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.Optional;
 
 @Service
@@ -26,6 +28,7 @@ public class LanguageService {
                 .orElseThrow(() -> new EntityNotFoundException("language with ID " + id + " not found"));
     }
 
+    @Transactional
     public Language createLanguage(Language language) {
         if (language.getName() != null) {
             Optional<Language> existingLanguage = languageRepository.findByName(language.getName());
@@ -38,6 +41,7 @@ public class LanguageService {
         throw new IllegalArgumentException("Language name cannot be null");
     }
 
+    @Transactional(rollbackFor=RuntimeException.class)
     public Language updateLanguage(Long id, LanguageDto languageDto) {
         Language languageToUpdate = getLanguageById(id);
 if (languageDto.getName() != null) {
@@ -45,6 +49,7 @@ if (languageDto.getName() != null) {
 }
         return languageRepository.save(languageToUpdate);
     }
+    @Transactional(rollbackFor=RuntimeException.class)
     public void deleteLanguage(Long id) {
         languageRepository.deleteById(id);
     }
