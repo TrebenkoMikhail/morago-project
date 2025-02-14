@@ -18,7 +18,7 @@ public class LanguageController {
 
     @GetMapping
     public PageDto<Language> getAllLanguages(PageDto<?> dto) {
-        Pageable pageable = PageRequest.of(dto.getPage(),dto.getSize());
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
         return languageService.getAllLanguages(pageable);
     }
 
