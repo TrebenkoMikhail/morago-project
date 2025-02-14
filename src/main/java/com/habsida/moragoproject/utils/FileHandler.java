@@ -17,7 +17,7 @@ import java.util.UUID;
 public class FileHandler {
 
     @Value("${file.upload-dir}")
-    private String uploadDir;
+    private static String uploadDir;
 
     private final AmazonS3 amazonS3;
     private final String s3BucketName;
@@ -51,7 +51,7 @@ public class FileHandler {
         return "https://" + s3BucketName + ".s3." + region + ".amazonaws.com/" + fileName;
     }
 
-    public void deleteFromLocal(String filePath) {
+    public static void deleteFromLocal(String filePath) {
         Path path = Paths.get(uploadDir).resolve(filePath);
         try {
             Files.deleteIfExists(path);
@@ -64,11 +64,11 @@ public class FileHandler {
         amazonS3.deleteObject(new DeleteObjectRequest(s3BucketName, filePath));
     }
 
-    private String generateFileName(MultipartFile file) {
+    private static String generateFileName(MultipartFile file) {
         return UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
     }
 
-    private void createDirectoryIfNotExists(Path path) throws IOException {
+    private static void createDirectoryIfNotExists(Path path) throws IOException {
         if (!Files.exists(path)) {
             Files.createDirectories(path);
         }
