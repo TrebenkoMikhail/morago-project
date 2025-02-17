@@ -39,6 +39,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final UserProfileRepository userProfileRepository;
     private final RoleRepository roleRepository;
+
     @Transactional
     public JwtResponse createAuthToken(JwtRequest authRequest) {
         authenticationManager.authenticate(
@@ -48,16 +49,17 @@ public class AuthService {
         String token = jwtTokenUtils.generateToken(userDetails);
         return new JwtResponse(token);
     }
+
     @Transactional
     public void registerTranslator(RegistrationUserDto registrationUserDto) {
         if (!registrationUserDto.getPassword().equals(registrationUserDto.getConfirmPassword())) {
             throw new InvalidPasswordException("Passwords does not match");
         }
         if (userService.getUserByPhone(registrationUserDto.getPhone()).isPresent()) {
-            throw new UserAlreadyExistsException ("Phone already exists");
+            throw new UserAlreadyExistsException("Phone already exists");
         }
 
-        Optional<Role> role = roleRepository.findByName(ERole.ROLE_USER);
+        Optional<Role> role = roleRepository.findByName(ERole.ROLE_TRANSLATOR);
         Role userRole = role.orElseThrow(() -> new RuntimeException("Role not found"));
         Set<Role> roles = new HashSet<>();
         roles.add(userRole);
@@ -76,6 +78,7 @@ public class AuthService {
         newUser.setTranslatorProfiles(translatorProfile);
         userRepository.save(newUser);
     }
+
     @Transactional
     public void registerUser(RegistrationUserDto registrationUserDto) {
         if (!registrationUserDto.getPassword().equals(registrationUserDto.getConfirmPassword())) {

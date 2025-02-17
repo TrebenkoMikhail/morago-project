@@ -47,7 +47,7 @@ public class TranslatorProfileService {
 
         return translatorProfileRepository.save(translatorProfile);
     }
-    @Transactional
+    @Transactional(rollbackFor = RuntimeException.class)
     public TranslatorProfile update(Long id, TranslatorProfileDto translatorProfileDto) {
         TranslatorProfile existingTranslatorProfile = translatorProfileRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found"));
 
@@ -61,7 +61,7 @@ public class TranslatorProfileService {
 
         return translatorProfileRepository.save(existingTranslatorProfile);
     }
-    @Transactional
+    @Transactional(rollbackFor = RuntimeException.class)
     public void deleteById(Long id) {
         translatorProfileRepository.deleteById(id);
     }

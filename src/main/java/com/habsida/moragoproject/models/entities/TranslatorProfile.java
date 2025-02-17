@@ -40,17 +40,6 @@ public class TranslatorProfile {
     @Column(name = "updated_at")
     private Instant updatedAt;
 
-    @PrePersist
-    public void prePersist() {
-        this.createdAt = Instant.now();
-    }
-
-    @PreUpdate
-    public void preUpdate() {
-
-        this.updatedAt = Instant.now();
-    }
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
@@ -64,11 +53,20 @@ public class TranslatorProfile {
     )
     private Set<Theme> themes;
 
-
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "translator_languages",
             joinColumns = @JoinColumn(name = "translator_profile_id", referencedColumnName = "id"),
             inverseJoinColumns = @JoinColumn(name = "language_id", referencedColumnName = "id")
     )
     private Set<Language> languages;
+
+    @PrePersist
+    public void prePersist() {
+        this.createdAt = Instant.now();
+    }
+
+    @PreUpdate
+    public void preUpdate() {
+        this.updatedAt = Instant.now();
+    }
 }
