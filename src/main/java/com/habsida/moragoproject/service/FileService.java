@@ -1,27 +1,19 @@
+
 package com.habsida.moragoproject.service;
 
-import com.habsida.moragoproject.dtos.FileDto;
+import com.habsida.moragoproject.exceptions.FileDeleteException;
+import com.habsida.moragoproject.exceptions.FileNotFoundException;
+import com.habsida.moragoproject.exceptions.FileUploadException;
 import com.habsida.moragoproject.models.entities.File;
 import com.habsida.moragoproject.repository.FileRepository;
 import com.habsida.moragoproject.utils.FileHandler;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.io.FilenameUtils;
-import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
 
-import java.io.BufferedOutputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.net.URI;
-import java.net.URISyntaxException;
+import java.time.Instant;
 import java.util.List;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -30,103 +22,70 @@ public class FileService {
     private final FileRepository fileRepository;
     private final FileHandler fileHandler;
 
-    private File createFileEntity(String originalTitle, String type, String path) {
-        File fileEntity = new File();
-        fileEntity.setOriginalTitle(originalTitle);
-        fileEntity.setType(type);
-        fileEntity.setPath(path);
+    @Transactional
+    public File uploadFile(MultipartFile multipartFile, boolean useS3) {
+        validateFile(multipartFile);
+
+        String filePath = handleFileUpload(multipartFile, useS3);
+        File fileEntity = new File(multipartFile.getOriginalFilename(), multipartFile.getContentType(), filePath);
         return fileRepository.save(fileEntity);
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public File uploadFile(MultipartFile multipartFile) throws IOException {
-        String filePath = fileHandler.saveFileLocally(multipartFile);
-        return createFileEntity(multipartFile.getOriginalFilename(), multipartFile.getContentType(), filePath);
+    private void validateFile(MultipartFile multipartFile) {
+        if (multipartFile.isEmpty()) {
+            throw new FileUploadException("File is empty");
+        }
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public File uploadFileToS3(MultipartFile multipartFile) throws IOException {
-        String fileUrl = fileHandler.uploadToS3(multipartFile);
-        return createFileEntity(multipartFile.getOriginalFilename(), multipartFile.getContentType(), fileUrl);
+    private String handleFileUpload(MultipartFile multipartFile, boolean useS3) {
+        try {
+            if (useS3) {
+                return fileHandler.uploadToS3(multipartFile);
+            } else {
+                return fileHandler.saveFileLocally(multipartFile);
+            }
+        } catch (Exception e) {
+            throw new FileUploadException("Error uploading file", e);
+        }
     }
 
-    @Transactional(readOnly = true)
     public File findById(Long id) {
         return fileRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "File not found with id: " + id));
+                .orElseThrow(() -> new FileNotFoundException("File not found with id: " + id));
     }
 
-    @Transactional(readOnly = true)
     public List<File> findAll() {
         return fileRepository.findAll();
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public File updateFile(FileDto fileDto) {
-        File file = findById(fileDto.getId());
-        java.io.File uploadDirectory = getUploadDirectory();
-
-        String originalFileName = fileDto.getOriginalTitle();
-        String fileExtension = FilenameUtils.getExtension(originalFileName);
-        if (fileExtension.isEmpty()) {
-            throw new IllegalArgumentException("Invalid file name: no extension found");
-        }
-
-        String uniqueFileName = UUID.randomUUID() + "." + fileExtension;
-        java.io.File savedFile = new java.io.File(uploadDirectory, uniqueFileName);
-
-        try (OutputStream os = new BufferedOutputStream(new FileOutputStream(savedFile))) {
-            os.write(fileDto.getFileBytes());
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to upload file", e);
-        }
-
-        new java.io.File(file.getPath()).delete();
-
-        file.setOriginalTitle(originalFileName);
-        file.setPath(savedFile.getAbsolutePath());
-        return fileRepository.save(file);
-    }
-
-    private static java.io.File getUploadDirectory() {
-        String uploadDir = "./uploads";
-        java.io.File uploadDirectory = new java.io.File(uploadDir);
-        if (!uploadDirectory.exists() && !uploadDirectory.mkdirs()) {
-            throw new RuntimeException("Failed to create upload directory: " + uploadDir);
-        }
-        return uploadDirectory;
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public File updateFileOnS3(Long id, MultipartFile newFile) throws IOException, URISyntaxException {
+    @Transactional(rollbackFor = RuntimeException.class)
+    public File updateFile(Long id, MultipartFile newFile, boolean useS3) {
         File file = findById(id);
-        String oldFileUrl = file.getPath();
-
-        String newFileUrl = fileHandler.uploadToS3(newFile);
-
-        String fileKey = new URI(oldFileUrl).getPath().substring(oldFileUrl.lastIndexOf("/") + 1);
-        fileHandler.deleteFromS3(fileKey);
-
-        file.setPath(newFileUrl);
+        String newFilePath = handleFileUpload(newFile, useS3);
+        deleteFile(file, useS3);
+        file.setPath(newFilePath);
         file.setOriginalTitle(newFile.getOriginalFilename());
+        file.setUpdatedAt(Instant.now());
         return fileRepository.save(file);
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public void delete(Long id) {
-        File file = findById(id);
-        FileHandler.deleteFromLocal(file.getPath());
-        fileRepository.deleteById(id);
+    private void deleteFile(File file, boolean useS3) {
+        try {
+            if (useS3) {
+                fileHandler.deleteFromS3(file.getPath());
+            } else {
+                fileHandler.deleteFromLocal(file.getPath());
+            }
+        } catch (Exception e) {
+            throw new FileDeleteException("Error deleting file", e);
+        }
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteFromS3(Long id) throws URISyntaxException {
+    @Transactional(rollbackFor = RuntimeException.class)
+    public void delete(Long id, boolean useS3) {
         File file = findById(id);
-        String fileUrl = file.getPath();
-
-        String fileKey = new URI(fileUrl).getPath().substring(fileUrl.lastIndexOf("/") + 1);
-        fileHandler.deleteFromS3(fileKey);
-
+        deleteFile(file, useS3);
         fileRepository.deleteById(id);
     }
 }
+
