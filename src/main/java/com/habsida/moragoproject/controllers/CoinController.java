@@ -1,10 +1,8 @@
 package com.habsida.moragoproject.controllers;
 
-import com.habsida.moragoproject.dtos.CoinDto;
 import com.habsida.moragoproject.models.entities.Coin;
 import com.habsida.moragoproject.service.CoinService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
