@@ -1,9 +1,7 @@
 package com.habsida.moragoproject.models.entities;
 
-
 import jakarta.persistence.*;
 import lombok.*;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Set;

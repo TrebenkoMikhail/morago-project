@@ -1,4 +1,5 @@
 package com.habsida.moragoproject.controllers;
+
 import com.habsida.moragoproject.dtos.LanguageDto;
 import com.habsida.moragoproject.dtos.PageDto;
 import com.habsida.moragoproject.models.entities.Language;
@@ -16,9 +17,8 @@ public class LanguageController {
     private final LanguageService languageService;
 
     @GetMapping
-    public PageDto<Language> getAllLanguages(@RequestParam(defaultValue = "0") int page,
-                                             @RequestParam(defaultValue = "10") int size) {
-        Pageable pageable = PageRequest.of(page, size);
+    public PageDto<Language> getAllLanguages(PageDto<?> dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
         return languageService.getAllLanguages(pageable);
     }
 

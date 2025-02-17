@@ -1,6 +1,7 @@
 package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.dtos.PageDto;
+import com.habsida.moragoproject.dtos.UserDto;
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -19,8 +20,7 @@ public class UserService {
 
     private final UserRepository userRepository;
 
-
-    @Transactional
+    @Transactional(rollbackFor = RuntimeException.class)
     public User updateUser(Long id, User updateUser) {
         User existingUser = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found"));
         if (updateUser.getFirstName() != null) {
@@ -32,7 +32,6 @@ public class UserService {
         return userRepository.save(existingUser);
     }
 
-
     @Transactional
     public Optional<User> getCurrentUser() {
         String phone = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -41,7 +40,6 @@ public class UserService {
 
     @Transactional
     public void deleteUser(Long id) {
-
         userRepository.deleteById(id);
     }
 
@@ -60,5 +58,13 @@ public class UserService {
     public Optional<User> getUserByPhone(String phone) {
         return userRepository.findByPhone(phone);
     }
-
+    @Transactional(rollbackFor = RuntimeException.class)
+    public User createUser(UserDto userDto) {
+        User user = new User();
+        user.setFirstName(userDto.getLastName());
+        user.setLastName(userDto.getLastName());
+        user.setPhone(userDto.getPhone());
+        user.setPassword(userDto.getPassword());
+        return userRepository.save(user);
+    }
 }

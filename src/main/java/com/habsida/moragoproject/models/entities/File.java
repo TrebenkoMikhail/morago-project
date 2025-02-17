@@ -17,6 +17,7 @@ import java.time.Instant;
 @AllArgsConstructor
 public class File {
 
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -36,10 +37,10 @@ public class File {
     @Column(name = "updated_at")
     private Instant updatedAt;
 
-    public File(String originalTitle, String type, String path) {
-        this.originalTitle = originalTitle;
-        this.type = type;
-        this.path = path;
+    public File(String originalFilename, String contentType, String filePath) {
+        this.originalTitle = originalFilename;
+        this.path = filePath;
+        this.type = contentType;
     }
 
     @PrePersist

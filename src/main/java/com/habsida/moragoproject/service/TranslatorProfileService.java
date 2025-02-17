@@ -5,7 +5,6 @@ import com.habsida.moragoproject.dtos.TranslatorProfileDto;
 import com.habsida.moragoproject.models.entities.Language;
 import com.habsida.moragoproject.models.entities.Theme;
 import com.habsida.moragoproject.models.entities.TranslatorProfile;
-import com.habsida.moragoproject.models.enums.ELanguage;
 import com.habsida.moragoproject.repository.LanguageRepository;
 import com.habsida.moragoproject.repository.ThemeRepository;
 import com.habsida.moragoproject.repository.TranslatorProfileRepository;
@@ -81,11 +80,8 @@ public class TranslatorProfileService {
     private Set<Language> getLanguagesFromDto(List<String> languages) {
         if (languages != null && !languages.isEmpty()) {
             return languages.stream()
-                    .map(languageName -> {
-                        ELanguage eLanguage = ELanguage.valueOf(languageName);
-                        return languageRepository.findByName(eLanguage)
-                                .orElseThrow(() -> new EntityNotFoundException("Language not found: " + eLanguage));
-                    })
+                    .map(languageName -> languageRepository.findByName(languageName)
+                            .orElseThrow(() -> new EntityNotFoundException("Language not found: " + languageName)))
                     .collect(Collectors.toSet());
         }
         return new HashSet<>();
@@ -100,5 +96,9 @@ public class TranslatorProfileService {
             return themeSet;
         }
         return new HashSet<>();
+    }
+
+    public Optional<TranslatorProfile> getTranslatorById(Long id) {
+        return translatorProfileRepository.findById(id);
     }
 }

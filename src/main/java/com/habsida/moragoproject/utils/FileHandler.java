@@ -1,27 +1,34 @@
+
+
 package com.habsida.moragoproject.utils;
 
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.model.DeleteObjectRequest;
 import com.amazonaws.services.s3.model.PutObjectRequest;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.UUID;
 
-@Service
+@Component
 public class FileHandler {
 
     @Value("${file.upload-dir}")
-    private String uploadDir;
+    private static String uploadDir;
 
     private final AmazonS3 amazonS3;
     private final String s3BucketName;
+
+    @Value("${aws.s3.region}")
+    private String region;
+
+    @Value("${aws.s3.bucket-name}")
+    private String bucketName;
 
     public FileHandler(AmazonS3 amazonS3, @Value("${aws.s3.bucket-name}") String s3BucketName) {
         this.amazonS3 = amazonS3;
@@ -38,26 +45,15 @@ public class FileHandler {
         return fileName;
     }
 
-    public String uploadToS3(MultipartFile file) {
+    public String uploadToS3(MultipartFile file) throws IOException {
         String fileName = generateFileName(file);
-        try {
-            File tempFile = createTempFile(file, fileName);
-            amazonS3.putObject(new PutObjectRequest(s3BucketName, fileName, tempFile));
-            return fileName;
-        } catch (IOException e) {
-            throw new RuntimeException("Error uploading file to S3", e);
+        try (InputStream inputStream = file.getInputStream()) {
+            amazonS3.putObject(new PutObjectRequest(s3BucketName, fileName, inputStream, null));
         }
+        return "https://" + s3BucketName + ".s3." + region + ".amazonaws.com/" + fileName;
     }
 
-    public void deleteFile(String filePath, boolean useS3) {
-        if (useS3) {
-            deleteFromS3(filePath);
-        } else {
-            deleteFromLocal(filePath);
-        }
-    }
-
-    private void deleteFromLocal(String filePath) {
+    public static void deleteFromLocal(String filePath) {
         Path path = Paths.get(uploadDir).resolve(filePath);
         try {
             Files.deleteIfExists(path);
@@ -66,38 +62,18 @@ public class FileHandler {
         }
     }
 
-    private void deleteFromS3(String filePath) {
+    public void deleteFromS3(String filePath) {
         amazonS3.deleteObject(new DeleteObjectRequest(s3BucketName, filePath));
     }
 
-    private String generateFileName(MultipartFile file) {
+    private static String generateFileName(MultipartFile file) {
         return UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
     }
 
-    private File createTempFile(MultipartFile file, String fileName) throws IOException {
-        File tempFile = File.createTempFile("upload", fileName);
-        file.transferTo(tempFile);
-        return tempFile;
-    }
-
-    private void createDirectoryIfNotExists(Path path) throws IOException {
+    private static void createDirectoryIfNotExists(Path path) throws IOException {
         if (!Files.exists(path)) {
             Files.createDirectories(path);
         }
     }
-
-    public String updateFile(Long id, MultipartFile newFile, String oldFilePath, boolean useS3) throws IOException {
-        deleteFile(oldFilePath, useS3);
-        return useS3 ? uploadToS3(newFile) : saveFileLocally(newFile);
-    }
-
-    public byte[] readFile(String fileName) throws IOException {
-        Path filePath = Paths.get(uploadDir).resolve(fileName);
-        return Files.readAllBytes(filePath);
-    }
-
-    public boolean isFileExists(String fileName) {
-        Path filePath = Paths.get(uploadDir).resolve(fileName);
-        return Files.exists(filePath);
-    }
 }
+

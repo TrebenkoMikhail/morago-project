@@ -12,6 +12,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -49,4 +51,15 @@ public class RatingService {
         ratingRepository.deleteById(id);
     }
 
+    public Optional<Rating> getRatingById(Long id) {
+        return ratingRepository.findById(id);
+    }
+
+    public Optional<Rating> getRatingByUser(User user) {
+        return ratingRepository.findByWhoUser(user);
+    }
+
+    public List<Rating> getAllRating() {
+        return ratingRepository.findAll();
+    }
 }

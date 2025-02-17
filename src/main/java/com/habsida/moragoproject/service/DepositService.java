@@ -65,7 +65,7 @@ public class DepositService {
         return depositRepository.findByUser(user);
     }
     @Transactional
-    public void saveDeposit(DepositDto depositDto, User user) {
+    public Deposit saveDeposit(DepositDto depositDto, User user) {
         Deposit deposit = new Deposit();
         deposit.setWon(depositDto.getWon());
         deposit.setCoin(depositDto.getWon());
@@ -74,6 +74,7 @@ public class DepositService {
         deposit.setEDepositStatus(EDepositStatus.WAITING);
         deposit.setUser(user);
         depositRepository.save(deposit);
+        return deposit;
     }
 
 }
