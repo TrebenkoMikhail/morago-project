@@ -97,4 +97,8 @@ public class TranslatorProfileService {
         }
         return new HashSet<>();
     }
+
+    public Optional<TranslatorProfile> getTranslatorById(Long id) {
+        return translatorProfileRepository.findById(id);
+    }
 }

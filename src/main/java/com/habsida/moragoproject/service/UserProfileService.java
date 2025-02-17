@@ -14,32 +14,42 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class UserProfileService {
     private final UserProfileRepository userProfileRepository;
     private final UserRepository userRepository;
 
-    @Transactional
+    @Transactional(rollbackFor = RuntimeException.class)
     public UserProfile save(UserProfileDto userProfileDto) {
         UserProfile userProfile = new UserProfile();
         userProfile.setIsFreeCallMade(userProfileDto.getIsFreeCallMade());
         return userProfileRepository.save(userProfile);
     }
-    @Transactional
-    public void save(UserProfile userProfile){
-        userProfileRepository.save(userProfile);
-    }
+
     public Page<TranslatorProfile> getTranslators(FindTranslatorDto dto) {
         Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize()/*, Sort.by("rating").descending()*/);
         return userRepository.findTranslatorsByLanguageAndTheme(dto.getLanguage(), dto.getTheme(), pageable);
     }
 
+    @Transactional(rollbackFor = UserNotFoundException.class)
     public void deleteUser(long id) {
         userProfileRepository.deleteById(id);
     }
 
     public UserProfile getUserById(long id) {
         return userProfileRepository.findById(id).orElseThrow(()-> new UserNotFoundException("There is no user"));
+    }
+
+    public List<UserProfile> getAllUserProfiles() {
+        return userProfileRepository.findAll();
+    }
+
+    public UserProfile update(Long id, UserProfileDto userProfileDto) {
+        UserProfile userProfile = userProfileRepository.findById(id).orElseThrow(()-> new UserNotFoundException("There is no user"));
+        userProfile.setIsFreeCallMade(userProfileDto.getIsFreeCallMade());
+        return userProfileRepository.save(userProfile);
     }
 }

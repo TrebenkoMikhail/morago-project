@@ -21,7 +21,7 @@ public class DebtorService {
     private final UserService userService;
     private final UserRepository userRepository;
     @Transactional
-    public void createDebtor(DepositDto depositDto){
+    public Debtor createDebtor(DepositDto depositDto){
         User user = userService.getCurrentUser().orElseThrow(()-> new UserNotFoundException("You are not authorized"));
         if (user.getIsDebtor()){
             throw new RuntimeException("User is already debtor");
@@ -36,6 +36,7 @@ public class DebtorService {
         user.setIsDebtor(true);
         user.setBalance(user.getBalance().add(depositDto.getWon()));
         userRepository.save(user);
+        return debtor;
     }
     @Transactional
     public void deleteDebtor(Long id){

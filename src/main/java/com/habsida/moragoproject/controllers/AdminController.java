@@ -15,6 +15,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URISyntaxException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -98,7 +99,7 @@ public class AdminController {
 
     @PostMapping("/createUserProfile")
     public ResponseEntity<UserProfile> createUserProfile(@RequestBody UserProfileDto userProfileDto) {
-        return ResponseEntity.ok(userProfileService.create(userProfileDto));
+        return ResponseEntity.ok(userProfileService.save(userProfileDto));
     }
 
     @PostMapping("/updateUserProfileById/{id}")
@@ -203,8 +204,8 @@ public class AdminController {
     }
 
     @PostMapping("/createDeposit")
-    public ResponseEntity<Deposit> createDeposit(@RequestBody DepositDto depositDto) {
-        Deposit deposit = depositService.createDeposit(depositDto);
+    public ResponseEntity<?> createDeposit(@RequestBody DepositDto depositDto, User user) {
+        Deposit deposit = depositService.saveDeposit(depositDto, user);
         return ResponseEntity.ok(deposit);
     }
 
@@ -233,7 +234,7 @@ public class AdminController {
     }
 
     @DeleteMapping("/deleteFileById/{id}")
-    public ResponseEntity<?> deleteFileById(@PathVariable Long id) {
+    public ResponseEntity<?> deleteFileById(@PathVariable Long id) throws URISyntaxException {
         fileService.delete(id);
         fileService.deleteFromS3(id);
         return ResponseEntity.ok(Collections.singletonMap("message", "File deleted successfully"));

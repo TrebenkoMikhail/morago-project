@@ -41,7 +41,7 @@ public class CoinService {
         return coinRepository.findLastEntity();
     }
 
-    public Coin update(Long id, CoinDto dto) {
+    public Coin updateCoinById(Long id, CoinDto dto) {
         Coin existingCoin = coinRepository.findById(id).orElseThrow(()->new EntityNotFoundException("Coin not found"));
         existingCoin.setCoin(dto.getCoin());
         existingCoin.setWon(dto.getWon());
@@ -55,4 +55,5 @@ public class CoinService {
     public Optional<Coin> getCoinById(Long id) {
         return coinRepository.findById(id);
     }
+
 }

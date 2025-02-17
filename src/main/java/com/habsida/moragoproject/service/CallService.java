@@ -1,6 +1,7 @@
 package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.dtos.PageDto;
+import com.habsida.moragoproject.dtos.UserProfileDto;
 import com.habsida.moragoproject.exceptions.UserNotFoundException;
 import com.habsida.moragoproject.models.entities.*;
 import com.habsida.moragoproject.models.enums.ECallStatus;
@@ -65,7 +66,9 @@ public class CallService {
         } else {
             UserProfile userProfile = user.getUserProfile();
             userProfile.setIsFreeCallMade(true);
-            userProfileService.save(userProfile);
+            UserProfileDto userProfileDto = new UserProfileDto();
+            userProfileDto.setIsFreeCallMade(userProfile.getIsFreeCallMade());
+            userProfileService.save(userProfileDto);
         }
     }
     @Transactional
