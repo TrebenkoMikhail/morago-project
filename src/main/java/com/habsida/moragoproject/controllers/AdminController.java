@@ -4,7 +4,6 @@ import com.habsida.moragoproject.dtos.*;
 import com.habsida.moragoproject.models.entities.*;
 import com.habsida.moragoproject.models.enums.NotificationStatus;
 import com.habsida.moragoproject.repository.CallRepository;
-import com.habsida.moragoproject.repository.UserRepository;
 import com.habsida.moragoproject.service.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -15,7 +14,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.URISyntaxException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -234,9 +232,8 @@ public class AdminController {
     }
 
     @DeleteMapping("/deleteFileById/{id}")
-    public ResponseEntity<?> deleteFileById(@PathVariable Long id) throws URISyntaxException {
-        fileService.delete(id);
-        fileService.deleteFromS3(id);
+    public ResponseEntity<?> deleteFileById(@PathVariable Long id, boolean useS3) {
+        fileService.delete(id, useS3);
         return ResponseEntity.ok(Collections.singletonMap("message", "File deleted successfully"));
     }
 
