@@ -1,6 +1,7 @@
 package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.dtos.PageDto;
+import com.habsida.moragoproject.dtos.UserDto;
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -61,4 +62,11 @@ public class UserService {
         return userRepository.findByPhone(phone);
     }
 
+    public User createUser(UserDto userDto) {
+        User user = new User();
+        user.setFirstName(userDto.getLastName());
+        user.setLastName(userDto.getLastName());
+
+        return userRepository.save(user);
+    }
 }
