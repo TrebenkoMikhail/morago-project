@@ -17,7 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -28,7 +27,7 @@ public class CallService {
     private final UserProfileService userProfileService;
     private final UserRepository userRepository;
 
-    @Transactional
+    @Transactional(rollbackFor = RuntimeException.class)
     public Long createCall(String translatorPhone, String themeName){
         Call call = new Call();
         User caller = userService.getCurrentUser().orElseThrow(()->new UsernameNotFoundException("You are not authorized"));
@@ -46,7 +45,7 @@ public class CallService {
         callRepository.save(call);
         return call.getId();
     }
-    @Transactional
+    @Transactional(rollbackFor = RuntimeException.class)
     public void endCall(Long callId, int durationMin){
         Call call = callRepository.findById(callId).orElseThrow(()-> new RuntimeException("Something wrong"));
         User user = call.getCallerId();
@@ -71,10 +70,10 @@ public class CallService {
             userProfileService.save(userProfileDto);
         }
     }
-    @Transactional
     public void deleteCall(Long id) {
         callRepository.deleteById(id);
     }
+    @Transactional(readOnly = true)
     public PageDto<Call> getAllCall(Pageable pageable) {
         User user = userService.getCurrentUser().orElseThrow(()->new UserNotFoundException("You are not authorized"));
         Page page =  callRepository.findCalls(pageable, user.getId());

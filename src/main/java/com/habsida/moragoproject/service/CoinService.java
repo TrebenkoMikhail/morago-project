@@ -10,7 +10,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -48,8 +47,9 @@ public class CoinService {
         return coinRepository.save(existingCoin);
     }
 
-    public List<Coin> getAllCoins() {
-        return coinRepository.findAll();
+    public PageDto<Coin> getAllCoins(Pageable pageable) {
+        Page<Coin> coins = coinRepository.findAll(pageable);
+        return new PageDto<>(coins);
     }
 
     public Optional<Coin> getCoinById(Long id) {
