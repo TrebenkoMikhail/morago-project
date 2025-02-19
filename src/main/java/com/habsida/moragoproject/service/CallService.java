@@ -29,12 +29,12 @@ public class CallService {
     private final UserRepository userRepository;
 
     @Transactional
-    public Long createCall(String translatorPhone, String themeName){
+    public Long createCall(String translatorPhone, String themeName) {
         Call call = new Call();
-        User caller = userService.getCurrentUser().orElseThrow(()->new UsernameNotFoundException("You are not authorized"));
-        User recipient = userService.getUserByPhone(translatorPhone).orElseThrow(()-> new EntityNotFoundException("User not found"));
+        User caller = userService.getCurrentUser().orElseThrow(() -> new UsernameNotFoundException("You are not authorized"));
+        User recipient = userService.getUserByPhone(translatorPhone).orElseThrow(() -> new EntityNotFoundException("User not found"));
         Theme theme = themeService.getThemeByName(themeName);
-        if (caller.getBalance().compareTo(theme.getPrice())<0) {
+        if (caller.getBalance().compareTo(theme.getPrice()) < 0) {
             throw new RuntimeException("Please, top up your balance");
         }
         call.setStatus(ECallStatus.RINGING);
@@ -46,9 +46,10 @@ public class CallService {
         callRepository.save(call);
         return call.getId();
     }
+
     @Transactional
-    public void endCall(Long callId, int durationMin){
-        Call call = callRepository.findById(callId).orElseThrow(()-> new RuntimeException("Something wrong"));
+    public void endCall(Long callId, int durationMin) {
+        Call call = callRepository.findById(callId).orElseThrow(() -> new RuntimeException("Something wrong"));
         User user = call.getCallerId();
         call.setEndCall(true);
         call.setDuration(durationMin);
@@ -60,7 +61,7 @@ public class CallService {
         BigDecimal balance = user.getBalance().subtract(sum.add(commission));
         callRepository.save(call);
 
-        if (user.getUserProfile().getIsFreeCallMade()){
+        if (user.getUserProfile().getIsFreeCallMade()) {
             user.setBalance(balance);
             userRepository.save(user);
         } else {
@@ -71,13 +72,15 @@ public class CallService {
             userProfileService.save(userProfileDto);
         }
     }
+
     @Transactional
     public void deleteCall(Long id) {
         callRepository.deleteById(id);
     }
+
     public PageDto<Call> getAllCall(Pageable pageable) {
-        User user = userService.getCurrentUser().orElseThrow(()->new UserNotFoundException("You are not authorized"));
-        Page page =  callRepository.findCalls(pageable, user.getId());
+        User user = userService.getCurrentUser().orElseThrow(() -> new UserNotFoundException("You are not authorized"));
+        Page page = callRepository.findCalls(pageable, user.getId());
         return new PageDto<>(page);
     }
 }

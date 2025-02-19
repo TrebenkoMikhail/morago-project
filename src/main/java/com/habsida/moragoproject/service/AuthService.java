@@ -39,6 +39,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final UserProfileRepository userProfileRepository;
     private final RoleRepository roleRepository;
+
     @Transactional
     public JwtResponse createAuthToken(JwtRequest authRequest) {
         authenticationManager.authenticate(
@@ -48,13 +49,26 @@ public class AuthService {
         String token = jwtTokenUtils.generateToken(userDetails);
         return new JwtResponse(token);
     }
+
+    @Transactional
+    public User createUser(RegistrationUserDto userDto, Set<Role> roles) {
+        User user = new User();
+        user.setPhone(userDto.getPhone());
+        user.setPassword(passwordEncoder.encode(userDto.getPassword()));
+        user.setFirstName(userDto.getFirstName());
+        user.setLastName(userDto.getLastName());
+        user.setBalance(BigDecimal.valueOf(0));
+        user.setRoles(roles);
+        return userRepository.save(user);
+    }
+
     @Transactional
     public void registerTranslator(RegistrationUserDto registrationUserDto) {
         if (!registrationUserDto.getPassword().equals(registrationUserDto.getConfirmPassword())) {
             throw new InvalidPasswordException("Passwords does not match");
         }
         if (userService.getUserByPhone(registrationUserDto.getPhone()).isPresent()) {
-            throw new UserAlreadyExistsException ("Phone already exists");
+            throw new UserAlreadyExistsException("Phone already exists");
         }
 
         Optional<Role> role = roleRepository.findByName(ERole.ROLE_USER);
@@ -76,6 +90,7 @@ public class AuthService {
         newUser.setTranslatorProfiles(translatorProfile);
         userRepository.save(newUser);
     }
+
     @Transactional
     public void registerUser(RegistrationUserDto registrationUserDto) {
         if (!registrationUserDto.getPassword().equals(registrationUserDto.getConfirmPassword())) {
@@ -98,15 +113,5 @@ public class AuthService {
         userRepository.save(user);
     }
 
-    @Transactional
-    public User createUser(RegistrationUserDto userDto, Set<Role> roles) {
-        User user = new User();
-        user.setPhone(userDto.getPhone());
-        user.setPassword(passwordEncoder.encode(userDto.getPassword()));
-        user.setFirstName(userDto.getFirstName());
-        user.setLastName(userDto.getLastName());
-        user.setBalance(BigDecimal.valueOf(0));
-        user.setRoles(roles);
-        return userRepository.save(user);
-    }
+
 }

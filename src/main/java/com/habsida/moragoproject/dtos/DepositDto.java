@@ -1,23 +1,24 @@
 package com.habsida.moragoproject.dtos;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import com.habsida.moragoproject.models.enums.EDepositStatus;
+import lombok.*;
 
 import java.math.BigDecimal;
 
 @Getter
 @Setter
-@NoArgsConstructor
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class DepositDto {
     private Long userId;
     private String accountHolder;
     private String nameOfBank;
     private BigDecimal won;
+    private EDepositStatus depositStatus;
+
     public boolean isEmpty() {
         return (accountHolder == null || accountHolder.isBlank()) &&
                 (nameOfBank == null || nameOfBank.isBlank());
     }
+
+
 }

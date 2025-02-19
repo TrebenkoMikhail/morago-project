@@ -7,6 +7,7 @@ import com.habsida.moragoproject.repository.CallRepository;
 import com.habsida.moragoproject.service.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -36,6 +37,7 @@ public class AdminController {
     private final RatingService ratingService;
     private final ThemeService themeService;
     private final UserProfileService userProfileService;
+    private final WithdrawalService withdrawalService;
 
     @GetMapping("/home")
     public ResponseEntity<?> getAdminHomePage(Authentication authentication) {
@@ -208,8 +210,8 @@ public class AdminController {
     }
 
     @GetMapping("/getDepositByUser/{user}")
-    public ResponseEntity<Deposit> getDepositByUser(@PathVariable User user) {
-        Deposit deposit = (Deposit) depositService.findByUser(user);
+    public ResponseEntity<PageDto<User>> getDepositByUser(@PathVariable User user) {
+        PageDto<User> deposit = depositService.findByUser(user);
         return ResponseEntity.ok(deposit);
     }
 
@@ -268,14 +270,14 @@ public class AdminController {
     }
 
     @GetMapping("/getAllNotifications")
-    public ResponseEntity<List<Notification>> getAllNotifications() {
-        List<Notification> allNotifications = notificationService.getNotifications();
+    public ResponseEntity<Page<Notification>> getAllNotifications() {
+        Page<Notification> allNotifications = notificationService.getNotifications();
         return ResponseEntity.ok(allNotifications);
     }
 
     @GetMapping("/getPendingNotifications")
-    public ResponseEntity<List<Notification>> getPendingNotifications() {
-        List<Notification> notifications = notificationService.getPendingNotifications();
+    public ResponseEntity<Page<Notification>> getPendingNotifications() {
+        Page<Notification> notifications = notificationService.getPendingNotifications();
         return ResponseEntity.ok(notifications);
     }
 
@@ -300,6 +302,12 @@ public class AdminController {
     public ResponseEntity<Notification> rejectNotification(@PathVariable Long id, @RequestParam String text) {
         Notification rejectedNotification = notificationService.rejectNotification(id, text);
         return ResponseEntity.ok(rejectedNotification);
+    }
+
+    @DeleteMapping("/deleteNotificationById/{id}")
+    public ResponseEntity<?> deleteNotificationById(@PathVariable Long id) {
+        notificationService.deleteNotification(id);
+        return ResponseEntity.ok(Collections.singletonMap("message", "Notification deleted successfully"));
     }
 
     @PostMapping("/setCoinCourse")
@@ -362,7 +370,7 @@ public class AdminController {
         return ResponseEntity.ok(allRating);
     }
 
-    @PostMapping
+    @PostMapping("/createRating")
     public ResponseEntity<?> createRating(@RequestBody @Valid RatingDto dto) {
         try {
             if (dto.isEmpty()) {
@@ -414,5 +422,42 @@ public class AdminController {
     public ResponseEntity<?> deleteThemeById(@PathVariable Long id) {
         themeService.deleteTheme(id);
         return ResponseEntity.ok(Collections.singletonMap("message", "Theme deleted successfully"));
+    }
+
+    @GetMapping("/getWithdrawalById/{id}")
+    public ResponseEntity<Withdrawal> getWithdrawalById(@PathVariable Long id) {
+        Withdrawal withdrawal = withdrawalService.getById(id);
+        return ResponseEntity.ok(withdrawal);
+    }
+
+    @GetMapping("/getAllWithdrawals")
+    public ResponseEntity<PageDto<Withdrawal>> getAllWithdrawals() {
+        PageDto<Withdrawal> withdrawals = withdrawalService.getAllWithdrawals();
+        return ResponseEntity.ok(withdrawals);
+    }
+
+    @GetMapping("/getWithdrawalByUser/{user}")
+    public ResponseEntity<PageDto<Withdrawal>> getWithdrawalByUser(@PathVariable User user) {
+        PageDto<Withdrawal> withdrawalByUser = withdrawalService.findByUser(user);
+        return ResponseEntity.ok(withdrawalByUser);
+    }
+
+    @PostMapping("/createWithdrawal")
+    public ResponseEntity<?> createWithdrawal(@RequestBody @Valid WithdrawalDto dto) {
+        Withdrawal withdrawal = withdrawalService.createWithdrawal(dto);
+        return ResponseEntity.ok(withdrawal);
+    }
+
+    @PostMapping("/updateWithdrawalById/{id}")
+    public ResponseEntity<?> updateWithdrawalById(@PathVariable Long id, @RequestBody WithdrawalDto withdrawalDto) {
+        Withdrawal updatedWithdrawal = withdrawalService.update(id, withdrawalDto);
+        return ResponseEntity.ok(updatedWithdrawal);
+    }
+
+    @DeleteMapping("/deleteWithdrawalById/{id}")
+    public ResponseEntity<?> deleteWithdrawalById(@PathVariable Long id) {
+        Withdrawal withdrawal = withdrawalService.getById(id);
+        withdrawalService.delete(withdrawal);
+        return ResponseEntity.ok("Withdrawal deleted successfully");
     }
 }

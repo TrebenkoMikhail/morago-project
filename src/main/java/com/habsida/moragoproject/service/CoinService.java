@@ -22,6 +22,23 @@ public class CoinService {
         Coin coin = getLastCourse();
         return won.multiply(coin.getCoin());
     }
+    public PageDto<Coin> getAllCoin(Pageable pageable){
+        Page<Coin> coins =  coinRepository.findAll(pageable);
+        return new PageDto<>(coins);
+    }
+
+    public List<Coin> getAllCoins() {
+        return coinRepository.findAll();
+    }
+
+    public Optional<Coin> getCoinById(Long id) {
+        return coinRepository.findById(id);
+    }
+
+    public Coin getLastCourse(){
+        return coinRepository.findLastEntity();
+    }
+
     public Coin createCoin(CoinDto coinDto) {
         Coin coin = new Coin();
         coin.setCoin(coinDto.getCoin());
@@ -32,28 +49,11 @@ public class CoinService {
         coinRepository.deleteById(id);
     }
 
-    public PageDto<Coin> getAllCoin(Pageable pageable){
-        Page<Coin> coins =  coinRepository.findAll(pageable);
-        return new PageDto<>(coins);
-    }
-
-    public Coin getLastCourse(){
-        return coinRepository.findLastEntity();
-    }
-
     public Coin updateCoinById(Long id, CoinDto dto) {
         Coin existingCoin = coinRepository.findById(id).orElseThrow(()->new EntityNotFoundException("Coin not found"));
         existingCoin.setCoin(dto.getCoin());
         existingCoin.setWon(dto.getWon());
         return coinRepository.save(existingCoin);
-    }
-
-    public List<Coin> getAllCoins() {
-        return coinRepository.findAll();
-    }
-
-    public Optional<Coin> getCoinById(Long id) {
-        return coinRepository.findById(id);
     }
 
 }
