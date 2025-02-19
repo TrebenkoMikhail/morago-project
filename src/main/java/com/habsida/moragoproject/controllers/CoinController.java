@@ -1,12 +1,13 @@
 package com.habsida.moragoproject.controllers;
 
+import com.habsida.moragoproject.dtos.PageDto;
 import com.habsida.moragoproject.models.entities.Coin;
 import com.habsida.moragoproject.service.CoinService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -21,9 +22,9 @@ public class CoinController {
     }
 
     @GetMapping("/getAllCoins")
-    public ResponseEntity<List<Coin>> getAllCoins() {
-        List<Coin> allCoins = coinService.getAllCoins();
-        return ResponseEntity.ok(allCoins);
+    public ResponseEntity<PageDto<Coin>> getAllCoins(PageDto<?> dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
+        return ResponseEntity.ok(coinService.getAllCoins(pageable));
     }
 
     @GetMapping("/getCoinById/{id}")

@@ -11,8 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -33,7 +31,8 @@ public class ThemeService {
     public Theme createTheme(Theme theme) {
         return themeRepository.save(theme);
     }
-    @Transactional
+
+    @Transactional(rollbackFor = RuntimeException.class)
     public Theme updateTheme(Long id, Theme updateThemeDetails) {
         Theme theme = themeRepository.findById(id).orElseThrow(() -> new RuntimeException("Theme not found"));
         if (theme != null) {
@@ -46,7 +45,7 @@ public class ThemeService {
         }
         return null;
     }
-    @Transactional
+    @Transactional(rollbackFor = RuntimeException.class)
     public void deleteTheme(Long id) {
         themeRepository.deleteById(id);
     }

@@ -7,6 +7,7 @@ import com.habsida.moragoproject.repository.CallRepository;
 import com.habsida.moragoproject.service.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -207,12 +208,6 @@ public class AdminController {
         return ResponseEntity.ok(deposit);
     }
 
-    @GetMapping("/getDepositByUser/{user}")
-    public ResponseEntity<Deposit> getDepositByUser(@PathVariable User user) {
-        Deposit deposit = (Deposit) depositService.findByUser(user);
-        return ResponseEntity.ok(deposit);
-    }
-
     @DeleteMapping("/deleteDeposit/{id}")
     public ResponseEntity<?> deleteDeposit(@PathVariable Long id) {
         depositService.deleteById(id);
@@ -321,9 +316,9 @@ public class AdminController {
     }
 
     @GetMapping("/getAllCoins")
-    public ResponseEntity<List<Coin>> getAllCoins() {
-        List<Coin> allCoins = coinService.getAllCoins();
-        return ResponseEntity.ok(allCoins);
+    public ResponseEntity<PageDto<Coin>> getAllCoins(PageDto<?> dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
+        return ResponseEntity.ok(coinService.getAllCoins(pageable));
     }
 
     @GetMapping("/getCoinById/{id}")
@@ -357,9 +352,9 @@ public class AdminController {
     }
 
     @GetMapping("/getAllRating")
-    public ResponseEntity<List<Rating>> getAllRating() {
-        List<Rating> allRating = ratingService.getAllRating();
-        return ResponseEntity.ok(allRating);
+    public ResponseEntity<PageDto<Rating>> getAllRating(PageDto<?> dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
+        return ResponseEntity.ok(ratingService.getAllRating(pageable));
     }
 
     @PostMapping
