@@ -31,11 +31,7 @@ public class LanguageService {
     public Language createLanguage(Language language) {
         if (language.getName() != null) {
             Optional<Language> existingLanguage = languageRepository.findByName(language.getName());
-            if (existingLanguage.isPresent()) {
-                return existingLanguage.get();
-            } else {
-                return languageRepository.save(language);
-            }
+            return existingLanguage.orElseGet(() -> languageRepository.save(language));
         }
         throw new IllegalArgumentException("Language name cannot be null");
     }

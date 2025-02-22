@@ -43,7 +43,7 @@ public class DepositService {
 
     @Transactional
     public void createDeposit(DepositDto depositDto) {
-        User user = userService.getCurrentUser().orElseThrow(()->new UserNotFoundException("Phone not found"));
+        User user = userService.getCurrentUser().orElseThrow(() -> new UserNotFoundException("Phone not found"));
         boolean hasPendingDeposit = findByUser(user).getContent().stream()
                 .anyMatch(deposit -> depositDto.getDepositStatus() == EDepositStatus.WAITING);
 
@@ -56,8 +56,9 @@ public class DepositService {
     public void deleteById(Long id) {
         depositRepository.deleteById(id);
     }
+
     public Deposit getById(Long id) {
-        return depositRepository.findById(id).orElseThrow(()->new UserNotFoundException("Deposit not found"));
+        return depositRepository.findById(id).orElseThrow(() -> new UserNotFoundException("Deposit not found"));
     }
 
 }
