@@ -6,11 +6,9 @@ import com.habsida.moragoproject.models.entities.Coin;
 import com.habsida.moragoproject.repository.CoinRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import java.math.BigDecimal;
-import java.util.List;
+
 import java.util.Optional;
 
 @Service
@@ -18,32 +16,11 @@ import java.util.Optional;
 public class CoinService {
     private final CoinRepository coinRepository;
 
-    public BigDecimal getCourse(BigDecimal won) {
-        Coin coin = getLastCourse();
-        return won.multiply(coin.getCoin());
-    }
-    public PageDto<Coin> getAllCoin(Pageable pageable){
-        Page<Coin> coins =  coinRepository.findAll(pageable);
-        return new PageDto<>(coins);
-    }
-
-    public List<Coin> getAllCoins() {
-        return coinRepository.findAll();
-    }
-
-    public Optional<Coin> getCoinById(Long id) {
-        return coinRepository.findById(id);
-    }
-
-    public Coin getLastCourse(){
-        return coinRepository.findLastEntity();
-    }
-
-    public Coin createCoin(CoinDto coinDto) {
+    public void createCoin(CoinDto coinDto) {
         Coin coin = new Coin();
         coin.setCoin(coinDto.getCoin());
         coin.setWon(coinDto.getWon());
-        return coinRepository.save(coin);
+        coinRepository.save(coin);
     }
     public void deleteCoin(Long id) {
         coinRepository.deleteById(id);
@@ -54,6 +31,18 @@ public class CoinService {
         existingCoin.setCoin(dto.getCoin());
         existingCoin.setWon(dto.getWon());
         return coinRepository.save(existingCoin);
+    }
+
+    public PageDto<Coin> getAllCoins(Pageable pageable) {
+        return coinRepository.findAll(pageable);
+    }
+
+    public Optional<Coin> getCoinById(Long id) {
+        return coinRepository.findById(id);
+    }
+
+    public Coin getLastCourse(){
+        return coinRepository.findLastEntity();
     }
 
 }
