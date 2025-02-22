@@ -1,7 +1,7 @@
 package com.habsida.moragoproject.service;
 
-import com.habsida.moragoproject.dtos.DepositDto;
-import com.habsida.moragoproject.dtos.PageDto;
+import com.habsida.moragoproject.models.dtos.DepositDto;
+import com.habsida.moragoproject.models.dtos.PageResponseDto;
 import com.habsida.moragoproject.exceptions.UserNotFoundException;
 import com.habsida.moragoproject.models.entities.Debtor;
 import com.habsida.moragoproject.models.entities.User;
@@ -23,13 +23,14 @@ public class DebtorService {
     private final DebtorRepository debtorRepository;
     private final UserService userService;
     private final UserRepository userRepository;
+
     @Transactional(rollbackFor = RuntimeException.class)
-    public Debtor createDebtor(DepositDto depositDto){
-        User user = userService.getCurrentUser().orElseThrow(()-> new UserNotFoundException("You are not authorized"));
-        if (user.getIsDebtor()){
+    public Debtor createDebtor(DepositDto depositDto) {
+        User user = userService.getCurrentUser().orElseThrow(() -> new UserNotFoundException("You are not authorized"));
+        if (user.getIsDebtor()) {
             throw new RuntimeException("User is already debtor");
         }
-        if (user.getBalance().compareTo(BigDecimal.valueOf(10000))<=0) {
+        if (user.getBalance().compareTo(BigDecimal.valueOf(10000)) <= 0) {
             throw new RuntimeException("User already has enough balance");
         }
         Debtor debtor = new Debtor();
@@ -43,14 +44,17 @@ public class DebtorService {
         userRepository.save(user);
         return debtor;
     }
-    public void deleteDebtor(Long id){
+
+    public void deleteDebtor(Long id) {
         debtorRepository.deleteById(id);
     }
-    public PageDto<Debtor> getAllDebtor(Pageable pageable) {
-        Page<Debtor> debtors =  debtorRepository.findAll(pageable);
-        return new PageDto<>(debtors);
+
+    public PageResponseDto<Debtor> getAllDebtor(Pageable pageable) {
+        Page<Debtor> debtors = debtorRepository.findAll(pageable);
+        return new PageResponseDto<>(debtors);
     }
+
     public Debtor getById(Long id) {
-        return debtorRepository.findById(id).orElseThrow(()-> new EntityNotFoundException("Debtor not found"));
+        return debtorRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Debtor not found"));
     }
 }

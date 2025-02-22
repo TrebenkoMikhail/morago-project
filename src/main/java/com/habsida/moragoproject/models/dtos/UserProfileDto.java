@@ -1,4 +1,4 @@
-package com.habsida.moragoproject.dtos;
+package com.habsida.moragoproject.models.dtos;
 
 import com.habsida.moragoproject.models.entities.User;
 import lombok.Data;

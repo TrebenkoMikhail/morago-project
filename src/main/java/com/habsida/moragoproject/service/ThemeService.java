@@ -1,6 +1,6 @@
 package com.habsida.moragoproject.service;
 
-import com.habsida.moragoproject.dtos.PageDto;
+import com.habsida.moragoproject.models.dtos.PageResponseDto;
 import com.habsida.moragoproject.models.entities.Theme;
 import com.habsida.moragoproject.repository.ThemeRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -18,15 +18,7 @@ public class ThemeService {
 
     private final ThemeRepository themeRepository;
 
-    public PageDto<Theme> getAllThemes(Pageable pageable) {
-        Page<Theme> themes = themeRepository.findAll(pageable);
-        return new PageDto<>(themes);
-    }
 
-    public Theme getThemeById(Long id) {
-
-        return themeRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Theme with" + id + " was not found"));
-    }
     @Transactional
     public Theme createTheme(Theme theme) {
         return themeRepository.save(theme);
@@ -45,6 +37,7 @@ public class ThemeService {
         }
         return null;
     }
+
     @Transactional(rollbackFor = RuntimeException.class)
     public void deleteTheme(Long id) {
         themeRepository.deleteById(id);
@@ -54,4 +47,13 @@ public class ThemeService {
         return themeRepository.findByName(name);
     }
 
+    public PageResponseDto<Theme> getAllThemes(Pageable pageable) {
+        Page<Theme> themes = themeRepository.findAll(pageable);
+        return new PageResponseDto<>(themes);
+    }
+
+    public Theme getThemeById(Long id) {
+
+        return themeRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Theme with" + id + " was not found"));
+    }
 }

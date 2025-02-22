@@ -1,6 +1,6 @@
 package com.habsida.moragoproject.controllers;
 
-import com.habsida.moragoproject.dtos.DepositDto;
+import com.habsida.moragoproject.models.dtos.DepositDto;
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.service.DepositService;
 import com.habsida.moragoproject.service.UserService;

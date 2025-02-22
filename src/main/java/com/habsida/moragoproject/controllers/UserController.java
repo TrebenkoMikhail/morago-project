@@ -1,6 +1,7 @@
 package com.habsida.moragoproject.controllers;
 
-import com.habsida.moragoproject.dtos.PageDto;
+import com.habsida.moragoproject.models.dtos.PageRequestDto;
+import com.habsida.moragoproject.models.dtos.PageResponseDto;
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +25,7 @@ public class UserController {
     }
 
     @GetMapping
-    public ResponseEntity<PageDto<User>> getAllUsers(PageDto<?> dto) {
+    public ResponseEntity<PageResponseDto<User>> getAllUsers(@RequestBody PageRequestDto dto) {
         Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
         return new ResponseEntity<>(userService.getAllUsers(pageable), HttpStatus.OK);
     }

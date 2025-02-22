@@ -1,6 +1,9 @@
 package com.habsida.moragoproject.service;
 
-import com.habsida.moragoproject.dtos.*;
+import com.habsida.moragoproject.models.dtos.JwtRequest;
+import com.habsida.moragoproject.models.dtos.JwtResponse;
+import com.habsida.moragoproject.models.dtos.RegistrationUserDto;
+import com.habsida.moragoproject.models.dtos.TranslatorProfileDto;
 import com.habsida.moragoproject.exceptions.InvalidPasswordException;
 import com.habsida.moragoproject.exceptions.UserAlreadyExistsException;
 import com.habsida.moragoproject.models.entities.Role;
