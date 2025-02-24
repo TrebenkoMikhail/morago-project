@@ -4,7 +4,6 @@ import com.habsida.moragoproject.models.entities.Notification;
 import com.habsida.moragoproject.models.enums.NotificationStatus;
 import com.habsida.moragoproject.repository.NotificationRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,18 +16,6 @@ import java.util.Optional;
 public class NotificationService {
 
     private final NotificationRepository notificationRepository;
-
-    public Page<Notification> getPendingNotifications() {
-        return (Page<Notification>) notificationRepository.findByTitle(NotificationStatus.PENDING);
-    }
-
-    public Page<Notification> getNotifications() {
-        return (Page<Notification>) notificationRepository.findAll();
-    }
-
-    public Optional<Notification> getNotificationById(Long id) {
-        return notificationRepository.findById(id);
-    }
 
     @Transactional(rollbackFor = Exception.class)
     public Notification createNotification(NotificationStatus status, String text) {
@@ -69,4 +56,18 @@ public class NotificationService {
     public void deleteNotification(Long id) {
         notificationRepository.deleteById(id);
     }
+
+    public List<Notification> getPendingNotifications() {
+        return notificationRepository.findByTitle(NotificationStatus.PENDING);
+    }
+
+    public List<Notification> getNotifications() {
+        return notificationRepository.findAll();
+    }
+
+    public Optional<Notification> getNotificationById(Long id) {
+        return notificationRepository.findById(id);
+    }
+
+
 }

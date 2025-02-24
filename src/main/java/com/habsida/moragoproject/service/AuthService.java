@@ -1,6 +1,9 @@
 package com.habsida.moragoproject.service;
 
-import com.habsida.moragoproject.dtos.*;
+import com.habsida.moragoproject.models.dtos.JwtRequest;
+import com.habsida.moragoproject.models.dtos.JwtResponse;
+import com.habsida.moragoproject.models.dtos.RegistrationUserDto;
+import com.habsida.moragoproject.models.dtos.TranslatorProfileDto;
 import com.habsida.moragoproject.exceptions.InvalidPasswordException;
 import com.habsida.moragoproject.exceptions.UserAlreadyExistsException;
 import com.habsida.moragoproject.models.entities.Role;
@@ -51,18 +54,6 @@ public class AuthService {
     }
 
     @Transactional
-    public User createUser(RegistrationUserDto userDto, Set<Role> roles) {
-        User user = new User();
-        user.setPhone(userDto.getPhone());
-        user.setPassword(passwordEncoder.encode(userDto.getPassword()));
-        user.setFirstName(userDto.getFirstName());
-        user.setLastName(userDto.getLastName());
-        user.setBalance(BigDecimal.valueOf(0));
-        user.setRoles(roles);
-        return userRepository.save(user);
-    }
-
-    @Transactional
     public void registerTranslator(RegistrationUserDto registrationUserDto) {
         if (!registrationUserDto.getPassword().equals(registrationUserDto.getConfirmPassword())) {
             throw new InvalidPasswordException("Passwords does not match");
@@ -71,7 +62,7 @@ public class AuthService {
             throw new UserAlreadyExistsException("Phone already exists");
         }
 
-        Optional<Role> role = roleRepository.findByName(ERole.ROLE_USER);
+        Optional<Role> role = roleRepository.findByName(ERole.ROLE_TRANSLATOR);
         Role userRole = role.orElseThrow(() -> new RuntimeException("Role not found"));
         Set<Role> roles = new HashSet<>();
         roles.add(userRole);
@@ -113,5 +104,15 @@ public class AuthService {
         userRepository.save(user);
     }
 
-
+    @Transactional
+    public User createUser(RegistrationUserDto userDto, Set<Role> roles) {
+        User user = new User();
+        user.setPhone(userDto.getPhone());
+        user.setPassword(passwordEncoder.encode(userDto.getPassword()));
+        user.setFirstName(userDto.getFirstName());
+        user.setLastName(userDto.getLastName());
+        user.setBalance(BigDecimal.valueOf(0));
+        user.setRoles(roles);
+        return userRepository.save(user);
+    }
 }

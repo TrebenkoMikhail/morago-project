@@ -6,7 +6,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 
 @Getter
@@ -32,8 +31,6 @@ public class Debtor {
     private Instant createdAt;
     @Column(name = "updated_at")
     private Instant updatedAt;
-    @Column(name = "won")
-    private BigDecimal won;
 
     @PrePersist
     public void prePersist() {

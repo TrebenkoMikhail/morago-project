@@ -1,6 +1,7 @@
 package com.habsida.moragoproject.controllers;
 
-import com.habsida.moragoproject.dtos.PageDto;
+import com.habsida.moragoproject.models.dtos.PageRequestDto;
+import com.habsida.moragoproject.models.dtos.PageResponseDto;
 import com.habsida.moragoproject.models.entities.Theme;
 import com.habsida.moragoproject.service.ThemeService;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +27,7 @@ public class ThemeController {
     }
 
     @GetMapping
-    public PageDto<Theme> getAllThemes(PageDto<?> dto) {
+    public PageResponseDto<Theme> getAllThemes(@RequestBody PageRequestDto dto) {
         Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
         return themeService.getAllThemes(pageable);
     }

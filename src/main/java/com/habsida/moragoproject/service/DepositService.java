@@ -1,31 +1,57 @@
 package com.habsida.moragoproject.service;
 
-import com.habsida.moragoproject.dtos.DepositDto;
-import com.habsida.moragoproject.dtos.PageDto;
+import com.habsida.moragoproject.models.dtos.DepositDto;
+import com.habsida.moragoproject.models.dtos.PageResponseDto;
 import com.habsida.moragoproject.exceptions.UserNotFoundException;
 import com.habsida.moragoproject.models.entities.Deposit;
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.models.enums.EDepositStatus;
 import com.habsida.moragoproject.repository.DepositRepository;
+import com.habsida.moragoproject.repository.UserRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+
 @Service
 @RequiredArgsConstructor
 public class DepositService {
     private final DepositRepository depositRepository;
     private final UserService userService;
+    private final UserRepository userRepository;
 
-    public PageDto<Deposit> findAll(Pageable pageable) {
-        Page<Deposit> deposits = depositRepository.findAll(pageable);
-        return new PageDto<>(deposits);
+    @Transactional(rollbackFor = RuntimeException.class)
+    public void createDeposit(DepositDto depositDto) {
+        User user = userService.getCurrentUser().orElseThrow(() -> new UserNotFoundException("Phone not found"));
+        if (existsByUserAndStatus(user, EDepositStatus.WAITING)) {
+            throw new IllegalStateException("You have already waiting request");
+        }
+        if (user.getIsDebtor()) {
+            if (depositDto.getWon().compareTo(BigDecimal.valueOf(10000)) > 0) {
+                depositDto.setWon(depositDto.getWon().subtract(BigDecimal.valueOf(10000)));
+                user.setIsDebtor(false);
+                saveDeposit(depositDto, user);
+                userRepository.save(user);
+            } else if (depositDto.getWon().compareTo(BigDecimal.valueOf(10000)) < 0) {
+                depositDto.setWon(depositDto.getWon().subtract(BigDecimal.valueOf(10000)));
+                saveDeposit(depositDto, user);
+            }
+        } else {
+            saveDeposit(depositDto, user);
+        }
     }
 
-    public PageDto<User> findByUser(User user) {
-        return depositRepository.findByUser(user);
+    public void deleteById(Long id) {
+        depositRepository.deleteById(id);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean existsByUserAndStatus(User user, EDepositStatus status) {
+        return depositRepository.existsByUserAndStatus(user, status);
     }
 
     @Transactional
@@ -41,24 +67,16 @@ public class DepositService {
         return deposit;
     }
 
-    @Transactional
-    public void createDeposit(DepositDto depositDto) {
-        User user = userService.getCurrentUser().orElseThrow(() -> new UserNotFoundException("Phone not found"));
-        boolean hasPendingDeposit = findByUser(user).getContent().stream()
-                .anyMatch(deposit -> depositDto.getDepositStatus() == EDepositStatus.WAITING);
-
-        if (hasPendingDeposit) {
-            throw new IllegalStateException("You have already waiting request");
-        }
-    }
-
-    @Transactional
-    public void deleteById(Long id) {
-        depositRepository.deleteById(id);
+    public PageResponseDto<Deposit> findAll(Pageable pageable) {
+        Page<Deposit> deposits = depositRepository.findAll(pageable);
+        return new PageResponseDto<>(deposits);
     }
 
     public Deposit getById(Long id) {
-        return depositRepository.findById(id).orElseThrow(() -> new UserNotFoundException("Deposit not found"));
+        return depositRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Deposit not found"));
     }
 
+    public PageResponseDto<Deposit> findByUser(User user) {
+        return depositRepository.findByUser(user);
+    }
 }

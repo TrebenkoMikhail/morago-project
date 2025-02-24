@@ -1,13 +1,13 @@
 package com.habsida.moragoproject.controllers;
 
-import com.habsida.moragoproject.dtos.*;
+import com.habsida.moragoproject.models.dtos.*;
 import com.habsida.moragoproject.models.entities.*;
 import com.habsida.moragoproject.models.enums.NotificationStatus;
 import com.habsida.moragoproject.repository.CallRepository;
 import com.habsida.moragoproject.service.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -51,9 +51,9 @@ public class AdminController {
     }
 
     @GetMapping("/allUsers")
-    public ResponseEntity<List<User>> getAllUsers(Pageable pageable) {
-        List<User> allUsers = (List<User>) userService.getAllUsers(pageable);
-        return ResponseEntity.ok(allUsers);
+    public ResponseEntity<PageResponseDto<User>> getAllUsers(@RequestBody PageRequestDto dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
+        return ResponseEntity.ok(userService.getAllUsers(pageable));
     }
 
     @GetMapping("/getUserById/{id}")
@@ -86,9 +86,9 @@ public class AdminController {
     }
 
     @GetMapping("/getAllUserProfiles")
-    public ResponseEntity<List<UserProfile>> getAllUserProFiles() {
-        List<UserProfile> allUserProfiles = userProfileService.getAllUserProfiles();
-        return ResponseEntity.ok(allUserProfiles);
+    public ResponseEntity<PageResponseDto<UserProfile>> getAllUserProFiles(@RequestBody PageRequestDto dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
+        return ResponseEntity.ok(userProfileService.getAllUserProfiles(pageable));
     }
 
     @GetMapping("/getUserProfileById/{id}")
@@ -115,9 +115,9 @@ public class AdminController {
     }
 
     @GetMapping("/getAllTranslators")
-    public ResponseEntity<List<TranslatorProfile>> getAllTranslators(Pageable pageable) {
-        List<TranslatorProfile> allTranslator = (List<TranslatorProfile>) translatorProfileService.findAll(pageable);
-        return ResponseEntity.ok(allTranslator);
+    public ResponseEntity<PageResponseDto<TranslatorProfile>> getAllTranslators(@RequestBody PageRequestDto dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
+        return ResponseEntity.ok(translatorProfileService.findAll(pageable));
     }
 
     @GetMapping("/getTranslatorById/{id}")
@@ -156,9 +156,9 @@ public class AdminController {
     }
 
     @GetMapping("/getAllCalls")
-    public ResponseEntity<PageDto<Call>> getAllCalls(Pageable pageable) {
-        PageDto<Call> allCalls = callService.getAllCall(pageable);
-        return ResponseEntity.ok(allCalls);
+    public ResponseEntity<PageResponseDto<Call>> getAllCalls(@RequestBody PageRequestDto dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
+        return ResponseEntity.ok(callService.getAllCall(pageable));
     }
 
     @PostMapping("/createDebtor")
@@ -174,9 +174,9 @@ public class AdminController {
     }
 
     @GetMapping("/getAllDebtors")
-    public ResponseEntity<List<Debtor>> getAllDebtors(Pageable pageable) {
-        List<Debtor> allDebtors = (List<Debtor>) debtorService.getAllDebtor(pageable);
-        return ResponseEntity.ok(allDebtors);
+    public ResponseEntity<PageResponseDto<Debtor>> getAllDebtors(@RequestBody PageRequestDto dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
+        return ResponseEntity.ok(debtorService.getAllDebtor(pageable));
     }
 
     @GetMapping("/getDebtorById/{id}")
@@ -198,9 +198,9 @@ public class AdminController {
     }
 
     @GetMapping("/getAllDeposits")
-    public ResponseEntity<PageDto<Deposit>> getAllDeposits(Pageable pageable) {
-        PageDto<Deposit> allDeposits = depositService.findAll(pageable);
-        return ResponseEntity.ok(allDeposits);
+    public ResponseEntity<PageResponseDto<Deposit>> getAllDeposits(@RequestBody PageRequestDto dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
+        return ResponseEntity.ok(depositService.findAll(pageable));
     }
 
     @PostMapping("/createDeposit")
@@ -210,8 +210,8 @@ public class AdminController {
     }
 
     @GetMapping("/getDepositByUser/{user}")
-    public ResponseEntity<PageDto<User>> getDepositByUser(@PathVariable User user) {
-        PageDto<User> deposit = depositService.findByUser(user);
+    public ResponseEntity<PageResponseDto<Deposit>> getDepositByUser(@PathVariable User user) {
+        PageResponseDto<Deposit> deposit = depositService.findByUser(user);
         return ResponseEntity.ok(deposit);
     }
 
@@ -240,9 +240,9 @@ public class AdminController {
     }
 
     @GetMapping("/getAllLanguages")
-    public ResponseEntity<PageDto<Language>> getAllLanguages(Pageable pageable) {
-        PageDto<Language> allLanguages = languageService.getAllLanguages(pageable);
-        return ResponseEntity.ok(allLanguages);
+    public ResponseEntity<PageResponseDto<Language>> getAllLanguages(@RequestBody PageRequestDto dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
+        return ResponseEntity.ok(languageService.getAllLanguages(pageable));
     }
 
     @GetMapping("/getLanguageById/{id}")
@@ -270,14 +270,14 @@ public class AdminController {
     }
 
     @GetMapping("/getAllNotifications")
-    public ResponseEntity<Page<Notification>> getAllNotifications() {
-        Page<Notification> allNotifications = notificationService.getNotifications();
+    public ResponseEntity<PageResponseDto<Notification>> getAllNotifications() {
+        PageResponseDto<Notification> allNotifications = (PageResponseDto<Notification>) notificationService.getNotifications();
         return ResponseEntity.ok(allNotifications);
     }
 
     @GetMapping("/getPendingNotifications")
-    public ResponseEntity<Page<Notification>> getPendingNotifications() {
-        Page<Notification> notifications = notificationService.getPendingNotifications();
+    public ResponseEntity<PageResponseDto<Notification>> getPendingNotifications() {
+        PageResponseDto<Notification> notifications = (PageResponseDto<Notification>) notificationService.getPendingNotifications();
         return ResponseEntity.ok(notifications);
     }
 
@@ -329,9 +329,9 @@ public class AdminController {
     }
 
     @GetMapping("/getAllCoins")
-    public ResponseEntity<List<Coin>> getAllCoins() {
-        List<Coin> allCoins = coinService.getAllCoins();
-        return ResponseEntity.ok(allCoins);
+    public ResponseEntity<PageResponseDto<Coin>> getAllCoins(@RequestBody PageRequestDto dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
+        return ResponseEntity.ok(coinService.getAllCoins(pageable));
     }
 
     @GetMapping("/getCoinById/{id}")
@@ -365,9 +365,9 @@ public class AdminController {
     }
 
     @GetMapping("/getAllRating")
-    public ResponseEntity<List<Rating>> getAllRating() {
-        List<Rating> allRating = ratingService.getAllRating();
-        return ResponseEntity.ok(allRating);
+    public ResponseEntity<PageResponseDto<Rating>> getAllRating(@RequestBody PageRequestDto dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
+        return ResponseEntity.ok(ratingService.getAllRating(pageable));
     }
 
     @PostMapping("/createRating")
@@ -390,9 +390,9 @@ public class AdminController {
     }
 
     @GetMapping("/getAllThemes")
-    public ResponseEntity<PageDto<Theme>> getAllThemes(Pageable pageable) {
-        PageDto<Theme> allThemes = themeService.getAllThemes(pageable);
-        return ResponseEntity.ok(allThemes);
+    public ResponseEntity<PageResponseDto<Theme>> getAllThemes(@RequestBody PageRequestDto dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
+        return ResponseEntity.ok(themeService.getAllThemes(pageable));
     }
 
     @GetMapping("/getThemeById/{id}")
@@ -431,19 +431,19 @@ public class AdminController {
     }
 
     @GetMapping("/getAllWithdrawals")
-    public ResponseEntity<PageDto<Withdrawal>> getAllWithdrawals() {
-        PageDto<Withdrawal> withdrawals = withdrawalService.getAllWithdrawals();
+    public ResponseEntity<PageResponseDto<Withdrawal>> getAllWithdrawals() {
+        PageResponseDto<Withdrawal> withdrawals = withdrawalService.getAllWithdrawals();
         return ResponseEntity.ok(withdrawals);
     }
 
     @GetMapping("/getWithdrawalByUser/{user}")
-    public ResponseEntity<PageDto<Withdrawal>> getWithdrawalByUser(@PathVariable User user) {
-        PageDto<Withdrawal> withdrawalByUser = withdrawalService.findByUser(user);
+    public ResponseEntity<PageResponseDto<Withdrawal>> getWithdrawalByUser(@PathVariable User user) {
+        PageResponseDto<Withdrawal> withdrawalByUser = withdrawalService.findByUser(user);
         return ResponseEntity.ok(withdrawalByUser);
     }
 
     @PostMapping("/createWithdrawal")
-    public ResponseEntity<?> createWithdrawal(@RequestBody @Valid WithdrawalDto dto) {
+    public ResponseEntity<Withdrawal> createWithdrawal(@RequestBody @Valid WithdrawalDto dto) {
         Withdrawal withdrawal = withdrawalService.createWithdrawal(dto);
         return ResponseEntity.ok(withdrawal);
     }

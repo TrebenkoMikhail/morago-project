@@ -1,6 +1,6 @@
 package com.habsida.moragoproject.service;
 
-import com.habsida.moragoproject.dtos.PageDto;
+import com.habsida.moragoproject.models.dtos.PageResponseDto;
 import com.habsida.moragoproject.models.entities.Theme;
 import com.habsida.moragoproject.repository.ThemeRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 
@@ -17,19 +18,13 @@ public class ThemeService {
 
     private final ThemeRepository themeRepository;
 
-    public PageDto<Theme> getAllThemes(Pageable pageable) {
-        Page<Theme> themes = themeRepository.findAll(pageable);
-        return new PageDto<>(themes);
-    }
 
-    public Theme getThemeById(Long id) {
-
-        return themeRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Theme with" + id + " was not found"));
-    }
+    @Transactional
     public Theme createTheme(Theme theme) {
         return themeRepository.save(theme);
     }
 
+    @Transactional(rollbackFor = RuntimeException.class)
     public Theme updateTheme(Long id, Theme updateThemeDetails) {
         Theme theme = themeRepository.findById(id).orElseThrow(() -> new RuntimeException("Theme not found"));
         if (theme != null) {
@@ -42,6 +37,8 @@ public class ThemeService {
         }
         return null;
     }
+
+    @Transactional(rollbackFor = RuntimeException.class)
     public void deleteTheme(Long id) {
         themeRepository.deleteById(id);
     }
@@ -50,4 +47,13 @@ public class ThemeService {
         return themeRepository.findByName(name);
     }
 
+    public PageResponseDto<Theme> getAllThemes(Pageable pageable) {
+        Page<Theme> themes = themeRepository.findAll(pageable);
+        return new PageResponseDto<>(themes);
+    }
+
+    public Theme getThemeById(Long id) {
+
+        return themeRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Theme with" + id + " was not found"));
+    }
 }

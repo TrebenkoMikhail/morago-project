@@ -1,8 +1,9 @@
 package com.habsida.moragoproject.repository;
 
-import com.habsida.moragoproject.dtos.PageDto;
+import com.habsida.moragoproject.models.dtos.PageResponseDto;
 import com.habsida.moragoproject.models.entities.Deposit;
 import com.habsida.moragoproject.models.entities.User;
+import com.habsida.moragoproject.models.enums.EDepositStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -17,7 +18,8 @@ public interface DepositRepository extends JpaRepository<Deposit, Long> {
 
     Page<Deposit> findAll(Pageable pageable);
 
-    @Query("SELECT e FROM Deposit e WHERE e.user = :user")
-    PageDto<User> findByUser(@Param("user") User user);
+    @Query("SELECT COUNT(e) > 0 FROM Deposit e WHERE e.user = :user AND e.EDepositStatus = :status")
+    boolean existsByUserAndStatus(@Param("user") User user, @Param("status") EDepositStatus status);
 
+    PageResponseDto<Deposit> findByUser(User user);
 }
