@@ -54,7 +54,6 @@ public class DepositService {
         return depositRepository.existsByUserAndStatus(user, status);
     }
 
-    @Transactional
     public Deposit saveDeposit(DepositDto depositDto, User user) {
         Deposit deposit = new Deposit();
         deposit.setWon(depositDto.getWon());
@@ -76,7 +75,5 @@ public class DepositService {
         return depositRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Deposit not found"));
     }
 
-    public PageResponseDto<Deposit> findByUser(User user) {
-        return depositRepository.findByUser(user);
-    }
+
 }
