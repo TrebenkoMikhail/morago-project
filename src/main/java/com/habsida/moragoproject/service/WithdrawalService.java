@@ -5,10 +5,12 @@ import com.habsida.moragoproject.models.dtos.WithdrawalDto;
 import com.habsida.moragoproject.exceptions.UserNotFoundException;
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.models.entities.Withdrawal;
+import com.habsida.moragoproject.models.enums.EDepositStatus;
 import com.habsida.moragoproject.models.enums.EWithdrawalStatus;
 import com.habsida.moragoproject.repository.WithdrawalRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,11 +25,8 @@ public class WithdrawalService {
         User user = userService.getCurrentUser()
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
-        boolean hasPendingWithdrawal = findByUser(user).getContent().stream()
-                .anyMatch(withdrawal -> withdrawal.getEWithdrawalStatus() == EWithdrawalStatus.WAITING);
-
-        if (hasPendingWithdrawal) {
-            throw new IllegalStateException("You already have a pending withdrawal request.");
+        if (hasPendingWithdrawal(user, EWithdrawalStatus.WAITING)) {
+            throw new IllegalStateException("You have already waiting request");
         }
 
         if (withdrawalDto.getSum().compareTo(user.getBalance()) > 0) {
@@ -43,6 +42,11 @@ public class WithdrawalService {
         withdrawal.setAccountHolder(withdrawalDto.getAccountHolder());
 
         return withdrawalRepository.save(withdrawal);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean hasPendingWithdrawal(User user, EWithdrawalStatus status) {
+        return withdrawalRepository.existsByUserAndStatus(user, status);
     }
 
     public Withdrawal update(Long id, WithdrawalDto withdrawalDto) {
@@ -64,7 +68,7 @@ public class WithdrawalService {
 
     @Transactional(readOnly = true)
     public PageResponseDto<Withdrawal> findByUser(User user) {
-        return withdrawalRepository.findByUser(user);
+        return (PageResponseDto<Withdrawal>) withdrawalRepository.findByUser(user);
     }
 
     public PageResponseDto<Withdrawal> getAllWithdrawals() {
