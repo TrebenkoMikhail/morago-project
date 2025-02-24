@@ -77,6 +77,6 @@ public class DepositService {
     }
 
     public PageResponseDto<Deposit> findByUser(User user) {
-        return depositRepository.findByUser(user);
+        return (PageResponseDto<Deposit>) depositRepository.findByUser(user);
     }
 }
