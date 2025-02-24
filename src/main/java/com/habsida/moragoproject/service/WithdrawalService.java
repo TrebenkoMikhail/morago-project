@@ -1,5 +1,6 @@
 package com.habsida.moragoproject.service;
 
+import com.habsida.moragoproject.models.dtos.PageResponseDto;
 import com.habsida.moragoproject.models.dtos.WithdrawalDto;
 import com.habsida.moragoproject.exceptions.UserNotFoundException;
 import com.habsida.moragoproject.models.entities.User;
@@ -11,8 +12,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
 @Service
 @RequiredArgsConstructor
 public class WithdrawalService {
@@ -20,24 +19,30 @@ public class WithdrawalService {
     private final UserService userService;
 
     @Transactional(rollbackFor = RuntimeException.class)
-    public void createWithdrawal(WithdrawalDto withdrawalDto) {
-        User user = userService.getCurrentUser().orElseThrow(() -> new UserNotFoundException("User not found"));
-        boolean hasPendingWithdrawal = findByUser(user).stream()
+    public Withdrawal createWithdrawal(WithdrawalDto withdrawalDto) {
+        User user = userService.getCurrentUser()
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        boolean hasPendingWithdrawal = findByUser(user).getContent().stream()
                 .anyMatch(withdrawal -> withdrawal.getEWithdrawalStatus() == EWithdrawalStatus.WAITING);
 
         if (hasPendingWithdrawal) {
-            throw new IllegalStateException("You have already waiting request");
+            throw new IllegalStateException("You already have a pending withdrawal request.");
         }
-        if (withdrawalDto.getSum().compareTo(user.getBalance()) >= 0) {
-            Withdrawal withdrawal = new Withdrawal();
-            withdrawal.setUser(user);
-            withdrawal.setSum(withdrawalDto.getSum());
-            withdrawal.setEWithdrawalStatus(EWithdrawalStatus.WAITING);
-            withdrawal.setNameOfBank(withdrawalDto.getNameOfBank());
-            withdrawal.setAccountNumber(withdrawalDto.getAccountNumber());
-            withdrawal.setAccountHolder(withdrawalDto.getAccountHolder());
-            withdrawalRepository.save(withdrawal);
+
+        if (withdrawalDto.getSum().compareTo(user.getBalance()) > 0) {
+            throw new IllegalStateException("Insufficient balance for withdrawal.");
         }
+
+        Withdrawal withdrawal = new Withdrawal();
+        withdrawal.setUser(user);
+        withdrawal.setSum(withdrawalDto.getSum());
+        withdrawal.setEWithdrawalStatus(EWithdrawalStatus.WAITING);
+        withdrawal.setNameOfBank(withdrawalDto.getNameOfBank());
+        withdrawal.setAccountNumber(withdrawalDto.getAccountNumber());
+        withdrawal.setAccountHolder(withdrawalDto.getAccountHolder());
+
+        return withdrawalRepository.save(withdrawal);
     }
 
     public Withdrawal update(Long id, WithdrawalDto withdrawalDto) {
@@ -58,8 +63,11 @@ public class WithdrawalService {
     }
 
     @Transactional(readOnly = true)
-    public List<Withdrawal> findByUser(User user) {
+    public PageResponseDto<Withdrawal> findByUser(User user) {
         return withdrawalRepository.findByUser(user);
     }
 
+    public PageResponseDto<Withdrawal> getAllWithdrawals() {
+        return (PageResponseDto<Withdrawal>) withdrawalRepository.findAll();
+    }
 }

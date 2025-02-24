@@ -37,6 +37,7 @@ public class AdminController {
     private final RatingService ratingService;
     private final ThemeService themeService;
     private final UserProfileService userProfileService;
+    private final WithdrawalService withdrawalService;
 
     @GetMapping("/home")
     public ResponseEntity<?> getAdminHomePage(Authentication authentication) {
@@ -208,6 +209,12 @@ public class AdminController {
         return ResponseEntity.ok(deposit);
     }
 
+    @GetMapping("/getDepositByUser/{user}")
+    public ResponseEntity<PageResponseDto<Deposit>> getDepositByUser(@PathVariable User user) {
+        PageResponseDto<Deposit> deposit = depositService.findByUser(user);
+        return ResponseEntity.ok(deposit);
+    }
+
     @DeleteMapping("/deleteDeposit/{id}")
     public ResponseEntity<?> deleteDeposit(@PathVariable Long id) {
         depositService.deleteById(id);
@@ -263,14 +270,14 @@ public class AdminController {
     }
 
     @GetMapping("/getAllNotifications")
-    public ResponseEntity<List<Notification>> getAllNotifications() {
-        List<Notification> allNotifications = notificationService.getNotifications();
+    public ResponseEntity<PageResponseDto<Notification>> getAllNotifications() {
+        PageResponseDto<Notification> allNotifications = (PageResponseDto<Notification>) notificationService.getNotifications();
         return ResponseEntity.ok(allNotifications);
     }
 
     @GetMapping("/getPendingNotifications")
-    public ResponseEntity<List<Notification>> getPendingNotifications() {
-        List<Notification> notifications = notificationService.getPendingNotifications();
+    public ResponseEntity<PageResponseDto<Notification>> getPendingNotifications() {
+        PageResponseDto<Notification> notifications = (PageResponseDto<Notification>) notificationService.getPendingNotifications();
         return ResponseEntity.ok(notifications);
     }
 
@@ -295,6 +302,12 @@ public class AdminController {
     public ResponseEntity<Notification> rejectNotification(@PathVariable Long id, @RequestParam String text) {
         Notification rejectedNotification = notificationService.rejectNotification(id, text);
         return ResponseEntity.ok(rejectedNotification);
+    }
+
+    @DeleteMapping("/deleteNotificationById/{id}")
+    public ResponseEntity<?> deleteNotificationById(@PathVariable Long id) {
+        notificationService.deleteNotification(id);
+        return ResponseEntity.ok(Collections.singletonMap("message", "Notification deleted successfully"));
     }
 
     @PostMapping("/setCoinCourse")
@@ -357,7 +370,7 @@ public class AdminController {
         return ResponseEntity.ok(ratingService.getAllRating(pageable));
     }
 
-    @PostMapping
+    @PostMapping("/createRating")
     public ResponseEntity<?> createRating(@RequestBody @Valid RatingDto dto) {
         try {
             if (dto.isEmpty()) {
@@ -409,5 +422,42 @@ public class AdminController {
     public ResponseEntity<?> deleteThemeById(@PathVariable Long id) {
         themeService.deleteTheme(id);
         return ResponseEntity.ok(Collections.singletonMap("message", "Theme deleted successfully"));
+    }
+
+    @GetMapping("/getWithdrawalById/{id}")
+    public ResponseEntity<Withdrawal> getWithdrawalById(@PathVariable Long id) {
+        Withdrawal withdrawal = withdrawalService.getById(id);
+        return ResponseEntity.ok(withdrawal);
+    }
+
+    @GetMapping("/getAllWithdrawals")
+    public ResponseEntity<PageResponseDto<Withdrawal>> getAllWithdrawals() {
+        PageResponseDto<Withdrawal> withdrawals = withdrawalService.getAllWithdrawals();
+        return ResponseEntity.ok(withdrawals);
+    }
+
+    @GetMapping("/getWithdrawalByUser/{user}")
+    public ResponseEntity<PageResponseDto<Withdrawal>> getWithdrawalByUser(@PathVariable User user) {
+        PageResponseDto<Withdrawal> withdrawalByUser = withdrawalService.findByUser(user);
+        return ResponseEntity.ok(withdrawalByUser);
+    }
+
+    @PostMapping("/createWithdrawal")
+    public ResponseEntity<Withdrawal> createWithdrawal(@RequestBody @Valid WithdrawalDto dto) {
+        Withdrawal withdrawal = withdrawalService.createWithdrawal(dto);
+        return ResponseEntity.ok(withdrawal);
+    }
+
+    @PostMapping("/updateWithdrawalById/{id}")
+    public ResponseEntity<?> updateWithdrawalById(@PathVariable Long id, @RequestBody WithdrawalDto withdrawalDto) {
+        Withdrawal updatedWithdrawal = withdrawalService.update(id, withdrawalDto);
+        return ResponseEntity.ok(updatedWithdrawal);
+    }
+
+    @DeleteMapping("/deleteWithdrawalById/{id}")
+    public ResponseEntity<?> deleteWithdrawalById(@PathVariable Long id) {
+        Withdrawal withdrawal = withdrawalService.getById(id);
+        withdrawalService.delete(withdrawal);
+        return ResponseEntity.ok("Withdrawal deleted successfully");
     }
 }
