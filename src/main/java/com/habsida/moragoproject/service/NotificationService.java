@@ -53,6 +53,10 @@ public class NotificationService {
         return notificationRepository.save(notification);
     }
 
+    public void deleteNotification(Long id) {
+        notificationRepository.deleteById(id);
+    }
+
     public List<Notification> getPendingNotifications() {
         return notificationRepository.findByTitle(NotificationStatus.PENDING);
     }
@@ -65,7 +69,5 @@ public class NotificationService {
         return notificationRepository.findById(id);
     }
 
-    public void deleteNotification(Long id) {
-        notificationRepository.deleteById(id);
-    }
+
 }

@@ -27,8 +27,9 @@ public class Language {
     public void prePersist() {
         this.createdAt = Instant.now();
     }
+
     @PreUpdate
-    public void preUpdate () {
+    public void preUpdate() {
 
         this.updatedAt = Instant.now();
     }

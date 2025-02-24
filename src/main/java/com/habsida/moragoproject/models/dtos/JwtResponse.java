@@ -1,4 +1,4 @@
-package com.habsida.moragoproject.dtos;
+package com.habsida.moragoproject.models.dtos;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

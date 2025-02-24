@@ -1,6 +1,6 @@
 package com.habsida.moragoproject.service;
 
-import com.habsida.moragoproject.dtos.PageDto;
+import com.habsida.moragoproject.models.dtos.PageResponseDto;
 import com.habsida.moragoproject.exceptions.UserNotFoundException;
 import com.habsida.moragoproject.models.entities.Rating;
 import com.habsida.moragoproject.models.entities.User;
@@ -21,6 +21,7 @@ public class RatingService {
     private final RatingRepository ratingRepository;
     private final UserService userService;
     private final UserRepository userRepository;
+
     @Transactional(rollbackFor = RuntimeException.class)
     public void updateUserRating(Long userId) {
         if (userId == null) {
@@ -33,10 +34,11 @@ public class RatingService {
         user.setTotalRating(sumGrade);
         userRepository.save(user);
     }
+
     @Transactional(rollbackFor = RuntimeException.class)
     public void createRating(BigDecimal grade, String recipientPhone) {
-        User caller = userService.getCurrentUser().orElseThrow(()-> new UserNotFoundException("You are not authorized"));
-        User recipient = userService.getUserByPhone(recipientPhone).orElseThrow(()-> new UserNotFoundException("Entity not found"));
+        User caller = userService.getCurrentUser().orElseThrow(() -> new UserNotFoundException("You are not authorized"));
+        User recipient = userService.getUserByPhone(recipientPhone).orElseThrow(() -> new UserNotFoundException("Entity not found"));
 
         Rating rating = new Rating();
         rating.setGrade(grade);
@@ -59,8 +61,8 @@ public class RatingService {
         return ratingRepository.findByWhoUser(user);
     }
 
-    public PageDto<Rating> getAllRating(Pageable pageable) {
+    public PageResponseDto<Rating> getAllRating(Pageable pageable) {
         Page<Rating> ratings = ratingRepository.findAll(pageable);
-        return new PageDto<>(ratings);
+        return new PageResponseDto<>(ratings);
     }
 }

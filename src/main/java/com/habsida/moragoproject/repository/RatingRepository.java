@@ -20,6 +20,8 @@ public interface RatingRepository extends JpaRepository<Rating, Long> {
 
     @Query("SELECT sum(r.grade) FROM Rating r WHERE r.toWhomUser.id = :userId")
     int calculateSumGrade(@Param("userId") Long userId);
+
     Optional<Rating> findByWhoUser(User whoUser);
-    Page<Rating> findAll (Pageable pageable);
+
+    Page<Rating> findAll(Pageable pageable);
 }

@@ -1,7 +1,6 @@
 package com.habsida.moragoproject.models.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.habsida.moragoproject.models.enums.EDepositStatus;
 import com.habsida.moragoproject.models.enums.EWithdrawalStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -35,16 +34,18 @@ public class Withdrawal {
     private Instant createdAt;
     @Column(name = "updated_at")
     private Instant updatedAt;
-    @ManyToOne (fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     @JsonIgnore
     private User user;
+
     @PrePersist
     public void prePersist() {
         this.createdAt = Instant.now();
     }
+
     @PreUpdate
-    public void preUpdate () {
+    public void preUpdate() {
         this.updatedAt = Instant.now();
     }
 }

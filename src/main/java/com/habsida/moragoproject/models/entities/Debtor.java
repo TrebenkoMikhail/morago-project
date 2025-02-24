@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.time.Instant;
 
 @Getter
@@ -30,6 +31,7 @@ public class Debtor {
     private Instant createdAt;
     @Column(name = "updated_at")
     private Instant updatedAt;
+
     @PrePersist
     public void prePersist() {
         this.createdAt = Instant.now();
