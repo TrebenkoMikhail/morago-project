@@ -1,13 +1,16 @@
 package com.habsida.moragoproject.controllers;
 
+import com.habsida.moragoproject.models.dtos.PageRequestDto;
+import com.habsida.moragoproject.models.dtos.PageResponseDto;
 import com.habsida.moragoproject.models.entities.Rating;
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.service.RatingService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -29,8 +32,8 @@ public class RatingController {
     }
 
     @GetMapping("/getAllRating")
-    public ResponseEntity<List<Rating>> getAllRating() {
-        List<Rating> allRating = ratingService.getAllRating();
-        return ResponseEntity.ok(allRating);
+    public ResponseEntity<PageResponseDto<Rating>> getAllRating(@RequestBody PageRequestDto dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
+        return ResponseEntity.ok(ratingService.getAllRating(pageable));
     }
 }

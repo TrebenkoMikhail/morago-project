@@ -1,15 +1,17 @@
 package com.habsida.moragoproject.repository;
 
-
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.models.entities.Withdrawal;
+import com.habsida.moragoproject.models.enums.EWithdrawalStatus;
+import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.util.List;
-
 public interface WithdrawalRepository extends JpaRepository<Withdrawal, Long> {
-    @Query("SELECT e FROM Deposit e WHERE e.user = :user")
-    List<Withdrawal> findByUser(@Param("user") User user);
+
+    Page<Withdrawal> findByUser(User user);
+
+    @Query("SELECT COUNT(e) > 0 FROM Withdrawal e WHERE e.user = :user AND e.eWithdrawalStatus = :status")
+    boolean existsByUserAndStatus(@Param("user") User user, @Param("status") EWithdrawalStatus status);
 }

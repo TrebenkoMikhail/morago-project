@@ -1,6 +1,9 @@
 package com.habsida.moragoproject.service;
 
-import com.habsida.moragoproject.dtos.*;
+import com.habsida.moragoproject.models.dtos.JwtRequest;
+import com.habsida.moragoproject.models.dtos.JwtResponse;
+import com.habsida.moragoproject.models.dtos.RegistrationUserDto;
+import com.habsida.moragoproject.models.dtos.TranslatorProfileDto;
 import com.habsida.moragoproject.exceptions.InvalidPasswordException;
 import com.habsida.moragoproject.exceptions.UserAlreadyExistsException;
 import com.habsida.moragoproject.models.entities.Role;
@@ -39,6 +42,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final UserProfileRepository userProfileRepository;
     private final RoleRepository roleRepository;
+
     @Transactional
     public JwtResponse createAuthToken(JwtRequest authRequest) {
         authenticationManager.authenticate(
@@ -48,16 +52,17 @@ public class AuthService {
         String token = jwtTokenUtils.generateToken(userDetails);
         return new JwtResponse(token);
     }
+
     @Transactional
     public void registerTranslator(RegistrationUserDto registrationUserDto) {
         if (!registrationUserDto.getPassword().equals(registrationUserDto.getConfirmPassword())) {
             throw new InvalidPasswordException("Passwords does not match");
         }
         if (userService.getUserByPhone(registrationUserDto.getPhone()).isPresent()) {
-            throw new UserAlreadyExistsException ("Phone already exists");
+            throw new UserAlreadyExistsException("Phone already exists");
         }
 
-        Optional<Role> role = roleRepository.findByName(ERole.ROLE_USER);
+        Optional<Role> role = roleRepository.findByName(ERole.ROLE_TRANSLATOR);
         Role userRole = role.orElseThrow(() -> new RuntimeException("Role not found"));
         Set<Role> roles = new HashSet<>();
         roles.add(userRole);
@@ -76,6 +81,7 @@ public class AuthService {
         newUser.setTranslatorProfiles(translatorProfile);
         userRepository.save(newUser);
     }
+
     @Transactional
     public void registerUser(RegistrationUserDto registrationUserDto) {
         if (!registrationUserDto.getPassword().equals(registrationUserDto.getConfirmPassword())) {

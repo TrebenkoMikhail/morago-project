@@ -1,10 +1,12 @@
+
+
 package com.habsida.moragoproject.utils;
 
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.model.DeleteObjectRequest;
 import com.amazonaws.services.s3.model.PutObjectRequest;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.io.InputStream;
@@ -13,11 +15,11 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.UUID;
 
-@Service
+@Component
 public class FileHandler {
 
     @Value("${file.upload-dir}")
-    private String uploadDir;
+    private static String uploadDir;
 
     private final AmazonS3 amazonS3;
     private final String s3BucketName;
@@ -51,7 +53,7 @@ public class FileHandler {
         return "https://" + s3BucketName + ".s3." + region + ".amazonaws.com/" + fileName;
     }
 
-    public void deleteFromLocal(String filePath) {
+    public static void deleteFromLocal(String filePath) {
         Path path = Paths.get(uploadDir).resolve(filePath);
         try {
             Files.deleteIfExists(path);
@@ -64,13 +66,14 @@ public class FileHandler {
         amazonS3.deleteObject(new DeleteObjectRequest(s3BucketName, filePath));
     }
 
-    private String generateFileName(MultipartFile file) {
+    private static String generateFileName(MultipartFile file) {
         return UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
     }
 
-    private void createDirectoryIfNotExists(Path path) throws IOException {
+    private static void createDirectoryIfNotExists(Path path) throws IOException {
         if (!Files.exists(path)) {
             Files.createDirectories(path);
         }
     }
 }
+

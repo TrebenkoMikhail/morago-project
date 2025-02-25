@@ -2,7 +2,10 @@ package com.habsida.moragoproject.models.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.Instant;
 import java.util.Set;
@@ -40,17 +43,6 @@ public class TranslatorProfile {
     @Column(name = "updated_at")
     private Instant updatedAt;
 
-    @PrePersist
-    public void prePersist() {
-        this.createdAt = Instant.now();
-    }
-
-    @PreUpdate
-    public void preUpdate() {
-
-        this.updatedAt = Instant.now();
-    }
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
@@ -64,11 +56,20 @@ public class TranslatorProfile {
     )
     private Set<Theme> themes;
 
-
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "translator_languages",
             joinColumns = @JoinColumn(name = "translator_profile_id", referencedColumnName = "id"),
             inverseJoinColumns = @JoinColumn(name = "language_id", referencedColumnName = "id")
     )
     private Set<Language> languages;
+
+    @PrePersist
+    public void prePersist() {
+        this.createdAt = Instant.now();
+    }
+
+    @PreUpdate
+    public void preUpdate() {
+        this.updatedAt = Instant.now();
+    }
 }
