@@ -37,6 +37,7 @@ public class AdminController {
     private final RatingService ratingService;
     private final ThemeService themeService;
     private final UserProfileService userProfileService;
+    private final WithdrawalService withdrawalService;
 
     @GetMapping("/home")
     public ResponseEntity<?> getAdminHomePage(Authentication authentication) {
@@ -46,24 +47,6 @@ public class AdminController {
         if (user == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Admin not found");
         }
-        return ResponseEntity.ok(user);
-    }
-
-    @GetMapping("/allUsers")
-    public ResponseEntity<PageResponseDto<User>> getAllUsers(@RequestBody PageRequestDto dto) {
-        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
-        return ResponseEntity.ok(userService.getAllUsers(pageable));
-    }
-
-    @GetMapping("/getUserById/{id}")
-    public ResponseEntity<User> getUserById(@PathVariable Long id) {
-        User user = userService.getUserById(id);
-        return ResponseEntity.ok(user);
-    }
-
-    @GetMapping("/getUserByPhone/{phone}")
-    public ResponseEntity<Optional<User>> getUserByPhone(@PathVariable String phone) {
-        Optional<User> user = userService.getUserByPhone(phone);
         return ResponseEntity.ok(user);
     }
 
@@ -84,16 +67,23 @@ public class AdminController {
         return ResponseEntity.ok(Collections.singletonMap("message", "User deleted successfully"));
     }
 
-    @GetMapping("/getAllUserProfiles")
-    public ResponseEntity<PageResponseDto<UserProfile>> getAllUserProFiles(@RequestBody PageRequestDto dto) {
+
+    @GetMapping("/allUsers")
+    public ResponseEntity<PageResponseDto<User>> getAllUsers(@RequestBody PageRequestDto dto) {
         Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
-        return ResponseEntity.ok(userProfileService.getAllUserProfiles(pageable));
+        return ResponseEntity.ok(userService.getAllUsers(pageable));
     }
 
-    @GetMapping("/getUserProfileById/{id}")
-    public ResponseEntity<UserProfile> getUserProfileById(@PathVariable Long id) {
-        UserProfile userProfile = userProfileService.getUserById(id);
-        return ResponseEntity.ok(userProfile);
+    @GetMapping("/getUserById/{id}")
+    public ResponseEntity<User> getUserById(@PathVariable Long id) {
+        User user = userService.getUserById(id);
+        return ResponseEntity.ok(user);
+    }
+
+    @GetMapping("/getUserByPhone/{phone}")
+    public ResponseEntity<Optional<User>> getUserByPhone(@PathVariable String phone) {
+        Optional<User> user = userService.getUserByPhone(phone);
+        return ResponseEntity.ok(user);
     }
 
     @PostMapping("/createUserProfile")
@@ -113,16 +103,16 @@ public class AdminController {
         return ResponseEntity.ok(Collections.singletonMap("message", "UserProfile deleted successfully"));
     }
 
-    @GetMapping("/getAllTranslators")
-    public ResponseEntity<PageResponseDto<TranslatorProfile>> getAllTranslators(@RequestBody PageRequestDto dto) {
+    @GetMapping("/getAllUserProfiles")
+    public ResponseEntity<PageResponseDto<UserProfile>> getAllUserProFiles(@RequestBody PageRequestDto dto) {
         Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
-        return ResponseEntity.ok(translatorProfileService.findAll(pageable));
+        return ResponseEntity.ok(userProfileService.getAllUserProfiles(pageable));
     }
 
-    @GetMapping("/getTranslatorById/{id}")
-    public ResponseEntity<Optional<TranslatorProfile>> getTranslatorById(@PathVariable Long id) {
-        Optional<TranslatorProfile> translatorProfile = translatorProfileService.getTranslatorById(id);
-        return ResponseEntity.ok(translatorProfile);
+    @GetMapping("/getUserProfileById/{id}")
+    public ResponseEntity<UserProfile> getUserProfileById(@PathVariable Long id) {
+        UserProfile userProfile = userProfileService.getUserById(id);
+        return ResponseEntity.ok(userProfile);
     }
 
     @PostMapping("/createTranslator")
@@ -135,6 +125,18 @@ public class AdminController {
     public ResponseEntity<?> deleteTranslator(@PathVariable Long id) {
         translatorProfileService.deleteById(id);
         return ResponseEntity.ok(Collections.singletonMap("message", "Translator deleted successfully"));
+    }
+
+    @GetMapping("/getAllTranslators")
+    public ResponseEntity<PageResponseDto<TranslatorProfile>> getAllTranslators(@RequestBody PageRequestDto dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
+        return ResponseEntity.ok(translatorProfileService.findAll(pageable));
+    }
+
+    @GetMapping("/getTranslatorById/{id}")
+    public ResponseEntity<Optional<TranslatorProfile>> getTranslatorById(@PathVariable Long id) {
+        Optional<TranslatorProfile> translatorProfile = translatorProfileService.getTranslatorById(id);
+        return ResponseEntity.ok(translatorProfile);
     }
 
     @PostMapping("/createCall")
@@ -190,18 +192,6 @@ public class AdminController {
         return ResponseEntity.ok(Collections.singletonMap("message", "Debtor deleted successfully"));
     }
 
-    @GetMapping("/getDepositById/{id}")
-    public ResponseEntity<Deposit> getDepositById(@PathVariable Long id) {
-        Deposit deposit = depositService.getById(id);
-        return ResponseEntity.ok(deposit);
-    }
-
-    @GetMapping("/getAllDeposits")
-    public ResponseEntity<PageResponseDto<Deposit>> getAllDeposits(@RequestBody PageRequestDto dto) {
-        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
-        return ResponseEntity.ok(depositService.findAll(pageable));
-    }
-
     @PostMapping("/createDeposit")
     public ResponseEntity<?> createDeposit(@RequestBody DepositDto depositDto, User user) {
         Deposit deposit = depositService.saveDeposit(depositDto, user);
@@ -214,6 +204,30 @@ public class AdminController {
         return ResponseEntity.ok(Collections.singletonMap("message", "Deposit deleted successfully"));
     }
 
+    @GetMapping("/getDepositByUser/{user}")
+    public ResponseEntity<PageResponseDto<Deposit>> getDepositByUser(@PathVariable User user) {
+        PageResponseDto<Deposit> deposit = depositService.findByUser(user);
+        return ResponseEntity.ok(deposit);
+    }
+
+    @GetMapping("/getDepositById/{id}")
+    public ResponseEntity<Deposit> getDepositById(@PathVariable Long id) {
+        Deposit deposit = depositService.getById(id);
+        return ResponseEntity.ok(deposit);
+    }
+
+    @GetMapping("/getAllDeposits")
+    public ResponseEntity<PageResponseDto<Deposit>> getAllDeposits(@RequestBody PageRequestDto dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
+        return ResponseEntity.ok(depositService.findAll(pageable));
+    }
+
+    @DeleteMapping("/deleteFileById/{id}")
+    public ResponseEntity<?> deleteFileById(@PathVariable Long id, boolean useS3) {
+        fileService.delete(id, useS3);
+        return ResponseEntity.ok(Collections.singletonMap("message", "File deleted successfully"));
+    }
+
     @GetMapping("/getAllFiles")
     public ResponseEntity<List<File>> getAllFiles() {
         List<File> allFiles = fileService.findAll();
@@ -224,24 +238,6 @@ public class AdminController {
     public ResponseEntity<File> getFileById(@PathVariable Long id) {
         File file = fileService.findById(id);
         return ResponseEntity.ok(file);
-    }
-
-    @DeleteMapping("/deleteFileById/{id}")
-    public ResponseEntity<?> deleteFileById(@PathVariable Long id, boolean useS3) {
-        fileService.delete(id, useS3);
-        return ResponseEntity.ok(Collections.singletonMap("message", "File deleted successfully"));
-    }
-
-    @GetMapping("/getAllLanguages")
-    public ResponseEntity<PageResponseDto<Language>> getAllLanguages(@RequestBody PageRequestDto dto) {
-        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
-        return ResponseEntity.ok(languageService.getAllLanguages(pageable));
-    }
-
-    @GetMapping("/getLanguageById/{id}")
-    public ResponseEntity<Language> getLanguageById(@PathVariable Long id) {
-        Language language = languageService.getLanguageById(id);
-        return ResponseEntity.ok(language);
     }
 
     @PostMapping("/createLanguage")
@@ -262,22 +258,16 @@ public class AdminController {
         return ResponseEntity.ok(Collections.singletonMap("message", "Language deleted successfully"));
     }
 
-    @GetMapping("/getAllNotifications")
-    public ResponseEntity<List<Notification>> getAllNotifications() {
-        List<Notification> allNotifications = notificationService.getNotifications();
-        return ResponseEntity.ok(allNotifications);
+    @GetMapping("/getAllLanguages")
+    public ResponseEntity<PageResponseDto<Language>> getAllLanguages(@RequestBody PageRequestDto dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
+        return ResponseEntity.ok(languageService.getAllLanguages(pageable));
     }
 
-    @GetMapping("/getPendingNotifications")
-    public ResponseEntity<List<Notification>> getPendingNotifications() {
-        List<Notification> notifications = notificationService.getPendingNotifications();
-        return ResponseEntity.ok(notifications);
-    }
-
-    @GetMapping("/getNotificationById/{id}")
-    public ResponseEntity<Optional<Notification>> getNotificationById(@PathVariable Long id) {
-        Optional<Notification> notification = notificationService.getNotificationById(id);
-        return ResponseEntity.ok(notification);
+    @GetMapping("/getLanguageById/{id}")
+    public ResponseEntity<Language> getLanguageById(@PathVariable Long id) {
+        Language language = languageService.getLanguageById(id);
+        return ResponseEntity.ok(language);
     }
 
     @PostMapping("/createNotification")
@@ -297,6 +287,30 @@ public class AdminController {
         return ResponseEntity.ok(rejectedNotification);
     }
 
+    @DeleteMapping("/deleteNotificationById/{id}")
+    public ResponseEntity<?> deleteNotificationById(@PathVariable Long id) {
+        notificationService.deleteNotification(id);
+        return ResponseEntity.ok(Collections.singletonMap("message", "Notification deleted successfully"));
+    }
+
+    @GetMapping("/getAllNotifications")
+    public ResponseEntity<PageResponseDto<Notification>> getAllNotifications() {
+        PageResponseDto<Notification> allNotifications = (PageResponseDto<Notification>) notificationService.getNotifications();
+        return ResponseEntity.ok(allNotifications);
+    }
+
+    @GetMapping("/getPendingNotifications")
+    public ResponseEntity<PageResponseDto<Notification>> getPendingNotifications() {
+        PageResponseDto<Notification> notifications = (PageResponseDto<Notification>) notificationService.getPendingNotifications();
+        return ResponseEntity.ok(notifications);
+    }
+
+    @GetMapping("/getNotificationById/{id}")
+    public ResponseEntity<Optional<Notification>> getNotificationById(@PathVariable Long id) {
+        Optional<Notification> notification = notificationService.getNotificationById(id);
+        return ResponseEntity.ok(notification);
+    }
+
     @PostMapping("/setCoinCourse")
     public ResponseEntity<?> setCourse(@RequestBody CoinDto coinDto) {
         try {
@@ -309,6 +323,19 @@ public class AdminController {
         }
         return ResponseEntity.ok("Course set");
     }
+
+    @PostMapping("/updateCoinById/{id}")
+    public ResponseEntity<Coin> updateCoinById(@PathVariable Long id, @RequestBody CoinDto coinDto) {
+        Coin coin = coinService.updateCoinById(id, coinDto);
+        return ResponseEntity.ok(coin);
+    }
+
+    @DeleteMapping("/deleteCoinById/{id}")
+    public ResponseEntity<?> deleteCoinById(@PathVariable Long id) {
+        coinService.deleteCoin(id);
+        return ResponseEntity.ok(Collections.singletonMap("message", "Coin deleted successfully"));
+    }
+
 
     @GetMapping("/getCoinLastCourse")
     public ResponseEntity<?> getLastCourse() {
@@ -327,17 +354,25 @@ public class AdminController {
         return ResponseEntity.ok(coin);
     }
 
-    @PostMapping("/updateCoinById/{id}")
-    public ResponseEntity<Coin> updateCoinById(@PathVariable Long id, @RequestBody CoinDto coinDto) {
-        Coin coin = coinService.updateCoinById(id, coinDto);
-        return ResponseEntity.ok(coin);
+    @PostMapping("/createRating")
+    public ResponseEntity<?> createRating(@RequestBody @Valid RatingDto dto) {
+        try {
+            if (dto.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("DTO is empty or information not full");
+            }
+            ratingService.createRating(dto.getGrade(), dto.getRecipientPhone());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return ResponseEntity.ok("Rating successfully created");
     }
 
-    @DeleteMapping("/deleteCoinById/{id}")
-    public ResponseEntity<?> deleteCoinById(@PathVariable Long id) {
-        coinService.deleteCoin(id);
-        return ResponseEntity.ok(Collections.singletonMap("message", "Coin deleted successfully"));
+    @DeleteMapping("/deleteRatingById/{id}")
+    public ResponseEntity<?> deleteRatingById(@PathVariable Long id) {
+        ratingService.deleteRating(id);
+        return ResponseEntity.ok(Collections.singletonMap("message", "Rating deleted successfully"));
     }
+
 
     @GetMapping("/getRatingById/{id}")
     public ResponseEntity<Optional<Rating>> getRatingById(@PathVariable Long id) {
@@ -357,24 +392,23 @@ public class AdminController {
         return ResponseEntity.ok(ratingService.getAllRating(pageable));
     }
 
-    @PostMapping
-    public ResponseEntity<?> createRating(@RequestBody @Valid RatingDto dto) {
-        try {
-            if (dto.isEmpty()) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("DTO is empty or information not full");
-            }
-            ratingService.createRating(dto.getGrade(), dto.getRecipientPhone());
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return ResponseEntity.ok("Rating successfully created");
+    @PostMapping("/createTheme")
+    public ResponseEntity<Theme> createTheme(@RequestBody Theme theme) {
+        return ResponseEntity.ok(themeService.createTheme(theme));
     }
 
-    @DeleteMapping("/deleteRatingById/{id}")
-    public ResponseEntity<?> deleteRatingById(@PathVariable Long id) {
-        ratingService.deleteRating(id);
-        return ResponseEntity.ok(Collections.singletonMap("message", "Rating deleted successfully"));
+    @PostMapping("/updateThemeById/{id}")
+    public ResponseEntity<Theme> updateThemeById(@PathVariable Long id, @RequestBody Theme updatedThemeDetails) {
+        Theme updatedTheme = themeService.updateTheme(id, updatedThemeDetails);
+        return ResponseEntity.ok(updatedTheme);
     }
+
+    @DeleteMapping("/deleteThemeById/{id}")
+    public ResponseEntity<?> deleteThemeById(@PathVariable Long id) {
+        themeService.deleteTheme(id);
+        return ResponseEntity.ok(Collections.singletonMap("message", "Theme deleted successfully"));
+    }
+
 
     @GetMapping("/getAllThemes")
     public ResponseEntity<PageResponseDto<Theme>> getAllThemes(@RequestBody PageRequestDto dto) {
@@ -394,20 +428,40 @@ public class AdminController {
         return ResponseEntity.ok(theme);
     }
 
-    @PostMapping("/createTheme")
-    public ResponseEntity<Theme> createTheme(@RequestBody Theme theme) {
-        return ResponseEntity.ok(themeService.createTheme(theme));
+    @PostMapping("/createWithdrawal")
+    public ResponseEntity<Withdrawal> createWithdrawal(@RequestBody @Valid WithdrawalDto dto) {
+        Withdrawal withdrawal = withdrawalService.createWithdrawal(dto);
+        return ResponseEntity.ok(withdrawal);
     }
 
-    @PostMapping("/updateThemeById/{id}")
-    public ResponseEntity<Theme> updateThemeById(@PathVariable Long id, @RequestBody Theme updatedThemeDetails) {
-        Theme updatedTheme = themeService.updateTheme(id, updatedThemeDetails);
-        return ResponseEntity.ok(updatedTheme);
+    @PostMapping("/updateWithdrawalById/{id}")
+    public ResponseEntity<?> updateWithdrawalById(@PathVariable Long id, @RequestBody WithdrawalDto withdrawalDto) {
+        Withdrawal updatedWithdrawal = withdrawalService.update(id, withdrawalDto);
+        return ResponseEntity.ok(updatedWithdrawal);
     }
 
-    @DeleteMapping("/deleteThemeById/{id}")
-    public ResponseEntity<?> deleteThemeById(@PathVariable Long id) {
-        themeService.deleteTheme(id);
-        return ResponseEntity.ok(Collections.singletonMap("message", "Theme deleted successfully"));
+    @DeleteMapping("/deleteWithdrawalById/{id}")
+    public ResponseEntity<?> deleteWithdrawalById(@PathVariable Long id) {
+        Withdrawal withdrawal = withdrawalService.getById(id);
+        withdrawalService.delete(withdrawal);
+        return ResponseEntity.ok("Withdrawal deleted successfully");
+    }
+
+    @GetMapping("/getWithdrawalById/{id}")
+    public ResponseEntity<Withdrawal> getWithdrawalById(@PathVariable Long id) {
+        Withdrawal withdrawal = withdrawalService.getById(id);
+        return ResponseEntity.ok(withdrawal);
+    }
+
+    @GetMapping("/getAllWithdrawals")
+    public ResponseEntity<PageResponseDto<Withdrawal>> getAllWithdrawals() {
+        PageResponseDto<Withdrawal> withdrawals = withdrawalService.getAllWithdrawals();
+        return ResponseEntity.ok(withdrawals);
+    }
+
+    @GetMapping("/getWithdrawalByUser/{user}")
+    public ResponseEntity<PageResponseDto<Withdrawal>> getWithdrawalByUser(@PathVariable User user) {
+        PageResponseDto<Withdrawal> withdrawalByUser = withdrawalService.findByUser(user);
+        return ResponseEntity.ok(withdrawalByUser);
     }
 }

@@ -1,5 +1,6 @@
 package com.habsida.moragoproject.repository;
 
+import com.habsida.moragoproject.models.dtos.PageResponseDto;
 import com.habsida.moragoproject.models.entities.Deposit;
 import com.habsida.moragoproject.models.entities.User;
 import com.habsida.moragoproject.models.enums.EDepositStatus;
@@ -20,4 +21,5 @@ public interface DepositRepository extends JpaRepository<Deposit, Long> {
     @Query("SELECT COUNT(e) > 0 FROM Deposit e WHERE e.user = :user AND e.EDepositStatus = :status")
     boolean existsByUserAndStatus(@Param("user") User user, @Param("status") EDepositStatus status);
 
+    Page<Deposit> findByUser(User user);
 }
