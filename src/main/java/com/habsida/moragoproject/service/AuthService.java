@@ -43,7 +43,7 @@ public class AuthService {
     private final UserProfileRepository userProfileRepository;
     private final RoleRepository roleRepository;
 
-    @Transactional
+    @Transactional(rollbackFor = RuntimeException.class)
     public JwtResponse createAuthToken(JwtRequest authRequest) {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(authRequest.getPhone(), authRequest.getPassword())

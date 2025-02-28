@@ -90,6 +90,7 @@ public class TranslatorProfileService {
         return new HashSet<>();
     }
 
+    @Transactional(readOnly = true)
     public PageResponseDto<TranslatorProfile> findAll(Pageable pageable) {
         Page<TranslatorProfile> translatorProfiles = translatorProfileRepository.findAll(pageable);
         return new PageResponseDto<>(translatorProfiles);
@@ -106,6 +107,7 @@ public class TranslatorProfileService {
         return new HashSet<>();
     }
 
+    @Transactional(readOnly = true)
     public Optional<TranslatorProfile> getTranslatorById(Long id) {
         return translatorProfileRepository.findById(id);
     }

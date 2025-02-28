@@ -27,22 +27,6 @@ public class FileController {
         }
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<File> getFile(@PathVariable Long id) {
-        try {
-            File file = fileService.findById(id);
-            return ResponseEntity.ok(file);
-        } catch (Exception e) {
-            return ResponseEntity.status(404).body(null);
-        }
-    }
-
-    @GetMapping
-    public ResponseEntity<List<File>> getAllFiles() {
-        List<File> files = fileService.findAll();
-        return ResponseEntity.ok(files);
-    }
-
     @PutMapping("/{id}/update")
     public ResponseEntity<File> updateFile(@PathVariable Long id,
                                            @RequestParam("file") MultipartFile newFile,
@@ -63,5 +47,21 @@ public class FileController {
         } catch (Exception e) {
             return ResponseEntity.status(500).build();
         }
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<File> getFile(@PathVariable Long id) {
+        try {
+            File file = fileService.findById(id);
+            return ResponseEntity.ok(file);
+        } catch (Exception e) {
+            return ResponseEntity.status(404).body(null);
+        }
+    }
+
+    @GetMapping
+    public ResponseEntity<List<File>> getAllFiles() {
+        List<File> files = fileService.findAll();
+        return ResponseEntity.ok(files);
     }
 }

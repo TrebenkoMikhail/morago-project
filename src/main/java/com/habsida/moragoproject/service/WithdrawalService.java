@@ -9,6 +9,7 @@ import com.habsida.moragoproject.models.enums.EWithdrawalStatus;
 import com.habsida.moragoproject.repository.WithdrawalRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -65,8 +66,8 @@ public class WithdrawalService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponseDto<Withdrawal> findByUser(User user) {
-        return (PageResponseDto<Withdrawal>) withdrawalRepository.findByUser(user);
+    public PageResponseDto<Withdrawal> findByUser(User user, Pageable pageable) {
+        return (PageResponseDto<Withdrawal>) withdrawalRepository.findByUser(user, pageable);
     }
 
     public PageResponseDto<Withdrawal> getAllWithdrawals() {
