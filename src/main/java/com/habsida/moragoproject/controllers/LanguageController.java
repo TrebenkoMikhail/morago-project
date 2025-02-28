@@ -17,17 +17,6 @@ public class LanguageController {
 
     private final LanguageService languageService;
 
-    @GetMapping
-    public PageResponseDto<Language> getAllLanguages(@RequestBody PageRequestDto dto) {
-        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
-        return languageService.getAllLanguages(pageable);
-    }
-
-    @GetMapping("/{id}")
-    public Language getLanguageById(@PathVariable Long id) {
-        return languageService.getLanguageById(id);
-    }
-
     @PostMapping("/new")
     public Language addLanguage(@RequestBody Language language) {
         return languageService.createLanguage(language);
@@ -42,4 +31,16 @@ public class LanguageController {
     public void deleteLanguage(@PathVariable Long id) {
         languageService.deleteLanguage(id);
     }
+
+    @GetMapping
+    public PageResponseDto<Language> getAllLanguages(@RequestBody PageRequestDto dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
+        return languageService.getAllLanguages(pageable);
+    }
+
+    @GetMapping("/{id}")
+    public Language getLanguageById(@PathVariable Long id) {
+        return languageService.getLanguageById(id);
+    }
+
 }

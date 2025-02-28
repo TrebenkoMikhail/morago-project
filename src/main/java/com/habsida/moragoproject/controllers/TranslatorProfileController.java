@@ -19,16 +19,15 @@ public class TranslatorProfileController {
 
     private final TranslatorProfileService translatorProfileService;
 
+    @PutMapping("/{id}")
+    public ResponseEntity<TranslatorProfile> updateTranslatorProfile(@PathVariable Long id, @RequestBody TranslatorProfileDto translatorProfileDto) {
+        TranslatorProfile updatedTranslatorProfile = translatorProfileService.update(id, translatorProfileDto);
+        return new ResponseEntity<>(updatedTranslatorProfile, HttpStatus.OK);
+    }
 
     @GetMapping("/getAllTranslatorProfiles")
     public PageResponseDto<TranslatorProfile> getTranslatorProfiles(@RequestBody PageRequestDto dto) {
         Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
         return translatorProfileService.findAll(pageable);
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<TranslatorProfile> updateTranslatorProfile(@PathVariable Long id, @RequestBody TranslatorProfileDto translatorProfileDto) {
-        TranslatorProfile updatedTranslatorProfile = translatorProfileService.update(id, translatorProfileDto);
-        return new ResponseEntity<>(updatedTranslatorProfile, HttpStatus.OK);
     }
 }
