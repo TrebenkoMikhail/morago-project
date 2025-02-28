@@ -2,7 +2,7 @@ package com.habsida.moragoproject.controllers;
 
 import com.habsida.moragoproject.models.dtos.*;
 import com.habsida.moragoproject.models.entities.*;
-import com.habsida.moragoproject.models.enums.NotificationStatus;
+import com.habsida.moragoproject.models.enums.ENotificationStatus;
 import com.habsida.moragoproject.repository.CallRepository;
 import com.habsida.moragoproject.service.*;
 import jakarta.validation.Valid;
@@ -11,8 +11,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
@@ -38,17 +36,6 @@ public class AdminController {
     private final ThemeService themeService;
     private final UserProfileService userProfileService;
     private final WithdrawalService withdrawalService;
-
-    @GetMapping("/home")
-    public ResponseEntity<?> getAdminHomePage(Authentication authentication) {
-        String username = authentication.getName();
-        UserDetails user = userDetailsService.loadUserByUsername(username);
-
-        if (user == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Admin not found");
-        }
-        return ResponseEntity.ok(user);
-    }
 
     @PostMapping("/createUser")
     public ResponseEntity<User> createUser(@RequestBody UserDto userDto) {
@@ -271,7 +258,7 @@ public class AdminController {
     }
 
     @PostMapping("/createNotification")
-    public ResponseEntity<Notification> createNotification(@RequestBody NotificationStatus notification, String text) {
+    public ResponseEntity<Notification> createNotification(@RequestBody ENotificationStatus notification, String text) {
         return ResponseEntity.ok(notificationService.createNotification(notification, text));
     }
 
