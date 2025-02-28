@@ -46,11 +46,13 @@ public class LanguageService {
         languageRepository.deleteById(id);
     }
 
+    @Transactional(readOnly = true)
     public PageResponseDto<Language> getAllLanguages(Pageable pageable) {
         Page<Language> languages = languageRepository.findAll(pageable);
         return new PageResponseDto<>(languages);
     }
 
+    @Transactional(readOnly = true)
     public Language getLanguageById(Long id) {
         return languageRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("language with ID " + id + " not found"));

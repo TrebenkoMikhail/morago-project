@@ -21,6 +21,16 @@ public class ThemeController {
         return themeService.createTheme(theme);
     }
 
+    @PutMapping("/{id}")
+    public Theme updateTheme(@PathVariable Long id, @RequestBody Theme themeDetails) {
+        return themeService.updateTheme(id, themeDetails);
+    }
+
+    @DeleteMapping("/{id}")
+    public void deleteTheme(@PathVariable Long id) {
+        themeService.deleteTheme(id);
+    }
+
     @GetMapping("/{id}")
     public Theme getThemeById(@PathVariable Long id) {
         return themeService.getThemeById(id);
@@ -30,16 +40,6 @@ public class ThemeController {
     public PageResponseDto<Theme> getAllThemes(@RequestBody PageRequestDto dto) {
         Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
         return themeService.getAllThemes(pageable);
-    }
-
-    @PutMapping("/{id}")
-    public Theme updateTheme(@PathVariable Long id, @RequestBody Theme themeDetails) {
-        return themeService.updateTheme(id, themeDetails);
-    }
-
-    @DeleteMapping("/{id}")
-    public void deleteTheme(@PathVariable Long id) {
-        themeService.deleteTheme(id);
     }
 
 }

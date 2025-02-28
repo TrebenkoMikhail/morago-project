@@ -18,7 +18,6 @@ public class ThemeService {
 
     private final ThemeRepository themeRepository;
 
-
     @Transactional
     public Theme createTheme(Theme theme) {
         return themeRepository.save(theme);
@@ -43,15 +42,18 @@ public class ThemeService {
         themeRepository.deleteById(id);
     }
 
+    @Transactional(readOnly = true)
     public Theme getThemeByName(String name) {
         return themeRepository.findByName(name);
     }
 
+    @Transactional(readOnly = true)
     public PageResponseDto<Theme> getAllThemes(Pageable pageable) {
         Page<Theme> themes = themeRepository.findAll(pageable);
         return new PageResponseDto<>(themes);
     }
 
+    @Transactional(readOnly = true)
     public Theme getThemeById(Long id) {
 
         return themeRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Theme with" + id + " was not found"));
