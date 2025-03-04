@@ -1,10 +1,13 @@
 package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.exceptions.FileNotFoundException;
+import com.habsida.moragoproject.models.dtos.PageResponseDto;
 import com.habsida.moragoproject.models.entities.File;
 import com.habsida.moragoproject.repository.FileRepository;
 import com.habsida.moragoproject.utils.FileHandler;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -51,8 +54,9 @@ public class FileService {
     }
 
     @Transactional(readOnly = true)
-    public List<File> findAll() {
-        return fileRepository.findAll();
+    public PageResponseDto<File> findAll(Pageable pageable) {
+        Page<File> files = fileRepository.findAll(pageable);
+        return new PageResponseDto<>(files);
     }
 
 }
