@@ -1,5 +1,7 @@
 package com.habsida.moragoproject.models.enums;
 
 public enum EWithdrawalStatus {
-    WAITING
+    WAITING,
+    REJECTED,
+    APPROVED,
 }

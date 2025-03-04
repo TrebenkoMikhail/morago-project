@@ -1,6 +1,6 @@
 package com.habsida.moragoproject.models.entities;
 
-import com.habsida.moragoproject.models.enums.NotificationStatus;
+import com.habsida.moragoproject.models.enums.ENotificationStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -18,7 +18,7 @@ public class Notification {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private NotificationStatus title;
+    private ENotificationStatus title;
 
     @Column(nullable = false)
     private String text;
@@ -35,7 +35,7 @@ public class Notification {
     public Notification() {
     }
 
-    public Notification(NotificationStatus title, String text, LocalDateTime date, Long userId) {
+    public Notification(ENotificationStatus title, String text, LocalDateTime date, Long userId) {
         this.title = title;
         this.text = text;
         this.date = date;
@@ -45,6 +45,6 @@ public class Notification {
     @PrePersist
     public void prePersist() {
         this.date = LocalDateTime.now();
-        this.title = NotificationStatus.PENDING;
+        this.title = ENotificationStatus.PENDING;
     }
 }

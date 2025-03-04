@@ -9,7 +9,9 @@ import com.habsida.moragoproject.models.enums.EWithdrawalStatus;
 import com.habsida.moragoproject.repository.WithdrawalRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,8 +25,9 @@ public class WithdrawalService {
     public Withdrawal createWithdrawal(WithdrawalDto withdrawalDto) {
         User user = userService.getCurrentUser()
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
-
-        if (hasPendingWithdrawal(user, EWithdrawalStatus.WAITING)) {
+        Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "createdAt"));
+        if (!withdrawalRepository.findByUser(user, pageable).stream()
+                .anyMatch(w -> w.getEWithdrawalStatus() == EWithdrawalStatus.WAITING)) {
             throw new IllegalStateException("You have already waiting request");
         }
 
@@ -41,11 +44,6 @@ public class WithdrawalService {
         withdrawal.setAccountHolder(withdrawalDto.getAccountHolder());
 
         return withdrawalRepository.save(withdrawal);
-    }
-
-    @Transactional(readOnly = true)
-    public boolean hasPendingWithdrawal(User user, EWithdrawalStatus status) {
-        return withdrawalRepository.existsByUserAndStatus(user, status);
     }
 
     public Withdrawal update(Long id, WithdrawalDto withdrawalDto) {

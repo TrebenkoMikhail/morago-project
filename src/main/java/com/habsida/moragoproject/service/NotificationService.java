@@ -1,7 +1,7 @@
 package com.habsida.moragoproject.service;
 
 import com.habsida.moragoproject.models.entities.Notification;
-import com.habsida.moragoproject.models.enums.NotificationStatus;
+import com.habsida.moragoproject.models.enums.ENotificationStatus;
 import com.habsida.moragoproject.repository.NotificationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -18,7 +18,7 @@ public class NotificationService {
     private final NotificationRepository notificationRepository;
 
     @Transactional(rollbackFor = Exception.class)
-    public Notification createNotification(NotificationStatus status, String text) {
+    public Notification createNotification(ENotificationStatus status, String text) {
         Notification notification = new Notification();
         notification.setTitle(status);
         notification.setText(text);
@@ -31,11 +31,11 @@ public class NotificationService {
         Notification notification = notificationRepository.findById(notificationId)
                 .orElseThrow(() -> new IllegalArgumentException("Notification not found"));
 
-        if (notification.getTitle() == NotificationStatus.APPROVED) {
+        if (notification.getTitle() == ENotificationStatus.APPROVED) {
             throw new IllegalStateException("Notification is already approved");
         }
 
-        notification.setTitle(NotificationStatus.APPROVED);
+        notification.setTitle(ENotificationStatus.APPROVED);
         return notificationRepository.save(notification);
     }
 
@@ -44,11 +44,11 @@ public class NotificationService {
         Notification notification = notificationRepository.findById(notificationId)
                 .orElseThrow(() -> new IllegalArgumentException("Notification not found"));
 
-        if (notification.getTitle() == NotificationStatus.REJECTED) {
+        if (notification.getTitle() == ENotificationStatus.REJECTED) {
             throw new IllegalStateException("Notification is already rejected");
         }
 
-        notification.setTitle(NotificationStatus.REJECTED);
+        notification.setTitle(ENotificationStatus.REJECTED);
         notification.setText(notification.getText() + "\nReason: " + reason);
         return notificationRepository.save(notification);
     }
@@ -58,7 +58,7 @@ public class NotificationService {
     }
 
     public List<Notification> getPendingNotifications() {
-        return notificationRepository.findByTitle(NotificationStatus.PENDING);
+        return notificationRepository.findByTitle(ENotificationStatus.PENDING);
     }
 
     public List<Notification> getNotifications() {
