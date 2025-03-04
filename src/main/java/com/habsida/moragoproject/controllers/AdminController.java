@@ -36,6 +36,7 @@ public class AdminController {
     private final ThemeService themeService;
     private final UserProfileService userProfileService;
     private final WithdrawalService withdrawalService;
+    private final AdminService adminService;
 
     @PostMapping("/createUser")
     public ResponseEntity<User> createUser(@RequestBody UserDto userDto) {
@@ -433,6 +434,18 @@ public class AdminController {
         Withdrawal withdrawal = withdrawalService.getById(id);
         withdrawalService.delete(withdrawal);
         return ResponseEntity.ok("Withdrawal deleted successfully");
+    }
+
+    @PutMapping("/approveWithdrawalById/{id}")
+    public ResponseEntity<?> approveWithdrawalById(@PathVariable Long id) {
+        Withdrawal withdrawal = adminService.approvedWithdrawal(id);
+        return ResponseEntity.ok(withdrawal);
+    }
+
+    @PutMapping("/rejectedWithdrawalById/{id}")
+    public ResponseEntity<?> rejectedWithdrawalById(@PathVariable Long id) {
+        Withdrawal withdrawal = adminService.rejectedWithdrawal(id);
+        return ResponseEntity.ok(withdrawal);
     }
 
     @GetMapping("/getWithdrawalById/{id}")

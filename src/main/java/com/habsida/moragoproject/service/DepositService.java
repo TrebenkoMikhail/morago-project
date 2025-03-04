@@ -11,7 +11,9 @@ import com.habsida.moragoproject.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,7 +29,9 @@ public class DepositService {
     @Transactional(rollbackFor = RuntimeException.class)
     public void createDeposit(DepositDto depositDto) {
         User user = userService.getCurrentUser().orElseThrow(() -> new UserNotFoundException("Phone not found"));
-        if (existsByUserAndStatus(user, EDepositStatus.WAITING)) {
+        Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "createdAt"));
+        if (depositRepository.findByUser(user, pageable).stream()
+                .noneMatch(d -> d.getEDepositStatus() == EDepositStatus.WAITING)) {
             throw new IllegalStateException("You have already waiting request");
         }
         if (user.getIsDebtor()) {
@@ -47,11 +51,6 @@ public class DepositService {
 
     public void deleteById(Long id) {
         depositRepository.deleteById(id);
-    }
-
-    @Transactional(readOnly = true)
-    public boolean existsByUserAndStatus(User user, EDepositStatus status) {
-        return depositRepository.existsByUserAndStatus(user, status);
     }
 
     @Transactional
