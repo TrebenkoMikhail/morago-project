@@ -5,6 +5,7 @@ import com.amazonaws.services.s3.model.DeleteObjectRequest;
 import com.amazonaws.services.s3.model.PutObjectRequest;
 import com.habsida.moragoproject.exceptions.FileDeleteException;
 import com.habsida.moragoproject.exceptions.FileUploadException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
@@ -22,14 +23,19 @@ public class FileHandler {
     @Value("${file.upload-dir}")
     private String uploadDir;
 
+    @Value("${s3.base-url}")
+    private String s3BaseUrl;
+
     private final AmazonS3 amazonS3;
-    private final String s3BucketName;
+
+    @Value("${aws.s3.bucket-name}")
+    private String s3BucketName;
+
+    @Value("${aws.s3.region}")
     private String region;
 
-    public FileHandler(AmazonS3 amazonS3, @Value("${aws.s3.bucket-name}") String s3BucketName, @Value("${aws.s3.region}") String region) {
+    public FileHandler(AmazonS3 amazonS3) {
         this.amazonS3 = amazonS3;
-        this.s3BucketName = s3BucketName;
-        this.region = region;
     }
 
     public String handleFileUpload(MultipartFile file, boolean useS3) {
@@ -70,7 +76,8 @@ public class FileHandler {
         try (InputStream inputStream = file.getInputStream()) {
             amazonS3.putObject(new PutObjectRequest(s3BucketName, fileName, inputStream, null));
         }
-        return "https://" + s3BucketName + ".s3." + region + ".amazonaws.com/" + fileName;
+        return s3BaseUrl + "/" + fileName;
+
     }
 
     private static String generateFileName(MultipartFile file) {
