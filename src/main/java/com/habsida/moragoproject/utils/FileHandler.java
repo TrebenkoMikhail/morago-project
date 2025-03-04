@@ -23,7 +23,7 @@ public class FileHandler {
     @Value("${file.upload-dir}")
     private String uploadDir;
 
-    @Value("${s3.base-url}")
+    @Value("${aws.s3.bucket-url}")
     private String s3BaseUrl;
 
     private final AmazonS3 amazonS3;
