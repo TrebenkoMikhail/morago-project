@@ -31,7 +31,7 @@ public class DepositService {
         User user = userService.getCurrentUser().orElseThrow(() -> new UserNotFoundException("Phone not found"));
         Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "createdAt"));
         if (depositRepository.findByUser(user, pageable).stream()
-                .noneMatch(d -> d.getEDepositStatus() == EDepositStatus.WAITING)) {
+                .anyMatch(d -> d.getEDepositStatus() == EDepositStatus.WAITING)) {
             throw new IllegalStateException("You have already waiting request");
         }
         if (user.getIsDebtor()) {
