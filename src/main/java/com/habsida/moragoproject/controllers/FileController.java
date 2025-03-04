@@ -1,8 +1,12 @@
 package com.habsida.moragoproject.controllers;
 
+import com.habsida.moragoproject.models.dtos.PageRequestDto;
+import com.habsida.moragoproject.models.dtos.PageResponseDto;
 import com.habsida.moragoproject.models.entities.File;
 import com.habsida.moragoproject.service.FileService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -60,8 +64,8 @@ public class FileController {
     }
 
     @GetMapping
-    public ResponseEntity<List<File>> getAllFiles() {
-        List<File> files = fileService.findAll();
-        return ResponseEntity.ok(files);
+    public ResponseEntity<PageResponseDto<File>> getAllFiles(@RequestBody PageRequestDto dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
+        return ResponseEntity.ok(fileService.findAll(pageable));
     }
 }

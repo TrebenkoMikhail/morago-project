@@ -26,6 +26,9 @@ public class S3Config {
     @Value("${aws.s3.bucket-name}")
     private String bucketName;
 
+    @Value("${aws.s3.bucket-url}")
+    private String s3BucketUrl;
+
     @Bean
     public AmazonS3 amazonS3() {
         BasicAWSCredentials awsCredentials = new BasicAWSCredentials(accessKey, secretKey);
@@ -35,8 +38,4 @@ public class S3Config {
                 .build();
     }
 
-    @Bean
-    public String s3BucketUrl() {
-        return "https://" + bucketName + ".s3." + region + ".amazonaws.com/";
-    }
 }
