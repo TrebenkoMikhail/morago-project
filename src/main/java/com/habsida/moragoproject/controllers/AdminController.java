@@ -169,7 +169,7 @@ public class AdminController {
     }
 
     @GetMapping("/getDebtorById/{id}")
-    public ResponseEntity<Debtor> getDebtorVyId(@PathVariable Long id) {
+    public ResponseEntity<Debtor> getDebtorById(@PathVariable Long id) {
         Debtor debtor = debtorService.getById(id);
         return ResponseEntity.ok(debtor);
     }

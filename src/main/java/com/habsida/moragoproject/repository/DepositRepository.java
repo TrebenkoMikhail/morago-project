@@ -17,5 +17,8 @@ public interface DepositRepository extends JpaRepository<Deposit, Long> {
 
     Page<Deposit> findAll(Pageable pageable);
 
+    @Query("SELECT COUNT(e) > 0 FROM Deposit e WHERE e.user = :user AND e.EDepositStatus = :status")
+    boolean existsByUserAndStatus(@Param("user") User user, @Param("status") EDepositStatus status);
+
     Page<Deposit> findByUser(User user, Pageable pageable);
 }

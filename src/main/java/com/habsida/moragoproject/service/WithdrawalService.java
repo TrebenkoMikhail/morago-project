@@ -25,12 +25,9 @@ public class WithdrawalService {
     public Withdrawal createWithdrawal(WithdrawalDto withdrawalDto) {
         User user = userService.getCurrentUser()
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
-        Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "createdAt"));
-        if (!withdrawalRepository.findByUser(user, pageable).stream()
-                .anyMatch(w -> w.getEWithdrawalStatus() == EWithdrawalStatus.WAITING)) {
+        if (withdrawalRepository.existsByUserAndStatus(user, EWithdrawalStatus.WAITING)) {
             throw new IllegalStateException("You have already waiting request");
         }
-
         if (withdrawalDto.getSum().compareTo(user.getBalance()) > 0) {
             throw new IllegalStateException("Insufficient balance for withdrawal.");
         }
