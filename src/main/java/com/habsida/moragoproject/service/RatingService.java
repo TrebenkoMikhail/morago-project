@@ -28,25 +28,27 @@ public class RatingService {
             throw new IllegalArgumentException("User ID cannot be null");
         }
         User user = userService.getUserById(userId);
-        BigDecimal avgGrade = ratingRepository.calculateAvgGrade(userId);
-        int sumGrade = ratingRepository.calculateSumGrade(userId);
+
+        Object[] result = ratingRepository.calculateAvgAndSumGrade(userId);
+        BigDecimal avgGrade = result[0] != null ? (BigDecimal) result[0] : BigDecimal.ZERO;
+        int sumGrade = result[1] != null ? ((Number) result[1]).intValue() : 0;
+
         user.setRating(avgGrade);
         user.setTotalRating(sumGrade);
         userRepository.save(user);
     }
 
     @Transactional(rollbackFor = RuntimeException.class)
-    public void createRating(BigDecimal grade, String recipientPhone) {
-        User caller = userService.getCurrentUser().orElseThrow(() -> new UserNotFoundException("You are not authorized"));
-        User recipient = userService.getUserByPhone(recipientPhone).orElseThrow(() -> new UserNotFoundException("Entity not found"));
+    public void createRating(BigDecimal grade, String ratedPhone) {
+        User rater = userService.getCurrentUser().orElseThrow(() -> new UserNotFoundException("You are not authorized"));
+        User rated = userService.getUserByPhone(ratedPhone).orElseThrow(() -> new UserNotFoundException("Entity not found"));
 
         Rating rating = new Rating();
         rating.setGrade(grade);
-        rating.setWhoUser(caller);
-        rating.setToWhomUser(recipient);
+        rating.setWhoUser(rater);
+        rating.setToWhomUser(rated);
         ratingRepository.save(rating);
-        updateUserRating(caller.getId());
-        updateUserRating(recipient.getId());
+        updateUserRating(rated.getId());
     }
 
     public void deleteRating(Long id) {

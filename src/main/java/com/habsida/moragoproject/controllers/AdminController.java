@@ -14,7 +14,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
-import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -22,7 +21,6 @@ import java.util.Optional;
 @RequestMapping("/api/admin")
 public class AdminController {
     private final UserService userService;
-    private final UserDetailsServiceImpl userDetailsService;
     private final TranslatorProfileService translatorProfileService;
     private final DepositService depositService;
     private final CoinService coinService;
@@ -192,13 +190,6 @@ public class AdminController {
         return ResponseEntity.ok(Collections.singletonMap("message", "Deposit deleted successfully"));
     }
 
-    @GetMapping("/getDepositByUser/{user}")
-    public ResponseEntity<PageResponseDto<Deposit>> getDepositByUser(@PathVariable User user, @RequestBody PageRequestDto dto) {
-        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
-        PageResponseDto<Deposit> deposit = depositService.findByUser(user, pageable);
-        return ResponseEntity.ok(deposit);
-    }
-
     @GetMapping("/getDepositById/{id}")
     public ResponseEntity<Deposit> getDepositById(@PathVariable Long id) {
         Deposit deposit = depositService.getById(id);
@@ -229,11 +220,6 @@ public class AdminController {
         return ResponseEntity.ok(file);
     }
 
-    @PostMapping("/createLanguage")
-    public ResponseEntity<Language> createLanguage(@RequestBody Language language) {
-        Language newLanguage = languageService.createLanguage(language);
-        return ResponseEntity.ok(newLanguage);
-    }
 
     @PostMapping("/updateLanguageById/{id}")
     public ResponseEntity<Language> updateLanguageById(@PathVariable Long id, @RequestBody LanguageDto languageDto) {
@@ -381,11 +367,6 @@ public class AdminController {
         return ResponseEntity.ok(ratingService.getAllRating(pageable));
     }
 
-    @PostMapping("/createTheme")
-    public ResponseEntity<Theme> createTheme(@RequestBody Theme theme) {
-        return ResponseEntity.ok(themeService.createTheme(theme));
-    }
-
     @PostMapping("/updateThemeById/{id}")
     public ResponseEntity<Theme> updateThemeById(@PathVariable Long id, @RequestBody Theme updatedThemeDetails) {
         Theme updatedTheme = themeService.updateTheme(id, updatedThemeDetails);
@@ -460,10 +441,4 @@ public class AdminController {
         return ResponseEntity.ok(withdrawals);
     }
 
-    @GetMapping("/getWithdrawalByUser/{user}")
-    public ResponseEntity<PageResponseDto<Withdrawal>> getWithdrawalByUser(@PathVariable User user, PageRequestDto dto) {
-        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
-        PageResponseDto<Withdrawal> withdrawalByUser = withdrawalService.findByUser(user, pageable);
-        return ResponseEntity.ok(withdrawalByUser);
-    }
 }

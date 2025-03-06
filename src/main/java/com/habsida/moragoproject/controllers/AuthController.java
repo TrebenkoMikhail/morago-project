@@ -1,9 +1,9 @@
 package com.habsida.moragoproject.controllers;
 
+import com.habsida.moragoproject.exceptions.AppError;
 import com.habsida.moragoproject.models.dtos.JwtRequest;
 import com.habsida.moragoproject.models.dtos.JwtResponse;
 import com.habsida.moragoproject.models.dtos.RegistrationUserDto;
-import com.habsida.moragoproject.exceptions.AppError;
 import com.habsida.moragoproject.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -43,7 +43,7 @@ public class AuthController {
     public ResponseEntity<?> registerTranslator(@RequestBody RegistrationUserDto registrationUserDto) {
         try {
             authService.registerTranslator(registrationUserDto);
-            return ResponseEntity.ok(new RegistrationUserDto());
+            return ResponseEntity.ok("Registration is successful");
         } catch (BadCredentialsException e) {
             logger.error("Registration error for user: {}", registrationUserDto.getPhone(), e);
 
@@ -54,7 +54,6 @@ public class AuthController {
 
     @PostMapping("/registration-user")
     public ResponseEntity<?> registerUser(@RequestBody @Valid RegistrationUserDto registrationUserDto) {
-        System.out.println("hello");
         try {
 
             authService.registerUser(registrationUserDto);

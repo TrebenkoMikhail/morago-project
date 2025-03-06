@@ -10,8 +10,8 @@ import java.util.List;
 @Setter
 public class PageResponseDto<T> {
     private List<T> content;
-    private int page = 0;
-    private int size = 10;
+    private int page;
+    private int size;
     private long totalElements;
     private int totalPages;
 

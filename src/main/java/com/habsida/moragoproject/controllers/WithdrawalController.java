@@ -60,10 +60,4 @@ public class WithdrawalController {
         return ResponseEntity.ok(withdrawals);
     }
 
-    @GetMapping("/getWithdrawalByUser/{user}")
-    public ResponseEntity<PageResponseDto<Withdrawal>> getWithdrawalByUser(@PathVariable User user, PageRequestDto dto) {
-        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
-        PageResponseDto<Withdrawal> withdrawalByUser = withdrawalService.findByUser(user,pageable );
-        return ResponseEntity.ok(withdrawalByUser);
-    }
 }

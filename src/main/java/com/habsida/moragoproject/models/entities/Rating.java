@@ -24,16 +24,16 @@ public class Rating {
     @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinColumn(name = "to_whom_user_id")
     private User toWhomUser;
-    private Instant created_at;
-    private Instant updated_at;
+    private Instant createdAt;
+    private Instant updatedAt;
 
     @PrePersist
     public void prePersist() {
-        this.created_at = Instant.now();
+        this.createdAt = Instant.now();
     }
 
     @PreUpdate
     public void preUpdate() {
-        this.updated_at = Instant.now();
+        this.updatedAt = Instant.now();
     }
 }

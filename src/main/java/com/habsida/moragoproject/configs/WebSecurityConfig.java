@@ -26,7 +26,6 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class WebSecurityConfig {
     private final JwtRequestFilter jwtRequestFilter;
     private final UserDetailsServiceImpl userDetailsServiceImpl;
-    private final LogoutSuccessHandler logoutSuccessHandler1;
 
     @Bean
     public AuthenticationProvider authenticationProvider() {
@@ -37,7 +36,7 @@ public class WebSecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, LogoutSuccessHandler logoutSuccessHandler) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(AbstractHttpConfigurer::disable)
@@ -52,9 +51,6 @@ public class WebSecurityConfig {
                 .exceptionHandling((exceptionHandling) ->
                         exceptionHandling.authenticationEntryPoint(new
                                 HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
-                /*.logout(logout -> logout
-                        .logoutSuccessHandler(logoutSuccessHandler)
-                        .permitAll())*/
                 .addFilterBefore(
                         jwtRequestFilter,
                         UsernamePasswordAuthenticationFilter.class
