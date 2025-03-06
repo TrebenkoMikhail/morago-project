@@ -1,5 +1,6 @@
 package com.habsida.moragoproject.service;
 
+import com.habsida.moragoproject.exceptions.RoleNotFoundException;
 import com.habsida.moragoproject.models.dtos.JwtRequest;
 import com.habsida.moragoproject.models.dtos.JwtResponse;
 import com.habsida.moragoproject.models.dtos.RegistrationUserDto;
@@ -43,7 +44,6 @@ public class AuthService {
     private final UserProfileRepository userProfileRepository;
     private final RoleRepository roleRepository;
 
-    @Transactional(rollbackFor = RuntimeException.class)
     public JwtResponse createAuthToken(JwtRequest authRequest) {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(authRequest.getPhone(), authRequest.getPassword())
@@ -53,7 +53,7 @@ public class AuthService {
         return new JwtResponse(token);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = RuntimeException.class)
     public void registerTranslator(RegistrationUserDto registrationUserDto) {
         if (!registrationUserDto.getPassword().equals(registrationUserDto.getConfirmPassword())) {
             throw new InvalidPasswordException("Passwords does not match");
@@ -63,7 +63,7 @@ public class AuthService {
         }
 
         Optional<Role> role = roleRepository.findByName(ERole.ROLE_TRANSLATOR);
-        Role userRole = role.orElseThrow(() -> new RuntimeException("Role not found"));
+        Role userRole = role.orElseThrow(() -> new RoleNotFoundException("Role not found"));
         Set<Role> roles = new HashSet<>();
         roles.add(userRole);
 
@@ -82,7 +82,7 @@ public class AuthService {
         userRepository.save(newUser);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = RuntimeException.class)
     public void registerUser(RegistrationUserDto registrationUserDto) {
         if (!registrationUserDto.getPassword().equals(registrationUserDto.getConfirmPassword())) {
             throw new InvalidPasswordException("Passwords does not match");
@@ -91,7 +91,7 @@ public class AuthService {
             throw new UserAlreadyExistsException("Phone already exists");
         }
         Optional<Role> role = roleRepository.findByName(ERole.ROLE_USER);
-        Role userRole = role.orElseThrow(() -> new RuntimeException("Role not found"));
+        Role userRole = role.orElseThrow(() -> new RoleNotFoundException("Role not found"));
         Set<Role> roles = new HashSet<>();
         roles.add(userRole);
 
@@ -104,7 +104,6 @@ public class AuthService {
         userRepository.save(user);
     }
 
-    @Transactional
     public User createUser(RegistrationUserDto userDto, Set<Role> roles) {
         User user = new User();
         user.setPhone(userDto.getPhone());

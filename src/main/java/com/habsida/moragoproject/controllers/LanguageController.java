@@ -17,11 +17,6 @@ public class LanguageController {
 
     private final LanguageService languageService;
 
-    @PostMapping("/new")
-    public Language addLanguage(@RequestBody Language language) {
-        return languageService.createLanguage(language);
-    }
-
     @PutMapping("/{id}")
     public Language updateLanguage(@PathVariable Long id, @RequestBody LanguageDto languageDto) {
         return languageService.updateLanguage(id, languageDto);

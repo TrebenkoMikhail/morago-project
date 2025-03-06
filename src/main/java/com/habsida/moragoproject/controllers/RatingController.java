@@ -25,12 +25,6 @@ public class RatingController {
         return ResponseEntity.ok(rating);
     }
 
-    @GetMapping("/getRatingByUser/{user}")
-    public ResponseEntity<Optional<Rating>> getRatingByUser(@PathVariable User user) {
-        Optional<Rating> rating = ratingService.getRatingByUser(user);
-        return ResponseEntity.ok(rating);
-    }
-
     @GetMapping("/getAllRating")
     public ResponseEntity<PageResponseDto<Rating>> getAllRating(@RequestBody PageRequestDto dto) {
         Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
