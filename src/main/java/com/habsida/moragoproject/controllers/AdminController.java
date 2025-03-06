@@ -7,10 +7,12 @@ import com.habsida.moragoproject.repository.CallRepository;
 import com.habsida.moragoproject.service.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.apache.tomcat.util.net.openssl.ciphers.Authentication;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
@@ -417,11 +419,14 @@ public class AdminController {
         return ResponseEntity.ok("Withdrawal deleted successfully");
     }
 
-    @PutMapping("/approveWithdrawalById/{id}")
-    public ResponseEntity<?> approveWithdrawalById(@PathVariable Long id) {
-        Withdrawal withdrawal = adminService.approvedWithdrawal(id);
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PostMapping("/withdrawal/{id}/approve")
+    public ResponseEntity<?> approveWithdrawal(@PathVariable Long id, Authentication auth) {
+        String adminUsername = auth.name();
+        Withdrawal withdrawal = adminService.approvedWithdrawal(id, adminUsername);
         return ResponseEntity.ok(withdrawal);
     }
+
 
     @PutMapping("/rejectedWithdrawalById/{id}")
     public ResponseEntity<?> rejectedWithdrawalById(@PathVariable Long id) {
@@ -440,5 +445,4 @@ public class AdminController {
         PageResponseDto<Withdrawal> withdrawals = withdrawalService.getAllWithdrawals();
         return ResponseEntity.ok(withdrawals);
     }
-
 }
