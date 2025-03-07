@@ -1,5 +1,6 @@
 package com.habsida.moragoproject.configs;
 
+import com.habsida.moragoproject.models.enums.ERole;
 import com.habsida.moragoproject.service.UserDetailsServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -42,9 +43,9 @@ public class WebSecurityConfig {
                 .cors(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(authz -> authz
                         .requestMatchers("/test", "/auth", "/registration-translator", "/registration-user").permitAll()
-                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/api/users/**").hasAnyRole("USER", "ADMIN")
-                        .requestMatchers("/api/translators/**").hasAnyRole("TRANSLATOR", "ADMIN")
+                        .requestMatchers("/api/admin/**").hasRole(String.valueOf(ERole.ROLE_ADMIN))
+                        .requestMatchers("/api/users/**").hasAnyRole(String.valueOf(ERole.ROLE_USER), String.valueOf(ERole.ROLE_ADMIN))
+                        .requestMatchers("/api/translators/**").hasAnyRole(String.valueOf(ERole.ROLE_TRANSLATOR), String.valueOf(ERole.ROLE_ADMIN))
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().authenticated())
                 .sessionManagement((sessionManagement) -> sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
