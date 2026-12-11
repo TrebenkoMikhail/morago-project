@@ -1,0 +1,21 @@
+package com.habsida.moragoproject.models.dtos;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.util.List;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
+public class TranslatorProfileDto {
+    private String dateOfBirth;
+    private String email;
+    private String levelOfKorean;
+    private List<String> languages;
+    private List<String> themes;
+
+}
